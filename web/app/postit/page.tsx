@@ -2071,24 +2071,19 @@ function AppShell({
         <nav className={styles.irail} aria-label="Workspace">
           <button className={`${styles.ib} ${screen === "posts" || screen === "post" ? styles.ibOn : ""}`} title="Posts" onClick={onOpenPosts}>
             <Icon name="folder" size={20} />
-            Posts
           </button>
           <button className={`${styles.ib} ${screen === "media" ? styles.ibOn : ""}`} title="Media" onClick={onOpenMedia}>
             <Icon name="image" size={20} />
-            Media
           </button>
           <button className={`${styles.ib} ${screen === "posted" ? styles.ibOn : ""}`} title="Posted" onClick={onOpenPosted}>
             <Icon name="check" size={20} />
-            Posted
           </button>
           <button className={`${styles.ib} ${screen === "activity" ? styles.ibOn : ""}`} title="Activity" onClick={onOpenActivity}>
             <Icon name="clock" size={20} />
-            Activity
           </button>
           <span className={styles.ibSpacer} />
           <button className={styles.ib} title="Instagram accounts" onClick={onOpenInstagram}>
             <Icon name="instagram" size={20} />
-            Instagram
           </button>
         </nav>
 
@@ -2103,7 +2098,6 @@ function AppShell({
           {screen === "posts" && (
             <PostsGrid
               group={group}
-              members={members}
               view="active"
               isAdmin={isAdmin}
               onOpenPost={onOpenPost}
@@ -2115,7 +2109,6 @@ function AppShell({
           {screen === "posted" && (
             <PostsGrid
               group={group}
-              members={members}
               view="posted"
               isAdmin={isAdmin}
               onOpenPost={onOpenPost}
@@ -2409,7 +2402,6 @@ function toDatetimeLocal(ts: number): string {
 
 function PostsGrid({
   group,
-  members,
   view,
   isAdmin,
   onOpenPost,
@@ -2418,7 +2410,6 @@ function PostsGrid({
   onDeletePost,
 }: {
   group: Group;
-  members: Member[];
   view: "active" | "posted";
   isAdmin: boolean;
   onOpenPost: (id: string) => void;
@@ -2433,12 +2424,20 @@ function PostsGrid({
   return (
     <div className={styles.home}>
       <h1>{view === "posted" ? `${group.name} · Posted` : group.name}</h1>
-      <p>
-        {primaryHandle(group)} · {posts.length} {posts.length === 1 ? "post" : "posts"}
-      </p>
-      {posts.length === 0 && view === "posted" ? (
+      <p className={styles.handleSub}>{primaryHandle(group)}</p>
+      <div className={styles.postsHeadRow}>
+        <span className={styles.postsCount}>
+          {posts.length} {posts.length === 1 ? "Post" : "Posts"}
+        </span>
+        {view === "active" && (
+          <button className={styles.pillDark} onClick={onNewPost}>
+            <Icon name="plus" size={16} /> Add
+          </button>
+        )}
+      </div>
+      {posts.length === 0 ? (
         <div className={styles.emptyBlock}>
-          <p>Nothing posted yet. Mark a post as posted once it&rsquo;s live.</p>
+          <p>{view === "posted" ? "Nothing posted yet. Mark a post as posted once it’s live." : "No posts yet — add one to get started."}</p>
         </div>
       ) : (
         <div className={styles.pgrid}>
@@ -2462,37 +2461,14 @@ function PostsGrid({
                   if (id) onDropPhoto(post.id, id);
                 }}
               >
+                <span className={styles.pcB}>
+                  <b>{post.name}</b>
+                  <small>{post.date}</small>
+                </span>
                 <span className={styles.col}>
                   {cover.map((photo, i) => (
                     <PhotoThumb key={i} photo={photo} />
                   ))}
-                </span>
-                <span className={styles.pcB}>
-                  <b>{post.name}</b>
-                  <small>
-                    {post.date} · {slidePhotos.length} {slidePhotos.length === 1 ? "photo" : "photos"}
-                  </small>
-                  <span className={styles.pcF}>
-                    {post.posted ? (
-                      <span className={`${styles.pill} ${styles.pillOk}`}>
-                        <Icon name="check" size={11} /> {postedLabel(post.postedAt)}
-                      </span>
-                    ) : post.scheduledFor ? (
-                      <span className={`${styles.pill} ${styles.pillWarn}`}>
-                        <Icon name="clock" size={11} /> {scheduledLabel(post.scheduledFor)}
-                      </span>
-                    ) : (
-                      <>
-                        {post.ready > 0 && <span className={`${styles.pill} ${styles.pillOk}`}>{post.ready} ready to post</span>}
-                        {post.pending > 0 && <span className={`${styles.pill} ${styles.pillWarn}`}>{post.pending} in progress</span>}
-                      </>
-                    )}
-                    <span className={styles.dots}>
-                      {members.map((p) => (
-                        <Dot key={p.id} color={p.color} />
-                      ))}
-                    </span>
-                  </span>
                 </span>
               </button>
               {isAdmin && (
@@ -2510,11 +2486,6 @@ function PostsGrid({
               </div>
             );
           })}
-          {view === "active" && (
-            <button className={`${styles.pc} ${styles.pcNew}`} onClick={onNewPost}>
-              <Icon name="plus" size={22} /> New post
-            </button>
-          )}
         </div>
       )}
     </div>
