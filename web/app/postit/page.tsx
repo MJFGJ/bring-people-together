@@ -18,10 +18,10 @@ interface Person {
 }
 
 const PEOPLE: Person[] = [
-  { id: "maya", name: "Maya Chen", first: "Maya", email: "maya@crew.co", username: "@maya.chen", color: "#E4572E", fg: "#fff" },
-  { id: "jordan", name: "Jordan Reyes", first: "Jordan", email: "jordan@crew.co", username: "@jordan.reyes", color: "#2F6FEB", fg: "#fff" },
-  { id: "sam", name: "Sam Okafor", first: "Sam", email: "sam@crew.co", username: "@sam.okafor", color: "#13A06B", fg: "#fff" },
-  { id: "lena", name: "Lena Park", first: "Lena", email: "lena@crew.co", username: "@lena.park", color: "#8B5CF6", fg: "#fff" },
+  { id: "maya", name: "Maya Chen", first: "Maya", email: "maya@crew.co", username: "@maya.chen", color: "#E4572E", fg: "#171717" },
+  { id: "jordan", name: "Jordan Reyes", first: "Jordan", email: "jordan@crew.co", username: "@jordan.reyes", color: "#2F6FEB", fg: "#171717" },
+  { id: "sam", name: "Sam Okafor", first: "Sam", email: "sam@crew.co", username: "@sam.okafor", color: "#13A06B", fg: "#171717" },
+  { id: "lena", name: "Lena Park", first: "Lena", email: "lena@crew.co", username: "@lena.park", color: "#8B5CF6", fg: "#171717" },
   { id: "theo", name: "Theo Brooks", first: "Theo", email: "theo@crew.co", username: "@theo.brooks", color: "#E3A008", fg: "#1F1604" },
 ];
 
@@ -38,7 +38,7 @@ const initials = (name: string) =>
 function hashColor(seed: string): string {
   let h = 0;
   for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
-  return `hsl(${h % 360}, 62%, 48%)`;
+  return `hsl(${h % 360}, 85%, 58%)`;
 }
 
 function formatToday(): string {
@@ -144,7 +144,7 @@ function makeMember(identifier: string, role: Role): Member {
     username: isUsername ? t : "",
     role,
     color: hashColor(t),
-    fg: "#fff",
+    fg: "#171717",
   };
 }
 
@@ -393,13 +393,13 @@ function makeInitialGroups(): Group[] {
         },
       ],
       chat: [
-        { id: "c1", at: Date.now() - 55 * 60000, authorId: "jordan", authorName: "Jordan Reyes", color: "#2F6FEB", fg: "#fff", text: "Just uploaded the lookbook shots, can everyone take a look?" },
-        { id: "c2", at: Date.now() - 50 * 60000, authorId: "maya", authorName: "Maya Chen", color: "#E4572E", fg: "#fff", text: "On it! The rooftop ones are 🔥" },
-        { id: "c3", at: Date.now() - 40 * 60000, authorId: "lena", authorName: "Lena Park", color: "#8B5CF6", fg: "#fff", text: "Can we use the one with the red jacket as the cover?" },
+        { id: "c1", at: Date.now() - 55 * 60000, authorId: "jordan", authorName: "Jordan Reyes", color: "#2F6FEB", fg: "#171717", text: "Just uploaded the lookbook shots, can everyone take a look?" },
+        { id: "c2", at: Date.now() - 50 * 60000, authorId: "maya", authorName: "Maya Chen", color: "#E4572E", fg: "#171717", text: "On it! The rooftop ones are 🔥" },
+        { id: "c3", at: Date.now() - 40 * 60000, authorId: "lena", authorName: "Lena Park", color: "#8B5CF6", fg: "#171717", text: "Can we use the one with the red jacket as the cover?" },
       ],
       activity: [
-        { id: "a1", at: Date.now() - 55 * 60000, actorName: "Jordan Reyes", color: "#2F6FEB", fg: "#fff", verb: "added 13 photos to", target: "Lookbook Shoot", icon: "image" },
-        { id: "a2", at: Date.now() - 95 * 60000, actorName: "Maya Chen", color: "#E4572E", fg: "#fff", verb: "created the post", target: "Lookbook Shoot", icon: "folder" },
+        { id: "a1", at: Date.now() - 55 * 60000, actorName: "Jordan Reyes", color: "#2F6FEB", fg: "#171717", verb: "added 13 photos to", target: "Lookbook Shoot", icon: "image" },
+        { id: "a2", at: Date.now() - 95 * 60000, actorName: "Maya Chen", color: "#E4572E", fg: "#171717", verb: "created the post", target: "Lookbook Shoot", icon: "folder" },
       ],
     },
     {
@@ -427,13 +427,13 @@ function makeInitialGroups(): Group[] {
         },
       ],
       chat: [
-        { id: "c1", at: Date.now() - 3 * 24 * 60 * 60000, authorId: "sam", authorName: "Sam Okafor", color: "#13A06B", fg: "#fff", text: "Got some great shots from the opening, uploading now." },
-        { id: "c2", at: Date.now() - 2 * 24 * 60 * 60000 - 30 * 60000, authorId: "maya", authorName: "Maya Chen", color: "#E4572E", fg: "#fff", text: "Perfect, let's post the espresso shot this weekend." },
+        { id: "c1", at: Date.now() - 3 * 24 * 60 * 60000, authorId: "sam", authorName: "Sam Okafor", color: "#13A06B", fg: "#171717", text: "Got some great shots from the opening, uploading now." },
+        { id: "c2", at: Date.now() - 2 * 24 * 60 * 60000 - 30 * 60000, authorId: "maya", authorName: "Maya Chen", color: "#E4572E", fg: "#171717", text: "Perfect, let's post the espresso shot this weekend." },
       ],
       activity: [
-        { id: "a1", at: Date.now() - 2 * 24 * 60 * 60000, actorName: "Maya Chen", color: "#E4572E", fg: "#fff", verb: "marked Café Opening as posted", icon: "check" },
-        { id: "a2", at: Date.now() - 3 * 24 * 60 * 60000, actorName: "Sam Okafor", color: "#13A06B", fg: "#fff", verb: "added 9 photos to", target: "Café Opening", icon: "image" },
-        { id: "a3", at: Date.now() - 3 * 24 * 60 * 60000 - 40 * 60000, actorName: "Maya Chen", color: "#E4572E", fg: "#fff", verb: "created the post", target: "Café Opening", icon: "folder" },
+        { id: "a1", at: Date.now() - 2 * 24 * 60 * 60000, actorName: "Maya Chen", color: "#E4572E", fg: "#171717", verb: "marked Café Opening as posted", icon: "check" },
+        { id: "a2", at: Date.now() - 3 * 24 * 60 * 60000, actorName: "Sam Okafor", color: "#13A06B", fg: "#171717", verb: "added 9 photos to", target: "Café Opening", icon: "image" },
+        { id: "a3", at: Date.now() - 3 * 24 * 60 * 60000 - 40 * 60000, actorName: "Maya Chen", color: "#E4572E", fg: "#171717", verb: "created the post", target: "Café Opening", icon: "folder" },
       ],
     },
     {
@@ -461,7 +461,7 @@ function makeInitialGroups(): Group[] {
         },
       ],
       chat: [],
-      activity: [{ id: "a1", at: Date.now() - 20 * 60000, actorName: "Sam Okafor", color: "#13A06B", fg: "#fff", verb: "created the post", target: "Studio BTS", icon: "folder" }],
+      activity: [{ id: "a1", at: Date.now() - 20 * 60000, actorName: "Sam Okafor", color: "#13A06B", fg: "#171717", verb: "created the post", target: "Studio BTS", icon: "folder" }],
     },
   ];
 }
@@ -695,7 +695,7 @@ export default function PostitPage() {
     if (!user) return;
     const group = groupsRef.current.find((g) => g.id === groupId);
     if (!group || group.inviteOnly || group.members.some((m) => m.id === user.id)) return;
-    const me: Member = { id: user.id, name: user.name, email: user.email, username: user.username, role: "member", color: user.color, fg: "#fff" };
+    const me: Member = { id: user.id, name: user.name, email: user.email, username: user.username, role: "member", color: user.color, fg: "#171717" };
     commitGroups(groupsRef.current.map((g) => (g.id === groupId ? { ...g, members: [...g.members, me] } : g)));
   };
 
@@ -712,7 +712,7 @@ export default function PostitPage() {
     if (!user) return;
     const id = `${slugify(name)}-${Date.now().toString(36)}`;
     const color = GROUP_COLORS[groups.length % GROUP_COLORS.length];
-    const me: Member = { id: user.id, name: user.name, email: user.email, username: user.username, role: "admin", color: user.color, fg: "#fff" };
+    const me: Member = { id: user.id, name: user.name, email: user.email, username: user.username, role: "admin", color: user.color, fg: "#171717" };
     const members = [me];
     const invites: GroupInvite[] = invitees
       .filter((m) => (m.email || m.username) && !isInMembers(m.email || m.username, members))
@@ -732,7 +732,7 @@ export default function PostitPage() {
         at: Date.now(),
         actorName: user.name,
         color: user.color,
-        fg: "#fff",
+        fg: "#171717",
         verb: `invited ${m.name} as ${m.role === "admin" ? "an admin" : "a team member"} to`,
         target: name,
         icon: "plus",
@@ -744,7 +744,7 @@ export default function PostitPage() {
         at: Date.now(),
         actorName: user.name,
         color: user.color,
-        fg: "#fff",
+        fg: "#171717",
         verb: `linked ${instagramAccounts.map((a) => a.handle).join(", ")} to`,
         target: name,
         icon: "instagram",
@@ -770,7 +770,7 @@ export default function PostitPage() {
     const group = groupsRef.current.find((g) => g.code && normalizeRoomCode(g.code) === code);
     if (!group) return "That code doesn't match a group.";
     if (!group.members.some((m) => m.id === user.id)) {
-      const me: Member = { id: user.id, name: user.name, email: user.email, username: user.username, role: "member", color: user.color, fg: "#fff" };
+      const me: Member = { id: user.id, name: user.name, email: user.email, username: user.username, role: "member", color: user.color, fg: "#171717" };
       commitGroups(groupsRef.current.map((g) => (g.id === group.id ? { ...g, members: [...g.members, me] } : g)));
     }
     setJoiningWithCode(false);
@@ -807,13 +807,13 @@ export default function PostitPage() {
     const removed = group.members.filter((m) => !nextIds.has(m.id));
     updateGroup(groupId, (g) => ({ ...g, members, invites: nextInvites }));
     for (const inv of sent) {
-      pushActivity(groupId, { actorName: user?.name ?? "You", color: user?.color ?? "#888", fg: "#fff", verb: `invited ${inv.identifier} as ${inv.role === "admin" ? "an admin" : "a team member"} to`, target: group.name, icon: "plus" });
+      pushActivity(groupId, { actorName: user?.name ?? "You", color: user?.color ?? "#888", fg: "#171717", verb: `invited ${inv.identifier} as ${inv.role === "admin" ? "an admin" : "a team member"} to`, target: group.name, icon: "plus" });
     }
     for (const m of added) {
-      pushActivity(groupId, { actorName: user?.name ?? "You", color: user?.color ?? "#888", fg: "#fff", verb: `invited ${m.name} as ${m.role === "admin" ? "an admin" : "a team member"} to`, target: group.name, icon: "plus" });
+      pushActivity(groupId, { actorName: user?.name ?? "You", color: user?.color ?? "#888", fg: "#171717", verb: `invited ${m.name} as ${m.role === "admin" ? "an admin" : "a team member"} to`, target: group.name, icon: "plus" });
     }
     for (const m of removed) {
-      pushActivity(groupId, { actorName: user?.name ?? "You", color: user?.color ?? "#888", fg: "#fff", verb: `removed ${m.name} from`, target: group.name, icon: "x" });
+      pushActivity(groupId, { actorName: user?.name ?? "You", color: user?.color ?? "#888", fg: "#171717", verb: `removed ${m.name} from`, target: group.name, icon: "x" });
     }
     for (const m of members) {
       const prev = group.members.find((p) => p.id === m.id);
@@ -821,7 +821,7 @@ export default function PostitPage() {
         pushActivity(groupId, {
           actorName: user?.name ?? "You",
           color: user?.color ?? "#888",
-          fg: "#fff",
+          fg: "#171717",
           verb: `made ${m.name} ${m.role === "admin" ? "an admin" : "a team member"} in`,
           target: group.name,
           icon: "sliders",
@@ -837,13 +837,13 @@ export default function PostitPage() {
     const group = groupsRef.current.find((g) => g.id === groupId);
     const invite = group?.invites?.find((i) => i.id === inviteId);
     if (!group || !invite) return;
-    const me: Member = { id: user.id, name: user.name, email: user.email, username: user.username, role: invite.role, color: user.color, fg: "#fff" };
+    const me: Member = { id: user.id, name: user.name, email: user.email, username: user.username, role: invite.role, color: user.color, fg: "#171717" };
     updateGroup(groupId, (g) => ({
       ...g,
       invites: (g.invites ?? []).filter((i) => i.id !== inviteId),
       members: accept && !g.members.some((m) => m.id === user.id) ? [...g.members, me] : g.members,
     }));
-    pushActivity(groupId, { actorName: user.name, color: user.color, fg: "#fff", verb: accept ? "joined" : "declined the invite to", target: group.name, icon: accept ? "check" : "x" });
+    pushActivity(groupId, { actorName: user.name, color: user.color, fg: "#171717", verb: accept ? "joined" : "declined the invite to", target: group.name, icon: accept ? "check" : "x" });
     if (accept) {
       handleSelectGroup(groupId);
       pushToast(`You joined <em>${group.name}</em>.`);
@@ -858,7 +858,7 @@ export default function PostitPage() {
     updateGroup(groupId, (g) => ({ ...g, instagramAccounts: accounts }));
     setLinkingInstagram(false);
     if (group && grew) {
-      pushActivity(groupId, { actorName: user?.name ?? "You", color: user?.color ?? "#888", fg: "#fff", verb: "linked Instagram accounts for", target: group.name, icon: "instagram" });
+      pushActivity(groupId, { actorName: user?.name ?? "You", color: user?.color ?? "#888", fg: "#171717", verb: "linked Instagram accounts for", target: group.name, icon: "instagram" });
     }
     pushToast(accounts.length ? "Instagram accounts updated." : "Removed all linked accounts.");
   };
@@ -883,7 +883,7 @@ export default function PostitPage() {
     };
     const folder: MediaFolder = { id: folderId, name };
     updateGroup(activeGroupId, (g) => ({ ...g, posts: [...g.posts, post], folders: [...g.folders, folder] }));
-    pushActivity(activeGroupId, { actorName: user?.name ?? "You", color: user?.color ?? "#888", fg: "#fff", verb: "created the post", target: name, icon: "folder" });
+    pushActivity(activeGroupId, { actorName: user?.name ?? "You", color: user?.color ?? "#888", fg: "#171717", verb: "created the post", target: name, icon: "folder" });
     setActivePostId(id);
     setScreen("post");
     setCreatingPost(false);
@@ -929,7 +929,7 @@ export default function PostitPage() {
       pushActivity(groupId, {
         actorName: uploaderName,
         color: uploaderColor,
-        fg: "#fff",
+        fg: "#171717",
         verb: `added ${newPhotos.length} ${newPhotos.length === 1 ? "photo" : "photos"} to`,
         target: groupName,
         icon: "image",
@@ -976,7 +976,7 @@ export default function PostitPage() {
     pushActivity(activeGroupId, {
       actorName: user?.name ?? "You",
       color: user?.color ?? "#888",
-      fg: "#fff",
+      fg: "#171717",
       verb: posted ? `marked ${postName} as posted` : `moved ${postName} back to drafts`,
       icon: posted ? "check" : "folder",
     });
@@ -993,7 +993,7 @@ export default function PostitPage() {
     pushActivity(activeGroupId, {
       actorName: user?.name ?? "You",
       color: user?.color ?? "#888",
-      fg: "#fff",
+      fg: "#171717",
       verb: `scheduled ${postName} for ${when}`,
       icon: "clock",
     });
@@ -1010,7 +1010,7 @@ export default function PostitPage() {
 
   const handleSendChat = (groupId: string, text: string) => {
     if (!user || !text.trim()) return;
-    const msg: ChatMessage = { id: `msg-${Date.now()}`, at: Date.now(), authorId: user.id, authorName: user.name, color: user.color, fg: "#fff", text: text.trim() };
+    const msg: ChatMessage = { id: `msg-${Date.now()}`, at: Date.now(), authorId: user.id, authorName: user.name, color: user.color, fg: "#171717", text: text.trim() };
     updateGroup(groupId, (g) => ({ ...g, chat: [...g.chat, msg] }));
     const members = groups.find((g) => g.id === groupId)?.members ?? [];
     if (members.length > 0) {
