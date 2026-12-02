@@ -2414,7 +2414,7 @@ function ActivityPanel({ group }: { group: Group }) {
       <p>What&rsquo;s happened recently in {group.name}.</p>
       {group.activity.length === 0 ? (
         <div className={styles.emptyBlock}>
-          <p>Quiet in here so far — once the team starts posting, it&rsquo;ll show up right here.</p>
+          <p>Nothing&rsquo;s happened yet — the first upload or comment will show up right here.</p>
         </div>
       ) : (
         <ul className={styles.activityList}>
