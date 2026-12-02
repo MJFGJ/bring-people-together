@@ -41,6 +41,14 @@ function hashColor(seed: string): string {
   return `hsl(${h % 360}, 85%, 58%)`;
 }
 
+// A small, deterministic tilt so avatars feel hand-placed rather than
+// machine-stamped — same idea as the rotated wordmark dot.
+function wobbleAngle(seed: string): number {
+  let h = 0;
+  for (let i = 0; i < seed.length; i++) h = (h * 17 + seed.charCodeAt(i)) >>> 0;
+  return (h % 13) - 6;
+}
+
 function formatToday(): string {
   return new Date().toLocaleDateString(undefined, { month: "short", day: "numeric" });
 }
@@ -541,7 +549,7 @@ function Icon({ name, size = 16 }: { name: keyof typeof ICON_PATHS; size?: numbe
 
 function Avatar({ name, color, fg = "#fff", size }: { name: string; color: string; fg?: string; size?: "sm" | "lg" }) {
   const cls = size === "lg" ? `${styles.av} ${styles.avLg}` : size === "sm" ? `${styles.av} ${styles.avSm}` : styles.av;
-  const style = { "--c": color, "--cf": fg } as CSSProperties;
+  const style = { "--c": color, "--cf": fg, "--rot": `${wobbleAngle(name)}deg` } as CSSProperties;
   return (
     <span className={cls} style={style} title={name}>
       {initials(name)}
@@ -551,6 +559,42 @@ function Avatar({ name, color, fg = "#fff", size }: { name: string; color: strin
 
 function Dot({ color }: { color: string }) {
   return <i className={styles.dot} style={{ "--c": color } as CSSProperties} />;
+}
+
+const CONFETTI_COLORS = ["#ff67cc", "#feb343", "#2f6feb", "#14da74", "#e1306c"];
+
+// A quick celebratory burst for moments worth noticing (sharing a post,
+// joining a group) — otherwise those just fade into another toast.
+function Confetti() {
+  const [pieces] = useState(() =>
+    Array.from({ length: 28 }, (_, i) => ({
+      id: i,
+      left: Math.random() * 100,
+      delay: Math.random() * 0.2,
+      duration: 0.9 + Math.random() * 0.7,
+      spin: Math.floor(Math.random() * 360),
+      color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+    }))
+  );
+  return (
+    <div className={styles.confettiWrap} aria-hidden="true">
+      {pieces.map((p) => (
+        <span
+          key={p.id}
+          className={styles.confettiPiece}
+          style={
+            {
+              left: `${p.left}%`,
+              background: p.color,
+              animationDelay: `${p.delay}s`,
+              animationDuration: `${p.duration}s`,
+              "--spin": `${p.spin}deg`,
+            } as CSSProperties
+          }
+        />
+      ))}
+    </div>
+  );
 }
 
 function PhotoThumb({ photo }: { photo: Photo | null }) {
@@ -643,6 +687,7 @@ export default function PostitPage() {
   const [creatingGroup, setCreatingGroup] = useState(false);
   const [joiningWithCode, setJoiningWithCode] = useState(false);
   const [createdGroup, setCreatedGroup] = useState<{ name: string; code: string } | null>(null);
+  const [celebrate, setCelebrate] = useState(false);
   const [creatingPost, setCreatingPost] = useState(false);
   const [invitingTeam, setInvitingTeam] = useState(false);
   const [linkingInstagram, setLinkingInstagram] = useState(false);
@@ -779,6 +824,8 @@ export default function PostitPage() {
     setJoiningWithCode(false);
     handleSelectGroup(group.id);
     pushToast(`Joined <em>${group.name}</em>.`);
+    setCelebrate(true);
+    setTimeout(() => setCelebrate(false), 1500);
     return undefined;
   };
 
@@ -1054,6 +1101,7 @@ export default function PostitPage() {
 
   return (
     <div className={styles.page}>
+      {celebrate && <Confetti />}
       {stage === "signup" && <SignupScreen onSignUp={handleSignUp} />}
 
       {stage === "connectInstagram" && <ConnectInstagramScreen onFinish={handleFinishOnboarding} />}
@@ -2072,19 +2120,26 @@ function AppShell({
 
       <div className={styles.body}>
         <nav className={styles.irail} aria-label="Workspace">
-          <button className={`${styles.ib} ${screen === "posts" || screen === "post" ? styles.ibOn : ""}`} title="Posts" onClick={onOpenPosts}>
-            <Icon name="folder" size={20} />
+          <button className={styles.ib} title="Switch group" onClick={onSwitchGroup}>
+            <Icon name="l" size={20} />
           </button>
-          <button className={`${styles.ib} ${screen === "media" ? styles.ibOn : ""}`} title="Media" onClick={onOpenMedia}>
-            <Icon name="image" size={20} />
-          </button>
-          <button className={`${styles.ib} ${screen === "posted" ? styles.ibOn : ""}`} title="Posted" onClick={onOpenPosted}>
-            <Icon name="check" size={20} />
-          </button>
-          <button className={`${styles.ib} ${screen === "activity" ? styles.ibOn : ""}`} title="Activity" onClick={onOpenActivity}>
-            <Icon name="clock" size={20} />
-          </button>
-          <button className={styles.ib} title="Instagram accounts" onClick={onOpenInstagram}>
+          <span className={styles.ibSpacer} />
+          <div className={styles.ibGroup}>
+            <button className={`${styles.ib} ${styles.ibPosts} ${screen === "posts" || screen === "post" ? styles.ibOn : ""}`} title="Posts" onClick={onOpenPosts}>
+              <Icon name="folder" size={20} />
+            </button>
+            <button className={`${styles.ib} ${styles.ibMedia} ${screen === "media" ? styles.ibOn : ""}`} title="Media" onClick={onOpenMedia}>
+              <Icon name="image" size={20} />
+            </button>
+            <button className={`${styles.ib} ${styles.ibPosted} ${screen === "posted" ? styles.ibOn : ""}`} title="Posted" onClick={onOpenPosted}>
+              <Icon name="check" size={20} />
+            </button>
+            <button className={`${styles.ib} ${styles.ibActivity} ${screen === "activity" ? styles.ibOn : ""}`} title="Activity" onClick={onOpenActivity}>
+              <Icon name="clock" size={20} />
+            </button>
+          </div>
+          <span className={styles.ibSpacer} />
+          <button className={`${styles.ib} ${styles.ibInstagram}`} title="Instagram accounts" onClick={onOpenInstagram}>
             <Icon name="instagram" size={20} />
           </button>
         </nav>
@@ -2359,7 +2414,7 @@ function ActivityPanel({ group }: { group: Group }) {
       <p>What&rsquo;s happened recently in {group.name}.</p>
       {group.activity.length === 0 ? (
         <div className={styles.emptyBlock}>
-          <p>Nothing yet.</p>
+          <p>Quiet in here so far — once the team starts posting, it&rsquo;ll show up right here.</p>
         </div>
       ) : (
         <ul className={styles.activityList}>
@@ -2439,7 +2494,7 @@ function PostsGrid({
       </div>
       {posts.length === 0 ? (
         <div className={styles.emptyBlock}>
-          <p>{view === "posted" ? "Nothing posted yet. Mark a post as posted once it’s live." : "No posts yet — add one to get started."}</p>
+          <p>{view === "posted" ? "Nothing posted yet — mark one live once it's out in the world." : "Nothing here yet — drop in your first shots to get rolling."}</p>
         </div>
       ) : (
         <div className={styles.pgrid}>
@@ -2527,6 +2582,7 @@ function PostDetail({
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [mode, setMode] = useState<"now" | "later">(post.scheduledFor ? "later" : "now");
   const [scheduleAt, setScheduleAt] = useState(() => toDatetimeLocal(post.scheduledFor ?? Date.now() + 60 * 60000));
+  const [celebrate, setCelebrate] = useState(false);
   const topRef = useRef<HTMLDivElement>(null);
   const voterKey = me.id;
   const members = group.members;
@@ -2597,11 +2653,16 @@ function PostDetail({
     setConfirmOpen(false);
     if (shareBlocked) return;
     if (mode === "later") onSchedule(new Date(scheduleAt).getTime());
-    else onSetPosted(true);
+    else {
+      onSetPosted(true);
+      setCelebrate(true);
+      setTimeout(() => setCelebrate(false), 1500);
+    }
   };
 
   return (
     <>
+      {celebrate && <Confetti />}
       <div ref={topRef} className={`${styles.home} ${styles.homeFull} ${styles.flowPage}`}>
         <div className={styles.projHead}>
           <div>
@@ -2656,7 +2717,7 @@ function PostDetail({
               />
             </div>
             {pool.length === 0 ? (
-              <p className={styles.emptyTray}>No photos yet. Add some to get started.</p>
+              <p className={styles.emptyTray}>Nothing in here yet — drag some photos in.</p>
             ) : (
               <div className={styles.drawerGrid}>
                 {pool.map((photo) => {
@@ -3682,7 +3743,7 @@ function MediaPage({
             />
           </div>
           {shown.length === 0 ? (
-            <p className={styles.emptyTray}>No photos here yet.</p>
+            <p className={styles.emptyTray}>Nothing uploaded here yet — add some to get going.</p>
           ) : (
             <div className={styles.drawerGrid}>
               {shown.map((photo) => (
