@@ -311,15 +311,18 @@ function compressImageFile(file: File, maxDim = 1024, quality = 0.6): Promise<st
 }
 
 function makeSeedPhotos(count: number, members: string[], startAgoMin: number, folderId: string | null = null): Photo[] {
-  return Array.from({ length: count }, (_, i) => ({
-    id: `seed-${startAgoMin}-${i}`,
-    name: `IMG_${1000 + i}.jpg`,
-    url: null,
-    tone: (i * 37 + 20) % 80 + 10,
-    uploadedBy: members.length ? byId(members[i % members.length]).name : "Team",
-    at: Date.now() - (startAgoMin - i) * 60000,
-    folderId,
-  }));
+  return Array.from({ length: count }, (_, i) => {
+    const id = `seed-${startAgoMin}-${i}`;
+    return {
+      id,
+      name: `IMG_${1000 + i}.jpg`,
+      url: `https://picsum.photos/seed/${id}/600/450`,
+      tone: (i * 37 + 20) % 80 + 10,
+      uploadedBy: members.length ? byId(members[i % members.length]).name : "Team",
+      at: Date.now() - (startAgoMin - i) * 60000,
+      folderId,
+    };
+  });
 }
 
 const GROUP_COLORS = ["#E4572E", "#2F6FEB", "#13A06B", "#8B5CF6", "#E3A008", "#D2433F", "#0E9F9F"];
@@ -1166,7 +1169,7 @@ function SignupScreen({ onSignUp }: { onSignUp: (name: string, email: string, us
     <div className={styles.loginWrap}>
       <div className={styles.loginIntro}>
         <div className={styles.wm}>
-          postit<i className={styles.wmDot} />
+          InSync<i className={styles.wmDot} />
         </div>
         <p>One shared board for the whole shoot. Upload, credit, vote and build the post together.</p>
         <p className={styles.proto}>Prototype for user testing — nothing you type is sent anywhere.</p>
@@ -1213,10 +1216,10 @@ function ConnectInstagramScreen({ onFinish }: { onFinish: (instagram?: string) =
     <div className={styles.loginWrap}>
       <div className={styles.loginIntro}>
         <div className={styles.wm}>
-          postit<i className={styles.wmDot} />
+          InSync<i className={styles.wmDot} />
         </div>
         <p>Link your own Instagram if you&rsquo;d like your profile to show it.</p>
-        <p className={styles.proto}>postit is often used at work, so this step is never required.</p>
+        <p className={styles.proto}>InSync is often used at work, so this step is never required.</p>
       </div>
       <div className={styles.loginCard}>
         <h2>Link your Instagram</h2>
@@ -1262,7 +1265,7 @@ function GroupPicker({
     <div className={styles.loginWrap}>
       <div className={styles.loginIntro}>
         <div className={styles.wm}>
-          postit<i className={styles.wmDot} />
+          InSync<i className={styles.wmDot} />
         </div>
         <p>You can belong to more than one group. Each group manages its own team and posts to its own linked Instagram accounts.</p>
         <p className={styles.proto}>
@@ -1992,7 +1995,7 @@ function AppShell({
     <div className={styles.shell}>
       <header className={styles.top}>
         <div className={styles.wm}>
-          postit<i className={styles.wmDot} />
+          InSync<i className={styles.wmDot} />
         </div>
         <nav className={styles.crumb}>
           <button className={styles.crumbBtn} onClick={onSwitchGroup} title="Switch group">
@@ -2081,7 +2084,6 @@ function AppShell({
           <button className={`${styles.ib} ${screen === "activity" ? styles.ibOn : ""}`} title="Activity" onClick={onOpenActivity}>
             <Icon name="clock" size={20} />
           </button>
-          <span className={styles.ibSpacer} />
           <button className={styles.ib} title="Instagram accounts" onClick={onOpenInstagram}>
             <Icon name="instagram" size={20} />
           </button>
