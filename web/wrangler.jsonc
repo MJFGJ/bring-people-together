@@ -19,6 +19,12 @@
       }
     ]
   },
+  "r2_buckets": [
+    {
+      "binding": "PHOTOS",
+      "bucket_name": "postit-photos"
+    }
+  ],
   "migrations": [
     {
       "tag": "v1",

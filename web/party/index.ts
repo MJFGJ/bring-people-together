@@ -289,8 +289,55 @@ export class PostitAppRoom extends Server {
   }
 }
 
+const CORS_HEADERS = {
+  "access-control-allow-origin": "*",
+  "access-control-allow-methods": "POST, OPTIONS",
+  "access-control-allow-headers": "content-type",
+};
+
+// Photos ride as a short /media/<key> URL instead of an inline base64 data
+// URL, so a group's synced snapshot stays small regardless of how many or
+// how large the photos are — see the PostitAppRoom comment above.
+async function handleUpload(request: Request, env: Env): Promise<Response> {
+  const contentType = request.headers.get("content-type") || "";
+  if (!contentType.startsWith("image/")) {
+    return new Response("Only image uploads are allowed", { status: 400, headers: CORS_HEADERS });
+  }
+  const bytes = await request.arrayBuffer();
+  if (bytes.byteLength > 8 * 1024 * 1024) {
+    return new Response("Image too large", { status: 413, headers: CORS_HEADERS });
+  }
+  const ext = contentType.split("/")[1]?.split(";")[0]?.replace(/[^a-z0-9]/gi, "") || "jpg";
+  const key = `${crypto.randomUUID()}.${ext}`;
+  await env.PHOTOS.put(key, bytes, { httpMetadata: { contentType } });
+  return new Response(JSON.stringify({ url: `/media/${key}` }), {
+    headers: { "content-type": "application/json", ...CORS_HEADERS },
+  });
+}
+
+async function handleMediaGet(key: string, env: Env): Promise<Response> {
+  const obj = await env.PHOTOS.get(key);
+  if (!obj) return new Response("Not found", { status: 404 });
+  return new Response(obj.body, {
+    headers: {
+      "content-type": obj.httpMetadata?.contentType || "application/octet-stream",
+      "cache-control": "public, max-age=31536000, immutable",
+    },
+  });
+}
+
 export default {
   async fetch(request: Request, env: Env) {
+    const url = new URL(request.url);
+
+    if (url.pathname === "/upload") {
+      if (request.method === "OPTIONS") return new Response(null, { headers: CORS_HEADERS });
+      if (request.method === "POST") return handleUpload(request, env);
+    }
+
+    const mediaMatch = request.method === "GET" && url.pathname.match(/^\/media\/([a-zA-Z0-9_-]+\.[a-z0-9]+)$/);
+    if (mediaMatch) return handleMediaGet(mediaMatch[1], env);
+
     return (await routePartykitRequest(request, env)) || new Response("Not found", { status: 404 });
   },
 } satisfies ExportedHandler<Env>;

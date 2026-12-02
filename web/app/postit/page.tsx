@@ -278,10 +278,29 @@ function primaryHandle(group: Group): string {
   return group.instagramAccounts[0]?.handle ?? "Not linked";
 }
 
-// Shrinks an uploaded image to a small JPEG data URL so it can ride along in
-// the same synced group snapshot everything else uses, instead of a
-// URL.createObjectURL blob URL — which only ever resolves inside the tab that
-// created it, so every other viewer just sees a broken image.
+function mediaOrigin(): string {
+  const host = process.env.NEXT_PUBLIC_PARTYKIT_HOST ?? "localhost:8788";
+  const isLocal = host.startsWith("localhost") || host.startsWith("127.0.0.1");
+  return `${isLocal ? "http" : "https"}://${host}`;
+}
+
+// Uploads a compressed photo to the Worker's R2-backed /upload route and
+// returns the short /media/<key> URL it's stored under, so the synced group
+// snapshot only ever carries a tiny string per photo instead of its bytes.
+async function uploadPhotoBlob(blob: Blob): Promise<string> {
+  const res = await fetch(`${mediaOrigin()}/upload`, {
+    method: "POST",
+    headers: { "content-type": blob.type || "image/jpeg" },
+    body: blob,
+  });
+  if (!res.ok) throw new Error("Upload failed");
+  const data: { url: string } = await res.json();
+  return `${mediaOrigin()}${data.url}`;
+}
+
+// Shrinks an uploaded image, then uploads it so every viewer (not just the
+// tab that picked the file) can load it — a URL.createObjectURL blob URL
+// only ever resolves inside the tab that created it.
 function compressImageFile(file: File, maxDim = 1024, quality = 0.6): Promise<string> {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -300,7 +319,17 @@ function compressImageFile(file: File, maxDim = 1024, quality = 0.6): Promise<st
         return;
       }
       ctx.drawImage(img, 0, 0, w, h);
-      resolve(canvas.toDataURL("image/jpeg", quality));
+      canvas.toBlob(
+        (blob) => {
+          if (!blob) {
+            reject(new Error("Could not encode image"));
+            return;
+          }
+          uploadPhotoBlob(blob).then(resolve, reject);
+        },
+        "image/jpeg",
+        quality
+      );
     };
     img.onerror = () => {
       URL.revokeObjectURL(objectUrl);
