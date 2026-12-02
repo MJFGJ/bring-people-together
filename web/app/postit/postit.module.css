@@ -76,11 +76,11 @@
   min-height: 100vh;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-  gap: 48px;
-  align-items: center;
-  max-width: 1100px;
+  gap: 24px;
+  align-items: stretch;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 48px 16px;
+  padding: 24px 16px;
 }
 .wm {
   font-family: var(--f-display);
@@ -103,6 +103,9 @@
   background: linear-gradient(147deg, #ff67cc 43%, #feb343 102%);
   border-radius: 32px;
   padding: 48px 40px;
+  display: flex;
+  flex-direction: column;
+  min-height: 560px;
 }
 .loginIntro .wm {
   font-size: 72px;
@@ -126,21 +129,61 @@
 .loginIntro .signOutLink {
   color: rgba(23, 23, 23, 0.7);
 }
+.loginIntroFoot {
+  margin-top: auto;
+}
 .loginCard {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 20px;
-  padding: 24px;
+  border-radius: 32px;
+  padding: 48px;
   box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 560px;
+}
+.loginCard form,
+.loginCard .loginCardBody {
+  width: 100%;
+  max-width: 400px;
+}
+.loginCardGroups {
+  align-items: stretch;
+  text-align: left;
+  padding: 40px;
+}
+.groupCardBody {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+}
+.loginLogo {
+  width: 64px;
+  height: 64px;
+  margin-bottom: 20px;
 }
 .loginCard h2 {
-  font-size: 18px;
+  font-size: 32px;
   font-weight: 600;
+  font-family: var(--f-ui);
 }
 .loginCard .sub {
   color: var(--ink-3);
-  font-size: 13px;
-  margin-top: 4px;
+  font-size: 14px;
+  margin-top: 8px;
+}
+.loginCard .field {
+  text-align: left;
+}
+.loginCard .field label {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
 }
 .people {
   display: grid;
@@ -198,22 +241,22 @@
 .field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
   margin-top: 14px;
 }
 .field label {
   font-size: 12px;
   font-weight: 600;
-  color: var(--ink-2);
+  color: var(--ink-3);
 }
 .input {
-  height: 38px;
-  padding: 0 12px;
+  height: 48px;
+  padding: 0 14px;
   border-radius: 8px;
   border: 1px solid var(--line);
   background: var(--surface);
   color: var(--ink);
-  font-size: 14px;
+  font-size: 15px;
   width: 100%;
 }
 .input:focus-visible {
@@ -223,15 +266,16 @@
 .btnPrimary {
   margin-top: 18px;
   width: 100%;
-  height: 40px;
+  height: 48px;
   border-radius: 999px;
   background: var(--accent);
   color: var(--accent-ink);
-  font-weight: 500;
-  font-size: 14px;
+  font-weight: 600;
+  font-size: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   transition: background 0.15s, box-shadow 0.15s;
 }
 .btnPrimary:hover:not(:disabled) {
@@ -244,14 +288,14 @@
   cursor: not-allowed;
 }
 .btnGhost {
-  height: 38px;
+  height: 48px;
   padding: 0 24px;
   border-radius: 999px;
   border: 1px solid var(--line);
   background: var(--surface);
   color: var(--ink-2);
-  font-weight: 500;
-  font-size: 13px;
+  font-weight: 600;
+  font-size: 15px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -265,18 +309,104 @@
 }
 
 /* ---------- group picker ---------- */
-.groupList {
-  display: grid;
-  gap: 10px;
+.homeIntro {
+  display: flex;
+  flex-direction: column;
+  padding: 48px 16px;
+  min-height: 560px;
+}
+.homeGreetRow {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.homeGreetRow h1 {
+  font-family: var(--f-ui);
+  font-weight: 400;
+  font-size: 40px;
+}
+.homeIntro p {
+  font-size: 16px;
+  color: var(--ink-2);
+  max-width: 34ch;
+  margin-top: 20px;
+}
+.homeIntro .proto {
+  margin-top: 16px;
+  font-size: 12.5px;
+  color: var(--ink-3);
+  max-width: 38ch;
+}
+.profileEditor {
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 400px;
+}
+.colorSwatchRow {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.colorSwatch {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--c);
+  border: 1px solid var(--line);
+  flex: none;
+  box-shadow: 0 0 0 2px transparent;
+  transition: box-shadow 0.15s, transform 0.15s;
+}
+.colorSwatch:hover {
+  transform: scale(1.08);
+}
+.colorSwatchOn {
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink);
+}
+.searchRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 20px;
   margin-top: 18px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-3);
+}
+.searchRow input {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+}
+.searchRow input::placeholder {
+  color: var(--ink-3);
+  font-weight: 600;
+}
+.groupList {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 18px;
+  overflow-y: auto;
+  padding-right: 2px;
+  flex: 1;
+  min-height: 0;
 }
 .cardWrap {
   position: relative;
 }
 .cardDelete {
   position: absolute;
-  top: 8px;
-  right: 8px;
+  top: 12px;
+  right: 76px;
   width: 24px;
   height: 24px;
   border-radius: 50%;
@@ -297,17 +427,17 @@
 .groupCard {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 14px;
-  border: 1px solid var(--line);
-  border-radius: 18px;
+  gap: 24px;
+  padding: 22px;
+  border-radius: 32px;
+  background: var(--surface);
   text-align: left;
   width: 100%;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition: box-shadow 0.15s, transform 0.15s;
 }
 .groupCard:hover {
-  border-color: var(--ink-3);
   box-shadow: var(--shadow);
+  transform: translateY(-1px);
 }
 .groupIcon {
   width: 44px;
@@ -331,6 +461,30 @@
   font-weight: 600;
   font-size: 14.5px;
 }
+.groupRowInfo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.groupRowInfo b {
+  font-family: var(--f-ui);
+  font-weight: 600;
+  font-size: 22px;
+}
+.groupRole {
+  align-self: flex-start;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-3);
+  background: var(--bg);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+.groupRoleAdmin {
+  color: var(--accent);
+}
 .groupStats {
   font-size: 12px;
   color: var(--ink-3);
@@ -346,6 +500,19 @@
   color: var(--ink-3);
   font-weight: 600;
   gap: 8px;
+}
+.groupFooter {
+  display: flex;
+  gap: 16px;
+  margin-top: 18px;
+  flex: none;
+}
+.groupFooter .btnPrimary,
+.groupFooter .btnGhost {
+  margin-top: 0;
+  height: 48px;
+  padding: 0 12px;
+  white-space: nowrap;
 }
 .handle {
   font-family: var(--f-mono);
@@ -451,12 +618,12 @@
   overflow-y: auto;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 20px;
-  padding: 22px;
+  border-radius: 28px;
+  padding: 28px;
   box-shadow: var(--shadow);
 }
 .modal h2 {
-  font-size: 17px;
+  font-size: 20px;
   font-weight: 600;
 }
 .modalActions {
@@ -510,14 +677,15 @@
 
 /* ---------- presence / invite ---------- */
 .presenceAdd {
-  width: 26px;
-  height: 26px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
-  border: 1px dashed var(--line);
+  border: 1px dashed var(--ink);
   display: grid;
   place-items: center;
-  color: var(--ink-3);
-  margin-left: 4px;
+  color: var(--ink);
+  background: var(--surface);
+  margin-left: -16px;
   flex: none;
 }
 .presenceAdd:hover {
@@ -551,6 +719,12 @@
   height: 40px;
   font-size: 14px;
   line-height: 40px;
+}
+.avXl {
+  width: 96px;
+  height: 96px;
+  font-size: 32px;
+  line-height: 96px;
 }
 .dot {
   width: 9px;
@@ -593,18 +767,50 @@
   box-sizing: border-box;
 }
 .top {
-  height: 80px;
+  min-height: 90px;
   flex: none;
   display: flex;
   align-items: center;
   gap: 16px;
-  padding-inline: 24px;
+  padding: 17px 24px;
   background: var(--surface);
-  border-radius: 24px;
+  border-radius: 32px;
   border: 1px solid var(--line);
 }
 .top .wm {
   font-size: 26px;
+}
+.topTitle {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.topNameRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.topGroupName {
+  font-family: var(--f-ui);
+  font-weight: 600;
+  font-size: 32px;
+  color: var(--ink);
+  line-height: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.topRenameForm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.topRenameForm .input {
+  height: 40px;
+  font-size: 18px;
+  font-weight: 600;
+  max-width: 320px;
 }
 .crumb {
   display: flex;
@@ -620,11 +826,11 @@
 .presence {
   display: flex;
   align-items: center;
-  padding-left: 6px;
+  padding-left: 16px;
 }
 .presenceBtn {
   position: relative;
-  margin-left: -6px;
+  margin-left: -16px;
   border-radius: 50%;
   box-shadow: 0 0 0 2px var(--bg);
 }
@@ -645,21 +851,22 @@
 .mebtn {
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 4px 10px 4px 4px;
+  gap: 10px;
+  padding: 4px 20px 4px 4px;
+  height: 48px;
   border-radius: 999px;
   border: 1px solid var(--line);
   background: var(--surface);
   text-align: left;
 }
 .mebtn b {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   display: block;
-  line-height: 1.1;
+  line-height: 1.2;
 }
 .mebtn small {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ink-3);
   display: block;
   line-height: 1.2;
@@ -799,24 +1006,23 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  margin-top: 28px;
 }
 .postsCount {
-  font-family: var(--f-display);
-  font-size: 22px;
+  font-family: var(--f-ui);
+  font-size: 32px;
   font-weight: 600;
 }
 .pillDark {
   display: flex;
   align-items: center;
   gap: 4px;
-  height: 40px;
-  padding: 0 20px;
+  height: 48px;
+  padding: 0 24px;
   border-radius: 999px;
   background: var(--ink);
   color: var(--bg);
   font-weight: 600;
-  font-size: 14px;
+  font-size: 18px;
   transition: background 0.15s, color 0.15s;
 }
 .pillDark:hover {
@@ -847,7 +1053,8 @@
   padding: 24px;
   border-radius: 32px;
   background: var(--surface);
-  border: 2px solid var(--line);
+  border: 2px solid transparent;
+  box-shadow: var(--shadow);
   text-align: left;
   transition: box-shadow 0.15s, transform 0.15s, border-color 0.15s;
 }
@@ -892,8 +1099,8 @@
   gap: 4px;
 }
 .pcB b {
-  font-family: var(--f-display);
-  font-size: 22px;
+  font-family: var(--f-ui);
+  font-size: 32px;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
@@ -901,7 +1108,7 @@
 }
 .pcB small {
   color: var(--ink-3);
-  font-size: 14px;
+  font-size: 16px;
 }
 .pcF {
   display: flex;
@@ -2416,22 +2623,6 @@
   }
 }
 
-/* ---------- role tag next to your name ---------- */
-.roleTag {
-  flex: none;
-  font-size: 11.5px;
-  font-weight: 600;
-  line-height: 1;
-  padding: 6px 11px;
-  border-radius: 999px;
-  background: var(--surface-2);
-  color: var(--ink-2);
-}
-.roleTagAdmin {
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-  color: var(--accent);
-}
-
 /* ---------- step-by-step post flow: Photos, Details, Review ---------- */
 .flowPage {
   padding-bottom: 0;
@@ -3412,14 +3603,14 @@
 /* ---------- post card options (edit, colour tag, delete) ---------- */
 .pcOptions {
   position: absolute;
-  top: 16px;
-  right: 16px;
+  top: 24px;
+  right: 24px;
   display: flex;
   gap: 8px;
 }
 .pcIconBtn {
-  width: 36px;
-  height: 36px;
+  width: 48px;
+  height: 48px;
   flex: none;
   border-radius: 50%;
   background: var(--surface);

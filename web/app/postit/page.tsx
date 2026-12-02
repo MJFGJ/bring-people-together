@@ -532,6 +532,7 @@ const ICON_PATHS = {
   key: '<path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/>',
   copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
   edit: '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>',
+  search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
 } as const;
 
 function Icon({ name, size = 16 }: { name: keyof typeof ICON_PATHS; size?: number }) {
@@ -551,18 +552,15 @@ function Icon({ name, size = 16 }: { name: keyof typeof ICON_PATHS; size?: numbe
   );
 }
 
-function Avatar({ name, color, fg = "#fff", size }: { name: string; color: string; fg?: string; size?: "sm" | "lg" }) {
-  const cls = size === "lg" ? `${styles.av} ${styles.avLg}` : size === "sm" ? `${styles.av} ${styles.avSm}` : styles.av;
+function Avatar({ name, color, fg = "#fff", size }: { name: string; color: string; fg?: string; size?: "sm" | "lg" | "xl" }) {
+  const sizeCls = size === "lg" ? styles.avLg : size === "sm" ? styles.avSm : size === "xl" ? styles.avXl : "";
+  const cls = `${styles.av} ${sizeCls}`;
   const style = { "--c": color, "--cf": fg, "--rot": `${wobbleAngle(name)}deg` } as CSSProperties;
   return (
     <span className={cls} style={style} title={name}>
       {initials(name)}
     </span>
   );
-}
-
-function Dot({ color }: { color: string }) {
-  return <i className={styles.dot} style={{ "--c": color } as CSSProperties} />;
 }
 
 const CONFETTI_COLORS = ["#ff67cc", "#feb343", "#2f6feb", "#14da74", "#e1306c"];
@@ -844,6 +842,14 @@ export default function PostitPage() {
       setActivePostId(null);
     }
     pushToast(`Deleted <em>${group.name}</em>.`);
+  };
+
+  const handleRenameGroup = (groupId: string, name: string) => {
+    updateGroup(groupId, (g) => ({ ...g, name }));
+  };
+
+  const handleUpdateProfile = (fn: (u: CurrentUser) => CurrentUser) => {
+    setUser((u) => (u ? fn(u) : u));
   };
 
   const handleSaveMembers = (groupId: string, nextMembers: Member[], nextInvites: GroupInvite[]) => {
@@ -1137,6 +1143,8 @@ export default function PostitPage() {
           onJoinWithCode={() => setJoiningWithCode(true)}
           onSignOut={handleSignOut}
           onDeleteGroup={handleDeleteGroup}
+          onRenameGroup={handleRenameGroup}
+          onUpdateProfile={handleUpdateProfile}
         />
       )}
 
@@ -1188,6 +1196,7 @@ export default function PostitPage() {
           onSetPostColor={(postId, color) => handleSetPostColor(activeGroup.id, postId, color)}
           onSendChat={(text) => handleSendChat(activeGroup.id, text)}
           onUpdateComments={(fn) => handleUpdateComments(activeGroup.id, fn)}
+          onRenameGroup={(name) => handleRenameGroup(activeGroup.id, name)}
         />
       )}
 
@@ -1242,37 +1251,41 @@ function SignupScreen({ onSignUp }: { onSignUp: (name: string, email: string, us
         <p>One shared board for the whole shoot. Upload, credit, vote and build the post together.</p>
         <p className={styles.proto}>Prototype for user testing — nothing you type is sent anywhere.</p>
       </div>
-      <form className={styles.loginCard} onSubmit={submit}>
-        <h2>Jump in</h2>
-        <p className={styles.sub}>Just your name gets you in. Email and a username are optional — add them if you want.</p>
-        <div className={styles.field}>
-          <label htmlFor="name">Name</label>
-          <input id="name" className={styles.input} value={name} onChange={(e) => setName(e.target.value)} placeholder="Jamie Rivera" autoComplete="name" autoFocus />
-        </div>
-        <div className={styles.field}>
-          <label htmlFor="email">
-            Email <span className={styles.fieldNote}>(optional)</span>
-          </label>
-          <input
-            id="email"
-            type="email"
-            className={styles.input}
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="jamie@example.com"
-            autoComplete="email"
-          />
-        </div>
-        <div className={styles.field}>
-          <label htmlFor="username">
-            Username <span className={styles.fieldNote}>(optional)</span>
-          </label>
-          <input id="username" className={styles.input} value={username} onChange={(e) => setUsername(e.target.value)} placeholder="@jamie.rivera" autoComplete="username" />
-        </div>
-        <button type="submit" className={styles.btnPrimary} disabled={!canSubmit}>
-          Continue
-        </button>
-      </form>
+      <div className={styles.loginCard}>
+        <form onSubmit={submit}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- static brand mark, not worth next/image's SVG optimization setup */}
+          <img src="/postit/logo-mark.svg" className={styles.loginLogo} alt="" />
+          <h2>Jump in</h2>
+          <p className={styles.sub}>Just your name gets you in. Email and a username are optional — add them if you want.</p>
+          <div className={styles.field}>
+            <label htmlFor="name">Name</label>
+            <input id="name" className={styles.input} value={name} onChange={(e) => setName(e.target.value)} placeholder="Jamie Rivera" autoComplete="name" autoFocus />
+          </div>
+          <div className={styles.field}>
+            <label htmlFor="email">
+              Email <span className={styles.fieldNote}>(optional)</span>
+            </label>
+            <input
+              id="email"
+              type="email"
+              className={styles.input}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="jamie@example.com"
+              autoComplete="email"
+            />
+          </div>
+          <div className={styles.field}>
+            <label htmlFor="username">
+              Username <span className={styles.fieldNote}>(optional)</span>
+            </label>
+            <input id="username" className={styles.input} value={username} onChange={(e) => setUsername(e.target.value)} placeholder="@jamie.rivera" autoComplete="username" />
+          </div>
+          <button type="submit" className={styles.btnPrimary} disabled={!canSubmit}>
+            Continue
+          </button>
+        </form>
+      </div>
     </div>
   );
 }
@@ -1290,22 +1303,28 @@ function ConnectInstagramScreen({ onFinish }: { onFinish: (instagram?: string) =
         <p className={styles.proto}>InSync is often used at work, so this step is never required.</p>
       </div>
       <div className={styles.loginCard}>
-        <h2>Link your Instagram</h2>
-        <p className={styles.sub}>Optional — you can always do this later from your profile.</p>
-        <div className={styles.field}>
-          <label htmlFor="ighandle">Your Instagram handle</label>
-          <input id="ighandle" className={styles.input} value={handle} onChange={(e) => setHandle(e.target.value)} placeholder="@jamie.rivera" />
+        <div className={styles.loginCardBody}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- static brand mark, not worth next/image's SVG optimization setup */}
+          <img src="/postit/logo-mark.svg" className={styles.loginLogo} alt="" />
+          <h2>Link your Instagram</h2>
+          <p className={styles.sub}>Optional — you can always do this later from your profile.</p>
+          <div className={styles.field}>
+            <label htmlFor="ighandle">Your Instagram handle</label>
+            <input id="ighandle" className={styles.input} value={handle} onChange={(e) => setHandle(e.target.value)} placeholder="@jamie.rivera" />
+          </div>
+          <button type="button" className={styles.btnPrimary} onClick={() => onFinish(normalizeHandle(handle) || undefined)} disabled={!handle.trim()}>
+            Link account
+          </button>
+          <button type="button" className={styles.skipLink} onClick={() => onFinish(undefined)}>
+            Skip for now
+          </button>
         </div>
-        <button type="button" className={styles.btnPrimary} onClick={() => onFinish(normalizeHandle(handle) || undefined)} disabled={!handle.trim()}>
-          Link account
-        </button>
-        <button type="button" className={styles.skipLink} onClick={() => onFinish(undefined)}>
-          Skip for now
-        </button>
       </div>
     </div>
   );
 }
+
+const PROFILE_COLORS = ["#ff67cc", "#14da74", "#da5d14", "#1481da", "#feb343", "#171717", "#8d67ff", "#ea5555", "#67cfff"];
 
 function GroupPicker({
   user,
@@ -1317,6 +1336,8 @@ function GroupPicker({
   onJoinWithCode,
   onSignOut,
   onDeleteGroup,
+  onRenameGroup,
+  onUpdateProfile,
 }: {
   user: CurrentUser;
   groups: Group[];
@@ -1327,99 +1348,190 @@ function GroupPicker({
   onJoinWithCode: () => void;
   onSignOut: () => void;
   onDeleteGroup: (id: string) => void;
+  onRenameGroup: (id: string, name: string) => void;
+  onUpdateProfile: (fn: (u: CurrentUser) => CurrentUser) => void;
 }) {
   const first = user.name.trim().split(/\s+/)[0] || user.name;
+  const [editingProfile, setEditingProfile] = useState(false);
+  const [query, setQuery] = useState("");
+  const [renamingId, setRenamingId] = useState<string | null>(null);
+  const [renameValue, setRenameValue] = useState("");
+  const filtered = groups.filter((g) => g.name.toLowerCase().includes(query.trim().toLowerCase()));
+
+  const startRename = (g: Group) => {
+    setRenamingId(g.id);
+    setRenameValue(g.name);
+  };
+  const submitRename = (e: FormEvent) => {
+    e.preventDefault();
+    if (renamingId && renameValue.trim()) onRenameGroup(renamingId, renameValue.trim());
+    setRenamingId(null);
+  };
+
   return (
     <div className={styles.loginWrap}>
-      <div className={styles.loginIntro}>
-        <div className={styles.wm}>
-          InSync<i className={styles.wmDot} />
-        </div>
-        <p>You can belong to more than one group. Each group manages its own team and posts to its own linked Instagram accounts.</p>
-        <p className={styles.proto}>
-          Signed in as {user.name}
-          {user.email || user.username ? ` · ${user.email || user.username}` : ""} ·{" "}
-          <button className={styles.signOutLink} onClick={onSignOut}>
-            Sign out
+      <div className={styles.homeIntro}>
+        <div className={styles.homeGreetRow}>
+          <Avatar name={user.name} color={user.color} size="xl" />
+          <h1>Hi {first}!</h1>
+          <button type="button" className={styles.iconClose} title="Edit profile" onClick={() => setEditingProfile((v) => !v)}>
+            <Icon name="edit" size={14} />
           </button>
-        </p>
-      </div>
-      <div className={styles.loginCard}>
-        {invitations.length > 0 && (
-          <div className={styles.inviteList}>
-            <h3>
-              <Icon name="mail" size={15} /> {invitations.length === 1 ? "You have an invite" : `You have ${invitations.length} invites`}
-            </h3>
-            {invitations.map(({ group: g, invite }) => (
-              <div key={invite.id} className={styles.inviteCard}>
-                <span className={styles.groupIcon} style={{ "--c": g.color } as CSSProperties}>
-                  {initials(g.name)}
-                </span>
-                <span className={styles.groupInfo}>
-                  <b>{g.name}</b>
-                  <span className={styles.groupStats}>
-                    {invite.invitedByName} invited you as {invite.role === "admin" ? "an admin" : "a team member"} · {timeAgo(invite.at)}
-                  </span>
-                </span>
-                <div className={styles.inviteActions}>
-                  <button type="button" className={styles.btnGhost2} onClick={() => onRespondInvite(g.id, invite.id, false)}>
-                    Decline
-                  </button>
-                  <button type="button" className={styles.btnSm} onClick={() => onRespondInvite(g.id, invite.id, true)}>
-                    Join group
-                  </button>
-                </div>
+        </div>
+        {editingProfile ? (
+          <div className={styles.profileEditor}>
+            <div className={styles.field}>
+              <label htmlFor="pUsername">Username</label>
+              <input
+                id="pUsername"
+                className={styles.input}
+                value={user.username}
+                onChange={(e) => onUpdateProfile((u) => ({ ...u, username: e.target.value }))}
+              />
+            </div>
+            <div className={styles.field}>
+              <label htmlFor="pEmail">Email</label>
+              <input id="pEmail" type="email" className={styles.input} value={user.email} onChange={(e) => onUpdateProfile((u) => ({ ...u, email: e.target.value }))} />
+            </div>
+            <div className={styles.field}>
+              <label>Color</label>
+              <div className={styles.colorSwatchRow}>
+                {PROFILE_COLORS.map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    className={`${styles.colorSwatch} ${user.color === c ? styles.colorSwatchOn : ""}`}
+                    style={{ "--c": c } as CSSProperties}
+                    title="Set profile color"
+                    onClick={() => onUpdateProfile((u) => ({ ...u, color: c }))}
+                  />
+                ))}
               </div>
-            ))}
+            </div>
           </div>
+        ) : (
+          <>
+            <p>You can belong to more than one group. Each group manages its own team and posts to its own linked Instagram accounts.</p>
+            <p className={`${styles.proto} ${styles.loginIntroFoot}`}>
+              Signed in as {user.name}
+              {user.email || user.username ? ` · ${user.email || user.username}` : ""} ·{" "}
+              <button className={styles.signOutLink} onClick={onSignOut}>
+                Sign out
+              </button>
+            </p>
+          </>
         )}
-        <h2>Which group do you want to work in, {first}?</h2>
-        <p className={styles.sub}>
-          {groups.length} {groups.length === 1 ? "group" : "groups"}
-        </p>
-        <div className={styles.groupList}>
-          {groups.map((g) => {
-            const canDelete = isMasterAdmin(user) || g.members.find((m) => m.id === user.id)?.role === "admin";
-            return (
-              <div key={g.id} className={styles.cardWrap}>
-                <button className={styles.groupCard} onClick={() => onSelect(g.id)}>
+      </div>
+      <div className={`${styles.loginCard} ${styles.loginCardGroups}`}>
+        <div className={styles.groupCardBody}>
+          {invitations.length > 0 && (
+            <div className={styles.inviteList}>
+              <h3>
+                <Icon name="mail" size={15} /> {invitations.length === 1 ? "You have an invite" : `You have ${invitations.length} invites`}
+              </h3>
+              {invitations.map(({ group: g, invite }) => (
+                <div key={invite.id} className={styles.inviteCard}>
                   <span className={styles.groupIcon} style={{ "--c": g.color } as CSSProperties}>
                     {initials(g.name)}
                   </span>
                   <span className={styles.groupInfo}>
                     <b>{g.name}</b>
-                    <span className={styles.handle}>{primaryHandle(g)}</span>
                     <span className={styles.groupStats}>
-                      {g.members.length} {g.members.length === 1 ? "person" : "people"} · {g.posts.length} {g.posts.length === 1 ? "post" : "posts"}
+                      {invite.invitedByName} invited you as {invite.role === "admin" ? "an admin" : "a team member"} · {timeAgo(invite.at)}
                     </span>
                   </span>
-                  <span className={styles.groupDots}>
-                    {g.members.map((m) => (
-                      <Dot key={m.id} color={m.color} />
-                    ))}
-                  </span>
-                </button>
-                {canDelete && (
-                  <button
-                    className={styles.cardDelete}
-                    title="Delete group"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      if (window.confirm(`Delete "${g.name}"? This can't be undone.`)) onDeleteGroup(g.id);
-                    }}
-                  >
-                    <Icon name="x" size={12} />
-                  </button>
-                )}
-              </div>
-            );
-          })}
-          <button className={`${styles.groupCard} ${styles.groupNew}`} onClick={onCreate}>
-            <Icon name="plus" size={18} /> Create a group
-          </button>
-          <button className={`${styles.groupCard} ${styles.groupNew}`} onClick={onJoinWithCode}>
-            <Icon name="key" size={18} /> Join with a code
-          </button>
+                  <div className={styles.inviteActions}>
+                    <button type="button" className={styles.btnGhost2} onClick={() => onRespondInvite(g.id, invite.id, false)}>
+                      Decline
+                    </button>
+                    <button type="button" className={styles.btnSm} onClick={() => onRespondInvite(g.id, invite.id, true)}>
+                      Join group
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+          <h2>What space are we working in?</h2>
+          <p className={styles.sub}>
+            {groups.length} {groups.length === 1 ? "Space" : "Spaces"}
+          </p>
+          <label className={styles.searchRow}>
+            <Icon name="search" size={18} />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search" />
+          </label>
+          <div className={styles.groupList}>
+            {filtered.map((g) => {
+              const role = g.members.find((m) => m.id === user.id)?.role;
+              const isAdmin = isMasterAdmin(user) || role === "admin";
+              const canDelete = isAdmin;
+              return (
+                <div key={g.id} className={styles.cardWrap}>
+                  {renamingId === g.id ? (
+                    <form className={styles.groupCard} onSubmit={submitRename}>
+                      <Avatar name={g.name} color={g.color} size="xl" />
+                      <span className={styles.groupRowInfo}>
+                        <input
+                          className={styles.input}
+                          value={renameValue}
+                          onChange={(e) => setRenameValue(e.target.value)}
+                          onClick={(e) => e.stopPropagation()}
+                          autoFocus
+                        />
+                      </span>
+                      <button type="submit" className={styles.iconClose} title="Save name" onClick={(e) => e.stopPropagation()}>
+                        <Icon name="check" size={14} />
+                      </button>
+                    </form>
+                  ) : (
+                    <button className={styles.groupCard} onClick={() => onSelect(g.id)}>
+                      <Avatar name={g.name} color={g.color} size="xl" />
+                      <span className={styles.groupRowInfo}>
+                        <span className={`${styles.groupRole} ${role === "admin" ? styles.groupRoleAdmin : ""}`}>{role === "admin" ? "Admin" : "Member"}</span>
+                        <b>{g.name}</b>
+                        <span className={styles.handle}>{primaryHandle(g)}</span>
+                      </span>
+                      {isAdmin && (
+                        <span
+                          role="button"
+                          tabIndex={0}
+                          className={styles.iconClose}
+                          title="Rename group"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            startRename(g);
+                          }}
+                        >
+                          <Icon name="edit" size={14} />
+                        </span>
+                      )}
+                    </button>
+                  )}
+                  {canDelete && (
+                    <button
+                      className={styles.cardDelete}
+                      title="Delete group"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (window.confirm(`Delete "${g.name}"? This can't be undone.`)) onDeleteGroup(g.id);
+                      }}
+                    >
+                      <Icon name="x" size={12} />
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+            {filtered.length === 0 && <p className={styles.emptyTray}>No spaces match “{query}”.</p>}
+          </div>
+          <div className={styles.groupFooter}>
+            <button className={styles.btnPrimary} onClick={onCreate}>
+              Create Space
+            </button>
+            <button className={styles.btnGhost} onClick={onJoinWithCode}>
+              Join with Code
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -1932,6 +2044,7 @@ function AppShell({
   onSetPostColor,
   onSendChat,
   onUpdateComments,
+  onRenameGroup,
 }: {
   user: CurrentUser;
   group: Group;
@@ -1964,12 +2077,15 @@ function AppShell({
   onSetPostColor: (postId: string, color: string | null) => void;
   onSendChat: (text: string) => void;
   onUpdateComments: (fn: (comments: ScreenComment[]) => ScreenComment[]) => void;
+  onRenameGroup: (name: string) => void;
 }) {
   const members = group.members;
   const first = user.name.trim().split(/\s+/)[0] || user.name;
   const activePost = group.posts.find((p) => p.id === activePostId) ?? null;
   const isAdmin = isMasterAdmin(user) || group.members.find((m) => m.id === user.id)?.role === "admin";
   const canPost = group.instagramAccounts.length > 0;
+  const [renamingGroup, setRenamingGroup] = useState(false);
+  const [groupNameDraft, setGroupNameDraft] = useState(group.name);
 
   const [cursors, setCursors] = useState<Record<string, { x: number; y: number; color: string; name: string }>>({});
   const lastCursorSent = useRef(0);
@@ -2066,65 +2182,91 @@ function AppShell({
   return (
     <div className={styles.shell}>
       <header className={styles.top}>
-        <div className={styles.wm}>
-          InSync<i className={styles.wmDot} />
-        </div>
-        <nav className={styles.crumb}>
-          <button className={styles.crumbBtn} onClick={onSwitchGroup} title="Switch group">
-            {group.name}
-          </button>
-          {screen === "posts" && <span className={styles.handleMono}>{primaryHandle(group)}</span>}
-          {screen === "posted" && (
-            <>
-              <span className={styles.crumbSep}>›</span>
-              <span className={styles.crumbCurrent}>Posted</span>
-            </>
-          )}
-          {screen === "activity" && (
-            <>
-              <span className={styles.crumbSep}>›</span>
-              <span className={styles.crumbCurrent}>Activity</span>
-            </>
-          )}
-          {screen === "media" && (
-            <>
-              <span className={styles.crumbSep}>›</span>
-              <span className={styles.crumbCurrent}>Media</span>
-            </>
-          )}
-          {screen === "post" && activePost && (
-            <>
-              <span className={styles.crumbSep}>›</span>
-              <button className={styles.crumbBtn} onClick={onOpenPosts}>
-                Posts
+        <div className={styles.topTitle}>
+          {renamingGroup ? (
+            <form
+              className={styles.topRenameForm}
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (groupNameDraft.trim()) onRenameGroup(groupNameDraft.trim());
+                setRenamingGroup(false);
+              }}
+            >
+              <input className={styles.input} value={groupNameDraft} onChange={(e) => setGroupNameDraft(e.target.value)} autoFocus onBlur={() => setRenamingGroup(false)} />
+              <button type="submit" className={styles.iconClose} title="Save name">
+                <Icon name="check" size={14} />
               </button>
-              <span className={styles.crumbSep}>›</span>
-              <span className={styles.crumbCurrent}>{activePost.name}</span>
-            </>
+            </form>
+          ) : (
+            <div className={styles.topNameRow}>
+              <button className={styles.topGroupName} onClick={onSwitchGroup} title="Switch group">
+                {group.name}
+              </button>
+              {isAdmin && (
+                <button
+                  type="button"
+                  className={styles.iconClose}
+                  title="Rename group"
+                  onClick={() => {
+                    setGroupNameDraft(group.name);
+                    setRenamingGroup(true);
+                  }}
+                >
+                  <Icon name="edit" size={12} />
+                </button>
+              )}
+              <nav className={styles.crumb}>
+                {screen === "posted" && (
+                  <>
+                    <span className={styles.crumbSep}>›</span>
+                    <span className={styles.crumbCurrent}>Posted</span>
+                  </>
+                )}
+                {screen === "activity" && (
+                  <>
+                    <span className={styles.crumbSep}>›</span>
+                    <span className={styles.crumbCurrent}>Activity</span>
+                  </>
+                )}
+                {screen === "media" && (
+                  <>
+                    <span className={styles.crumbSep}>›</span>
+                    <span className={styles.crumbCurrent}>Media</span>
+                  </>
+                )}
+                {screen === "post" && activePost && (
+                  <>
+                    <span className={styles.crumbSep}>›</span>
+                    <button className={styles.crumbBtn} onClick={onOpenPosts}>
+                      Posts
+                    </button>
+                    <span className={styles.crumbSep}>›</span>
+                    <span className={styles.crumbCurrent}>{activePost.name}</span>
+                  </>
+                )}
+              </nav>
+            </div>
           )}
-        </nav>
+          <span className={styles.handleMono}>{primaryHandle(group)}</span>
+        </div>
         <div className={styles.grow} />
         <div className={styles.presence}>
           {members.map((p) => (
             <span key={p.id} className={styles.presenceBtn} title={`${p.name} · ${p.role === "admin" ? "Admin" : "Team member"}`}>
-              <Avatar name={p.name} color={p.color} fg={p.fg} />
+              <Avatar name={p.name} color={p.color} fg={p.fg} size="lg" />
             </span>
           ))}
           <button className={styles.presenceAdd} title="Invite teammates" onClick={onInvite}>
-            <Icon name="plus" size={13} />
+            <Icon name="plus" size={16} />
           </button>
         </div>
-        <span className={`${styles.roleTag} ${isAdmin ? styles.roleTagAdmin : ""}`} title={isAdmin ? `You're an admin of ${group.name}` : `You're a teammate in ${group.name}`}>
-          {isAdmin ? "Admin" : "Teammate"}
-        </span>
         <div className={styles.meWrap}>
           <button className={styles.mebtn} aria-expanded={menuOpen} onClick={onToggleMenu}>
-            <Avatar name={user.name} color={user.color} />
+            <Avatar name={user.name} color={user.color} size="lg" />
             <span>
               <b>{first}</b>
               <small>{user.email || user.username}</small>
             </span>
-            <Icon name="chev" size={14} />
           </button>
           {menuOpen && (
             <div className={styles.menu}>
@@ -2513,8 +2655,6 @@ function PostsGrid({
 
   return (
     <div className={styles.home}>
-      <h1>{view === "posted" ? `${group.name} · Posted` : group.name}</h1>
-      <p className={styles.handleSub}>{primaryHandle(group)}</p>
       <div className={styles.postsHeadRow}>
         <span className={styles.postsCount}>
           {posts.length} {posts.length === 1 ? "Post" : "Posts"}
