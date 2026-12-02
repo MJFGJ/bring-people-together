@@ -968,6 +968,13 @@ export default function PostitPage() {
     }));
   };
 
+  const handleRenamePost = (groupId: string, postId: string, name: string) => {
+    updateGroup(groupId, (g) => ({
+      ...g,
+      posts: g.posts.map((p) => (p.id === postId ? { ...p, name } : p)),
+    }));
+  };
+
   const handleAddMedia = (files: FileList, folderId: string | null = null) => {
     if (!activeGroupId || !user) return;
     const picked = Array.from(files).filter((f) => f.type.startsWith("image/"));
@@ -1177,6 +1184,7 @@ export default function PostitPage() {
           onSchedule={handleSchedule}
           onDropPhotoOnPost={handleDropPhotoOnPost}
           onDeletePost={(postId) => handleDeletePost(activeGroup.id, postId)}
+          onRenamePost={(postId, name) => handleRenamePost(activeGroup.id, postId, name)}
           onSetPostColor={(postId, color) => handleSetPostColor(activeGroup.id, postId, color)}
           onSendChat={(text) => handleSendChat(activeGroup.id, text)}
           onUpdateComments={(fn) => handleUpdateComments(activeGroup.id, fn)}
@@ -1920,6 +1928,7 @@ function AppShell({
   onSchedule,
   onDropPhotoOnPost,
   onDeletePost,
+  onRenamePost,
   onSetPostColor,
   onSendChat,
   onUpdateComments,
@@ -1951,6 +1960,7 @@ function AppShell({
   onSchedule: (postId: string, scheduledFor: number) => void;
   onDropPhotoOnPost: (postId: string, photoId: string) => void;
   onDeletePost: (postId: string) => void;
+  onRenamePost: (postId: string, name: string) => void;
   onSetPostColor: (postId: string, color: string | null) => void;
   onSendChat: (text: string) => void;
   onUpdateComments: (fn: (comments: ScreenComment[]) => ScreenComment[]) => void;
@@ -2134,7 +2144,11 @@ function AppShell({
 
       <div className={styles.body}>
         <nav className={styles.irail} aria-label="Workspace">
-          <button className={styles.ib} title="Switch group" onClick={onSwitchGroup}>
+          <button
+            className={styles.ib}
+            title={screen === "post" ? "Back to posts" : "Switch group"}
+            onClick={() => (screen === "post" ? onOpenPosts() : onSwitchGroup())}
+          >
             <Icon name="l" size={20} />
           </button>
           <span className={styles.ibSpacer} />
@@ -2170,11 +2184,11 @@ function AppShell({
             <PostsGrid
               group={group}
               view="active"
-              isAdmin={isAdmin}
               onOpenPost={onOpenPost}
               onNewPost={onNewPost}
               onDropPhoto={onDropPhotoOnPost}
               onDeletePost={onDeletePost}
+              onRenamePost={onRenamePost}
               onSetPostColor={onSetPostColor}
             />
           )}
@@ -2182,11 +2196,11 @@ function AppShell({
             <PostsGrid
               group={group}
               view="posted"
-              isAdmin={isAdmin}
               onOpenPost={onOpenPost}
               onNewPost={onNewPost}
               onDropPhoto={onDropPhotoOnPost}
               onDeletePost={onDeletePost}
+              onRenamePost={onRenamePost}
               onSetPostColor={onSetPostColor}
             />
           )}
@@ -2476,24 +2490,24 @@ function toDatetimeLocal(ts: number): string {
 function PostsGrid({
   group,
   view,
-  isAdmin,
   onOpenPost,
   onNewPost,
   onDropPhoto,
   onDeletePost,
+  onRenamePost,
   onSetPostColor,
 }: {
   group: Group;
   view: "active" | "posted";
-  isAdmin: boolean;
   onOpenPost: (id: string) => void;
   onNewPost: () => void;
   onDropPhoto: (postId: string, photoId: string) => void;
   onDeletePost: (postId: string) => void;
+  onRenamePost: (postId: string, name: string) => void;
   onSetPostColor: (postId: string, color: string | null) => void;
 }) {
   const [dragOverId, setDragOverId] = useState<string | null>(null);
-  const [colorPickerFor, setColorPickerFor] = useState<string | null>(null);
+  const [editingPost, setEditingPost] = useState<PostCard | null>(null);
   const posts = group.posts.filter((p) => (view === "posted" ? p.posted : !p.posted));
   const mediaById = new Map(group.media.map((m) => [m.id, m]));
 
@@ -2551,69 +2565,103 @@ function PostsGrid({
                 </span>
               </button>
               <div className={styles.pcOptions}>
-                <button type="button" className={styles.pcIconBtn} title="Edit post" onClick={(e) => { e.stopPropagation(); onOpenPost(post.id); }}>
+                <button
+                  type="button"
+                  className={styles.pcIconBtn}
+                  title="Post options"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setEditingPost(post);
+                  }}
+                >
                   <Icon name="edit" size={15} />
                 </button>
-                {isAdmin && (
-                  <button
-                    type="button"
-                    className={styles.pcIconBtn}
-                    title="Tag colour"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setColorPickerFor((id) => (id === post.id ? null : post.id));
-                    }}
-                  >
-                    <i className={styles.pcSwatchDot} style={{ "--c": post.color ?? "var(--line)" } as CSSProperties} />
-                  </button>
-                )}
-                {isAdmin && (
-                  <button
-                    type="button"
-                    className={`${styles.pcIconBtn} ${styles.pcIconBtnDanger}`}
-                    title="Delete post"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      if (window.confirm(`Delete "${post.name}"? This can't be undone.`)) onDeletePost(post.id);
-                    }}
-                  >
-                    <Icon name="x" size={14} />
-                  </button>
-                )}
-                {colorPickerFor === post.id && (
-                  <div className={styles.pcColorPicker} onClick={(e) => e.stopPropagation()}>
-                    <button
-                      type="button"
-                      className={styles.pcColorSwatch}
-                      title="No colour"
-                      onClick={() => {
-                        onSetPostColor(post.id, null);
-                        setColorPickerFor(null);
-                      }}
-                    >
-                      <Icon name="x" size={12} />
-                    </button>
-                    {POST_TAG_COLORS.map((c) => (
-                      <button
-                        key={c}
-                        type="button"
-                        className={`${styles.pcColorSwatch} ${post.color === c ? styles.pcColorSwatchOn : ""}`}
-                        style={{ "--c": c } as CSSProperties}
-                        title="Set colour"
-                        onClick={() => {
-                          onSetPostColor(post.id, c);
-                          setColorPickerFor(null);
-                        }}
-                      />
-                    ))}
-                  </div>
-                )}
               </div>
               </div>
             );
           })}
         </div>
       )}
+      {editingPost && (
+        <PostOptionsModal
+          post={editingPost}
+          onRename={(name) => onRenamePost(editingPost.id, name)}
+          onSetColor={(color) => onSetPostColor(editingPost.id, color)}
+          onDelete={() => {
+            onDeletePost(editingPost.id);
+            setEditingPost(null);
+          }}
+          onCancel={() => setEditingPost(null)}
+        />
+      )}
+    </div>
+  );
+}
+
+function PostOptionsModal({
+  post,
+  onRename,
+  onSetColor,
+  onDelete,
+  onCancel,
+}: {
+  post: PostCard;
+  onRename: (name: string) => void;
+  onSetColor: (color: string | null) => void;
+  onDelete: () => void;
+  onCancel: () => void;
+}) {
+  const [name, setName] = useState(post.name);
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (!name.trim()) return;
+    if (name.trim() !== post.name) onRename(name.trim());
+    onCancel();
+  };
+
+  return (
+    <div className={styles.overlay} onClick={onCancel}>
+      <form className={styles.modal} onClick={(e) => e.stopPropagation()} onSubmit={submit}>
+        <h2>Post options</h2>
+        <p className={styles.sub}>Anyone in the group can edit these. Only admins can post it live.</p>
+        <div className={styles.field}>
+          <label htmlFor="postRename">Post name</label>
+          <input id="postRename" className={styles.input} value={name} onChange={(e) => setName(e.target.value)} autoFocus />
+        </div>
+        <div className={styles.field}>
+          <label>Colour tag</label>
+          <div className={styles.pcColorPickerInline}>
+            <button type="button" className={styles.pcColorSwatch} title="No colour" onClick={() => onSetColor(null)}>
+              <Icon name="x" size={12} />
+            </button>
+            {POST_TAG_COLORS.map((c) => (
+              <button
+                key={c}
+                type="button"
+                className={`${styles.pcColorSwatch} ${post.color === c ? styles.pcColorSwatchOn : ""}`}
+                style={{ "--c": c } as CSSProperties}
+                title="Set colour"
+                onClick={() => onSetColor(c)}
+              />
+            ))}
+          </div>
+        </div>
+        <div className={styles.modalActions}>
+          <button
+            type="button"
+            className={styles.btnGhost2}
+            onClick={() => {
+              if (window.confirm(`Delete "${post.name}"? This can't be undone.`)) onDelete();
+            }}
+          >
+            <Icon name="x" size={14} /> Delete post
+          </button>
+          <button type="submit" className={styles.btnPrimary} disabled={!name.trim()}>
+            Save
+          </button>
+        </div>
+      </form>
     </div>
   );
 }

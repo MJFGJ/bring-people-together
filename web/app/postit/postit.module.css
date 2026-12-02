@@ -3437,10 +3437,6 @@
   color: var(--grad-ink);
   border-color: transparent;
 }
-.pcIconBtnDanger:hover {
-  background: var(--bad);
-  color: #fff;
-}
 .pcColorDot {
   width: 14px;
   height: 14px;
@@ -3448,26 +3444,11 @@
   background: var(--c);
   flex: none;
 }
-.pcSwatchDot {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--c);
-  border: 1px solid var(--line);
-}
-.pcColorPicker {
-  position: absolute;
-  top: 44px;
-  right: 0;
+.pcColorPickerInline {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  box-shadow: var(--shadow);
-  z-index: 5;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 .pcColorSwatch {
   width: 24px;
