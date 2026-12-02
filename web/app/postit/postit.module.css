@@ -15,6 +15,8 @@
   --ph-a: #bcc1c9;
   --ph-b: #e4e7eb;
   --ph-ic: #8c939e;
+  --grad: linear-gradient(147deg, #ff67cc 0%, #feb343 100%);
+  --grad-ink: #171717;
   --shadow: 0 1px 2px rgba(23, 23, 23, 0.1), 0 1px 3px 1px rgba(23, 23, 23, 0.08);
   --f-ui: "Funnel Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-display: "Funnel Display", "Funnel Sans", ui-sans-serif, system-ui, sans-serif;
@@ -233,8 +235,8 @@
   transition: background 0.15s, box-shadow 0.15s;
 }
 .btnPrimary:hover:not(:disabled) {
-  background: linear-gradient(147deg, #ff67cc 0%, #feb343 100%);
-  color: #171717;
+  background: var(--grad);
+  color: var(--grad-ink);
   box-shadow: 0 1px 2px rgba(60, 64, 67, 0.3), 0 2px 6px 2px rgba(60, 64, 67, 0.15);
 }
 .btnPrimary:disabled {
@@ -256,8 +258,9 @@
   flex: 1;
 }
 .btnGhost:hover {
-  background: var(--surface-2);
-  color: var(--ink);
+  background: var(--grad);
+  color: var(--grad-ink);
+  border-color: transparent;
 }
 
 /* ---------- group picker ---------- */
@@ -361,7 +364,8 @@
   font-size: 14px;
 }
 .crumbBtn:hover {
-  background: var(--surface-2);
+  background: var(--grad);
+  color: var(--grad-ink);
 }
 .crumbSep {
   color: var(--ink-3);
@@ -409,6 +413,8 @@
   transition: box-shadow 0.15s;
 }
 .btnSm:hover:not(:disabled) {
+  background: var(--grad);
+  color: var(--grad-ink);
   box-shadow: 0 1px 2px rgba(60, 64, 67, 0.3), 0 1px 2px 1px rgba(60, 64, 67, 0.15);
 }
 .btnSm:disabled {
@@ -496,8 +502,9 @@
   background: var(--surface);
 }
 .chip:hover {
-  border-color: var(--ink-3);
-  color: var(--ink);
+  background: var(--grad);
+  border-color: transparent;
+  color: var(--grad-ink);
 }
 
 /* ---------- presence / invite ---------- */
@@ -513,8 +520,9 @@
   flex: none;
 }
 .presenceAdd:hover {
-  color: var(--ink);
-  border-color: var(--ink-3);
+  background: var(--grad);
+  color: var(--grad-ink);
+  border-color: transparent;
 }
 
 /* ---------- avatars / bits ---------- */
@@ -717,7 +725,9 @@
   border: 1px solid var(--line);
 }
 .ib:hover {
-  background: var(--surface-2);
+  background: var(--grad);
+  color: var(--grad-ink);
+  border-color: transparent;
 }
 .ibOn {
   background: var(--ink);
@@ -781,8 +791,8 @@
   transition: background 0.15s, color 0.15s;
 }
 .pillDark:hover {
-  background: linear-gradient(147deg, #ff67cc 0%, #feb343 100%);
-  color: #171717;
+  background: var(--grad);
+  color: var(--grad-ink);
 }
 .pgrid {
   display: grid;
@@ -1275,7 +1285,9 @@
   flex: none;
 }
 .btnGhost2:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+  background: var(--grad);
+  color: var(--grad-ink);
+  border-color: transparent;
 }
 .btnGhost2:disabled {
   opacity: 0.45;
@@ -1325,8 +1337,8 @@
   flex: none;
 }
 .iconClose:hover {
-  background: var(--surface-2);
-  color: var(--ink);
+  background: var(--grad);
+  color: var(--grad-ink);
 }
 @media (max-width: 760px) {
   .drawer {
@@ -1572,7 +1584,8 @@
   border-right: 1px solid var(--line);
 }
 .roleBtn:hover {
-  background: var(--surface-2);
+  background: var(--grad);
+  color: var(--grad-ink);
 }
 .roleBtnOn {
   background: color-mix(in srgb, var(--accent) 14%, var(--surface));
@@ -2378,7 +2391,11 @@
   min-width: 0;
 }
 .stepItem:hover:not(:disabled) {
-  background: var(--surface-2);
+  background: var(--grad);
+}
+.stepItem:hover:not(:disabled) .stepText b,
+.stepItem:hover:not(:disabled) .stepText small {
+  color: var(--grad-ink);
 }
 .page .stepItem:disabled {
   cursor: not-allowed;
@@ -2593,8 +2610,9 @@
   white-space: nowrap;
 }
 .pchip:hover {
-  border-color: var(--ink-3);
-  color: var(--ink);
+  background: var(--grad);
+  border-color: transparent;
+  color: var(--grad-ink);
 }
 .pchipOn {
   background: color-mix(in srgb, var(--accent) 12%, var(--surface));
