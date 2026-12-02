@@ -586,16 +586,21 @@
   height: 100vh;
   display: flex;
   flex-direction: column;
+  background: var(--bg);
+  padding: 12px;
+  gap: 12px;
+  box-sizing: border-box;
 }
 .top {
-  height: 64px;
+  height: 80px;
   flex: none;
   display: flex;
   align-items: center;
   gap: 16px;
-  padding-inline: 20px;
+  padding-inline: 24px;
   background: var(--surface);
-  border-bottom: 1px solid var(--line);
+  border-radius: 24px;
+  border: 1px solid var(--line);
 }
 .top .wm {
   font-size: 26px;
@@ -1963,27 +1968,35 @@
 .folderList {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 12px;
 }
 .folderRow {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 10px;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--ink-2);
+  height: 48px;
+  padding: 0 20px;
+  border-radius: 999px;
+  border: 1px solid var(--ink);
+  background: var(--surface);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
   text-align: left;
   width: 100%;
 }
 .folderRow:hover {
-  background: var(--surface-2);
+  background: var(--grad);
+  border-color: transparent;
+  color: var(--grad-ink);
 }
 .folderRowOn {
-  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
-  color: var(--accent);
-  font-weight: 700;
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--surface);
+}
+.folderRowOn .hint {
+  color: var(--bg);
 }
 .folderRowDrop {
   box-shadow: inset 0 0 0 2px var(--ok);
@@ -2002,17 +2015,38 @@
 .folderDelete:hover {
   color: var(--ink);
 }
+.folderRowOn .folderDelete {
+  color: var(--bg);
+}
 .newFolderRow {
   display: flex;
   gap: 6px;
-  margin-top: 8px;
+  margin-top: 0;
 }
 .newFolderRow .input {
-  height: 34px;
-  font-size: 12.5px;
+  height: 48px;
+  border-radius: 999px;
+  padding-inline: 20px;
+  font-size: 15px;
 }
 .mediaMain {
   min-width: 0;
+}
+.mediaGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 24px;
+}
+.mediaThumb {
+  position: relative;
+  border-radius: 32px;
+  overflow: hidden;
+  aspect-ratio: 3 / 4;
+}
+.mediaThumb .ph {
+  aspect-ratio: auto;
+  height: 100%;
+  border-radius: 32px;
 }
 
 @media (max-width: 760px) {

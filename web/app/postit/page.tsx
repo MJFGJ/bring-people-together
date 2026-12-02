@@ -3727,8 +3727,8 @@ function MediaPage({
         <div className={styles.mediaMain}>
           <div className={styles.panelHead}>
             <span className={styles.hint}>Drag a photo onto a folder on the left to sort it</span>
-            <button className={styles.btnGhost2} onClick={() => fileRef.current?.click()}>
-              <Icon name="plus" size={14} /> Add photos
+            <button className={styles.pillDark} onClick={() => fileRef.current?.click()}>
+              <Icon name="plus" size={16} /> Add photos
             </button>
             <input
               ref={fileRef}
@@ -3745,11 +3745,11 @@ function MediaPage({
           {shown.length === 0 ? (
             <p className={styles.emptyTray}>Nothing uploaded here yet — add some to get going.</p>
           ) : (
-            <div className={styles.drawerGrid}>
+            <div className={styles.mediaGrid}>
               {shown.map((photo) => (
                 <div
                   key={photo.id}
-                  className={styles.trayThumb}
+                  className={styles.mediaThumb}
                   draggable
                   onDragStart={(e) => e.dataTransfer.setData("text/plain", photo.id)}
                   title={photo.name}
