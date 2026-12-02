@@ -230,9 +230,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: box-shadow 0.15s;
+  transition: background 0.15s, box-shadow 0.15s;
 }
 .btnPrimary:hover:not(:disabled) {
+  background: linear-gradient(147deg, #ff67cc 0%, #feb343 100%);
+  color: #171717;
   box-shadow: 0 1px 2px rgba(60, 64, 67, 0.3), 0 2px 6px 2px rgba(60, 64, 67, 0.15);
 }
 .btnPrimary:disabled {
@@ -776,9 +778,11 @@
   color: var(--bg);
   font-weight: 600;
   font-size: 14px;
+  transition: background 0.15s, color 0.15s;
 }
 .pillDark:hover {
-  opacity: 0.85;
+  background: linear-gradient(147deg, #ff67cc 0%, #feb343 100%);
+  color: #171717;
 }
 .pgrid {
   display: grid;
