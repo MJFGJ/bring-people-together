@@ -224,7 +224,7 @@
   margin-top: 18px;
   width: 100%;
   height: 40px;
-  border-radius: 24px;
+  border-radius: 999px;
   background: var(--accent);
   color: var(--accent-ink);
   font-weight: 500;
@@ -246,7 +246,7 @@
 .btnGhost {
   height: 38px;
   padding: 0 24px;
-  border-radius: 22px;
+  border-radius: 999px;
   border: 1px solid var(--line);
   background: var(--surface);
   color: var(--ink-2);
@@ -360,8 +360,8 @@
 .crumbBtn {
   font-weight: 600;
   color: var(--ink);
-  padding: 4px 6px;
-  border-radius: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
   font-size: 14px;
 }
 .crumbBtn:hover {
@@ -404,7 +404,7 @@
   gap: 6px;
   height: 36px;
   padding: 0 16px;
-  border-radius: 22px;
+  border-radius: 999px;
   background: var(--accent);
   color: var(--accent-ink);
   font-weight: 500;
@@ -687,7 +687,7 @@
   gap: 10px;
   width: 100%;
   padding: 8px 10px;
-  border-radius: 8px;
+  border-radius: 999px;
   text-align: left;
   font-size: 13px;
 }
@@ -857,7 +857,7 @@
   background-origin: border-box;
   background-clip: padding-box, border-box;
   box-shadow: var(--shadow);
-  transform: translateY(-2px) rotate(-0.6deg);
+  transform: translateY(-2px);
 }
 .pcDrop {
   box-shadow: 0 0 0 2px var(--ok);
@@ -1160,7 +1160,7 @@
   justify-content: center;
   gap: 4px;
   height: 24px;
-  border-radius: 6px;
+  border-radius: 999px;
   border: 1px solid var(--line);
   background: var(--surface);
   color: var(--ink-2);
@@ -1326,7 +1326,7 @@
   gap: 6px;
   height: 36px;
   padding: 0 16px;
-  border-radius: 22px;
+  border-radius: 999px;
   border: 1px solid var(--accent);
   background: var(--surface);
   color: var(--accent);
@@ -1381,7 +1381,7 @@
 .iconClose {
   width: 28px;
   height: 28px;
-  border-radius: 8px;
+  border-radius: 50%;
   display: grid;
   place-items: center;
   color: var(--ink-2);
@@ -1618,7 +1618,7 @@
 .roleToggle {
   display: flex;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 999px;
   overflow: hidden;
   flex: none;
 }
@@ -1898,7 +1898,7 @@
   justify-content: center;
   gap: 5px;
   height: 30px;
-  border-radius: 8px;
+  border-radius: 999px;
   border: 1px solid var(--line);
   background: var(--surface);
   color: var(--ink-2);
@@ -1939,35 +1939,6 @@
 }
 
 /* ---------- media page ---------- */
-.addToPostRow {
-  margin: 18px 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.addToPostList {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.addToPostChip {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
-  border: 1px dashed var(--line);
-  border-radius: 10px;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--ink-2);
-  transition: box-shadow 0.15s, border-color 0.15s;
-}
-.addToPostChipOver {
-  box-shadow: inset 0 0 0 2px var(--ok);
-  border-style: solid;
-  border-color: var(--ok);
-  color: var(--ink);
-}
 .mediaLayout {
   display: grid;
   grid-template-columns: 220px 1fr;
@@ -2029,14 +2000,21 @@
 }
 .newFolderRow {
   display: flex;
-  gap: 6px;
+  align-items: center;
+  gap: 8px;
   margin-top: 0;
 }
 .newFolderRow .input {
+  flex: 1;
   height: 48px;
   border-radius: 999px;
   padding-inline: 20px;
   font-size: 15px;
+}
+.newFolderRow .iconClose {
+  width: 48px;
+  height: 48px;
+  flex: none;
 }
 .mediaMain {
   min-width: 0;
@@ -2056,6 +2034,25 @@
   aspect-ratio: auto;
   height: 100%;
   border-radius: 32px;
+}
+.mediaEmpty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 64px 20px;
+  color: var(--ink-3);
+  text-align: center;
+}
+.mediaEmpty svg {
+  opacity: 0.45;
+}
+.mediaEmpty p {
+  font-size: 17px;
+  font-weight: 500;
+  margin: 0;
+  max-width: 360px;
 }
 
 @media (max-width: 760px) {
@@ -2449,7 +2446,7 @@
   display: flex;
   align-items: center;
   background: var(--surface);
-  border-radius: 20px;
+  border-radius: 999px;
   box-shadow: var(--shadow);
 }
 .stepCell {
@@ -2466,7 +2463,7 @@
   align-items: center;
   gap: 10px;
   padding: 8px 14px 8px 8px;
-  border-radius: 12px;
+  border-radius: 999px;
   text-align: left;
   min-width: 0;
 }
@@ -2659,8 +2656,8 @@
   align-items: center;
   gap: 8px;
   height: 38px;
-  padding: 0 6px 0 12px;
-  border-radius: 8px;
+  padding: 0 6px 0 16px;
+  border-radius: 999px;
   background: color-mix(in srgb, var(--accent) 12%, var(--surface));
   color: var(--accent);
   font-weight: 500;

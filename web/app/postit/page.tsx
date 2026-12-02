@@ -3746,11 +3746,16 @@ function MediaPage({
   const [activeFolder, setActiveFolder] = useState("all");
   const [newFolderName, setNewFolderName] = useState("");
   const [folderDragOver, setFolderDragOver] = useState<string | null>(null);
-  const [postDragOver, setPostDragOver] = useState<string | null>(null);
 
   const pool = groupMediaPool(group);
   const shown = activeFolder === "all" ? pool : activeFolder === "unsorted" ? pool.filter((p) => !p.folderId) : pool.filter((p) => p.folderId === activeFolder);
   const notPosted = group.posts.filter((p) => !p.posted);
+  const postFolderIds = new Set(notPosted.map((p) => p.folderId));
+  const postPills = [...notPosted].reverse().flatMap((post) => {
+    const folder = group.folders.find((f) => f.id === post.folderId);
+    return folder ? [{ post, folder }] : [];
+  });
+  const customFolders = group.folders.filter((f) => !postFolderIds.has(f.id));
 
   const submitFolder = (e: FormEvent) => {
     e.preventDefault();
@@ -3767,33 +3772,6 @@ function MediaPage({
       <p>
         {pool.length} {pool.length === 1 ? "photo" : "photos"}
       </p>
-
-      {notPosted.length > 0 && (
-        <div className={styles.addToPostRow}>
-          <span className={styles.chipLabel}>Drag a photo onto a post below to add it</span>
-          <div className={styles.addToPostList}>
-            {notPosted.map((post) => (
-              <div
-                key={post.id}
-                className={`${styles.addToPostChip} ${postDragOver === post.id ? styles.addToPostChipOver : ""}`}
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setPostDragOver(post.id);
-                }}
-                onDragLeave={() => setPostDragOver((id) => (id === post.id ? null : id))}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  setPostDragOver(null);
-                  const id = e.dataTransfer.getData("text/plain");
-                  if (id) onAddToPost(post.id, id);
-                }}
-              >
-                <Icon name="folder" size={13} /> {post.name}
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
 
       <div className={styles.mediaLayout}>
         <aside className={styles.folderList}>
@@ -3821,7 +3799,33 @@ function MediaPage({
             <span className={styles.folderRowName}>Unsorted</span>
             <span className={styles.hint}>{pool.filter((p) => !p.folderId).length}</span>
           </button>
-          {group.folders.map((folder) => (
+          {postPills.map(({ post, folder }) => (
+            <button
+              key={folder.id}
+              className={`${styles.folderRow} ${activeFolder === folder.id ? styles.folderRowOn : ""} ${folderDragOver === folder.id ? styles.folderRowDrop : ""}`}
+              onClick={() => setActiveFolder(folder.id)}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setFolderDragOver(folder.id);
+              }}
+              onDragLeave={() => setFolderDragOver((f) => (f === folder.id ? null : f))}
+              onDrop={(e) => {
+                e.preventDefault();
+                setFolderDragOver(null);
+                const id = e.dataTransfer.getData("text/plain");
+                if (id) {
+                  onMoveToFolder(id, folder.id);
+                  onAddToPost(post.id, id);
+                }
+              }}
+              title={`Drop a photo here to add it to "${post.name}"`}
+            >
+              <Icon name="folder" size={14} />
+              <span className={styles.folderRowName}>{post.name}</span>
+              <span className={styles.hint}>{pool.filter((p) => p.folderId === folder.id).length}</span>
+            </button>
+          ))}
+          {customFolders.map((folder) => (
             <button
               key={folder.id}
               className={`${styles.folderRow} ${activeFolder === folder.id ? styles.folderRowOn : ""} ${folderDragOver === folder.id ? styles.folderRowDrop : ""}`}
@@ -3856,8 +3860,8 @@ function MediaPage({
             </button>
           ))}
           <form className={styles.newFolderRow} onSubmit={submitFolder}>
-            <input className={styles.input} value={newFolderName} onChange={(e) => setNewFolderName(e.target.value)} placeholder="New folder" />
-            <button type="submit" className={styles.iconClose} title="Create folder" disabled={!newFolderName.trim()}>
+            <input className={styles.input} value={newFolderName} onChange={(e) => setNewFolderName(e.target.value)} placeholder="New post" />
+            <button type="submit" className={styles.iconClose} title="Create post" disabled={!newFolderName.trim()}>
               <Icon name="plus" size={14} />
             </button>
           </form>
@@ -3882,7 +3886,10 @@ function MediaPage({
             />
           </div>
           {shown.length === 0 ? (
-            <p className={styles.emptyTray}>Nothing uploaded here yet — add some to get going.</p>
+            <div className={styles.mediaEmpty}>
+              <Icon name="image" size={40} />
+              <p>Nothing uploaded here yet — add some to get going.</p>
+            </div>
           ) : (
             <div className={styles.mediaGrid}>
               {shown.map((photo) => (
