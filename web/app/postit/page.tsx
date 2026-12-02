@@ -106,7 +106,10 @@ interface PostCard {
   posted: boolean;
   postedAt: number | null;
   scheduledFor: number | null;
+  color?: string;
 }
+
+const POST_TAG_COLORS = ["#ff67cc", "#feb343", "#2f6feb", "#14da74", "#e1306c", "#8b5cf6"];
 
 function groupMediaPool(group: Group): Photo[] {
   return [...group.media].sort((a, b) => b.at - a.at);
@@ -528,6 +531,7 @@ const ICON_PATHS = {
   dots: '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
   key: '<path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/>',
   copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+  edit: '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>',
 } as const;
 
 function Icon({ name, size = 16 }: { name: keyof typeof ICON_PATHS; size?: number }) {
@@ -957,6 +961,13 @@ export default function PostitPage() {
     pushToast(`Deleted <em>${post.name}</em>.`);
   };
 
+  const handleSetPostColor = (groupId: string, postId: string, color: string | null) => {
+    updateGroup(groupId, (g) => ({
+      ...g,
+      posts: g.posts.map((p) => (p.id === postId ? { ...p, color: color ?? undefined } : p)),
+    }));
+  };
+
   const handleAddMedia = (files: FileList, folderId: string | null = null) => {
     if (!activeGroupId || !user) return;
     const picked = Array.from(files).filter((f) => f.type.startsWith("image/"));
@@ -1166,6 +1177,7 @@ export default function PostitPage() {
           onSchedule={handleSchedule}
           onDropPhotoOnPost={handleDropPhotoOnPost}
           onDeletePost={(postId) => handleDeletePost(activeGroup.id, postId)}
+          onSetPostColor={(postId, color) => handleSetPostColor(activeGroup.id, postId, color)}
           onSendChat={(text) => handleSendChat(activeGroup.id, text)}
           onUpdateComments={(fn) => handleUpdateComments(activeGroup.id, fn)}
         />
@@ -1908,6 +1920,7 @@ function AppShell({
   onSchedule,
   onDropPhotoOnPost,
   onDeletePost,
+  onSetPostColor,
   onSendChat,
   onUpdateComments,
 }: {
@@ -1938,6 +1951,7 @@ function AppShell({
   onSchedule: (postId: string, scheduledFor: number) => void;
   onDropPhotoOnPost: (postId: string, photoId: string) => void;
   onDeletePost: (postId: string) => void;
+  onSetPostColor: (postId: string, color: string | null) => void;
   onSendChat: (text: string) => void;
   onUpdateComments: (fn: (comments: ScreenComment[]) => ScreenComment[]) => void;
 }) {
@@ -2161,6 +2175,7 @@ function AppShell({
               onNewPost={onNewPost}
               onDropPhoto={onDropPhotoOnPost}
               onDeletePost={onDeletePost}
+              onSetPostColor={onSetPostColor}
             />
           )}
           {screen === "posted" && (
@@ -2172,6 +2187,7 @@ function AppShell({
               onNewPost={onNewPost}
               onDropPhoto={onDropPhotoOnPost}
               onDeletePost={onDeletePost}
+              onSetPostColor={onSetPostColor}
             />
           )}
           {screen === "activity" && <ActivityPanel group={group} />}
@@ -2465,6 +2481,7 @@ function PostsGrid({
   onNewPost,
   onDropPhoto,
   onDeletePost,
+  onSetPostColor,
 }: {
   group: Group;
   view: "active" | "posted";
@@ -2473,8 +2490,10 @@ function PostsGrid({
   onNewPost: () => void;
   onDropPhoto: (postId: string, photoId: string) => void;
   onDeletePost: (postId: string) => void;
+  onSetPostColor: (postId: string, color: string | null) => void;
 }) {
   const [dragOverId, setDragOverId] = useState<string | null>(null);
+  const [colorPickerFor, setColorPickerFor] = useState<string | null>(null);
   const posts = group.posts.filter((p) => (view === "posted" ? p.posted : !p.posted));
   const mediaById = new Map(group.media.map((m) => [m.id, m]));
 
@@ -2519,7 +2538,10 @@ function PostsGrid({
                 }}
               >
                 <span className={styles.pcB}>
-                  <b>{post.name}</b>
+                  <b>
+                    {post.color && <i className={styles.pcColorDot} style={{ "--c": post.color } as CSSProperties} />}
+                    {post.name}
+                  </b>
                   <small>{post.date}</small>
                 </span>
                 <span className={styles.col}>
@@ -2528,18 +2550,65 @@ function PostsGrid({
                   ))}
                 </span>
               </button>
-              {isAdmin && (
-                <button
-                  className={styles.cardDelete}
-                  title="Delete post"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    if (window.confirm(`Delete "${post.name}"? This can't be undone.`)) onDeletePost(post.id);
-                  }}
-                >
-                  <Icon name="x" size={12} />
+              <div className={styles.pcOptions}>
+                <button type="button" className={styles.pcIconBtn} title="Edit post" onClick={(e) => { e.stopPropagation(); onOpenPost(post.id); }}>
+                  <Icon name="edit" size={15} />
                 </button>
-              )}
+                {isAdmin && (
+                  <button
+                    type="button"
+                    className={styles.pcIconBtn}
+                    title="Tag colour"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setColorPickerFor((id) => (id === post.id ? null : post.id));
+                    }}
+                  >
+                    <i className={styles.pcSwatchDot} style={{ "--c": post.color ?? "var(--line)" } as CSSProperties} />
+                  </button>
+                )}
+                {isAdmin && (
+                  <button
+                    type="button"
+                    className={`${styles.pcIconBtn} ${styles.pcIconBtnDanger}`}
+                    title="Delete post"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (window.confirm(`Delete "${post.name}"? This can't be undone.`)) onDeletePost(post.id);
+                    }}
+                  >
+                    <Icon name="x" size={14} />
+                  </button>
+                )}
+                {colorPickerFor === post.id && (
+                  <div className={styles.pcColorPicker} onClick={(e) => e.stopPropagation()}>
+                    <button
+                      type="button"
+                      className={styles.pcColorSwatch}
+                      title="No colour"
+                      onClick={() => {
+                        onSetPostColor(post.id, null);
+                        setColorPickerFor(null);
+                      }}
+                    >
+                      <Icon name="x" size={12} />
+                    </button>
+                    {POST_TAG_COLORS.map((c) => (
+                      <button
+                        key={c}
+                        type="button"
+                        className={`${styles.pcColorSwatch} ${post.color === c ? styles.pcColorSwatchOn : ""}`}
+                        style={{ "--c": c } as CSSProperties}
+                        title="Set colour"
+                        onClick={() => {
+                          onSetPostColor(post.id, c);
+                          setColorPickerFor(null);
+                        }}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
               </div>
             );
           })}
@@ -2722,28 +2791,50 @@ function PostDetail({
               <div className={styles.drawerGrid}>
                 {pool.map((photo) => {
                   const included = slideIds.includes(photo.id);
+                  const voteMap = post.draft.votes[photo.id] ?? {};
+                  const poolUps = Object.values(voteMap).filter((v) => v === "up").length;
+                  const poolDowns = Object.values(voteMap).filter((v) => v === "down").length;
                   return (
-                    <button
-                      key={photo.id}
-                      className={`${styles.trayThumb} ${included ? styles.trayThumbOn : ""}`}
-                      draggable
-                      onDragStart={(e) => e.dataTransfer.setData("text/plain", photo.id)}
-                      onClick={() => {
-                        if (!included) onDropPhoto(photo.id);
-                      }}
-                      title={photo.name}
-                    >
-                      <PhotoThumb photo={photo} />
-                      {included && (
-                        <span className={styles.trayCheck}>
-                          <Icon name="check" size={12} />
+                    <div key={photo.id} className={styles.poolItem}>
+                      <button
+                        className={`${styles.trayThumb} ${included ? styles.trayThumbOn : ""}`}
+                        draggable
+                        onDragStart={(e) => e.dataTransfer.setData("text/plain", photo.id)}
+                        onClick={() => {
+                          if (!included) onDropPhoto(photo.id);
+                        }}
+                        title={photo.name}
+                      >
+                        <PhotoThumb photo={photo} />
+                        {included && (
+                          <span className={styles.trayCheck}>
+                            <Icon name="check" size={12} />
+                          </span>
+                        )}
+                        <span className={styles.trayTag}>
+                          {photo.uploadedBy}
+                          {included ? " · added" : ""}
                         </span>
-                      )}
-                      <span className={styles.trayTag}>
-                        {photo.uploadedBy}
-                        {included ? " · added" : ""}
-                      </span>
-                    </button>
+                      </button>
+                      <div className={styles.voteRow2}>
+                        <button
+                          type="button"
+                          className={`${styles.voteBtn2} ${poolUps > poolDowns ? styles.voteBtn2Up : ""}`}
+                          onClick={() => setVote(photo.id, voterKey, "up")}
+                          title="You like this photo"
+                        >
+                          <Icon name="up" size={13} /> {poolUps}
+                        </button>
+                        <button
+                          type="button"
+                          className={`${styles.voteBtn2} ${poolDowns > poolUps ? styles.voteBtn2Down : ""}`}
+                          onClick={() => setVote(photo.id, voterKey, "down")}
+                          title="You don't like this photo"
+                        >
+                          <Icon name="down" size={13} /> {poolDowns}
+                        </button>
+                      </div>
+                    </div>
                   );
                 })}
               </div>

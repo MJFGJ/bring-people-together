@@ -245,6 +245,7 @@
 }
 .btnGhost {
   height: 38px;
+  padding: 0 24px;
   border-radius: 22px;
   border: 1px solid var(--line);
   background: var(--surface);
@@ -894,6 +895,9 @@
   font-family: var(--f-display);
   font-size: 22px;
   font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
 }
 .pcB small {
   color: var(--ink-3);
@@ -1011,6 +1015,11 @@
   gap: 12px;
   max-height: 560px;
   overflow-y: auto;
+}
+.poolItem {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 .trayThumb {
   position: relative;
@@ -3401,4 +3410,76 @@
 .iconClose:active,
 .stepItem:active:not(:disabled) {
   transform: scale(0.96);
+}
+
+/* ---------- post card options (edit, colour tag, delete) ---------- */
+.pcOptions {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  gap: 8px;
+}
+.pcIconBtn {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.pcIconBtn:hover {
+  background: var(--grad);
+  color: var(--grad-ink);
+  border-color: transparent;
+}
+.pcIconBtnDanger:hover {
+  background: var(--bad);
+  color: #fff;
+}
+.pcColorDot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--c);
+  flex: none;
+}
+.pcSwatchDot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--c);
+  border: 1px solid var(--line);
+}
+.pcColorPicker {
+  position: absolute;
+  top: 44px;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+  z-index: 5;
+}
+.pcColorSwatch {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--c, var(--surface-2));
+  border: 2px solid transparent;
+  color: var(--ink-3);
+  display: grid;
+  place-items: center;
+}
+.pcColorSwatchOn {
+  border-color: var(--ink);
 }
