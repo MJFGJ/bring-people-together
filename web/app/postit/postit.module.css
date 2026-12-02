@@ -21,18 +21,18 @@
   --ph-b: #3a3a40;
   --ph-ic: #75717a;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 12px 32px rgba(0, 0, 0, 0.45);
-  --f-ui: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --f-display: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
-  --f-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  /* Acumin Variable Concept (the logo's face) loads when available, from an Adobe Fonts
+     kit or a local install; Archivo is the free stand-in until then. */
+  --f-ui: "acumin-variable", "Acumin Variable Concept", "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --f-display: "acumin-variable", "Acumin Variable Concept", "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --f-serif: "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --g: 28px;
   --f-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   color-scheme: dark;
-  background-image: radial-gradient(circle at 1px 1px, var(--dot) 1px, transparent 1.6px);
-  background-size: 28px 28px;
-  background-attachment: fixed;
   min-height: 100vh;
   background: var(--bg);
   color: var(--ink);
-  font: 14px/1.45 var(--f-ui);
+  font: 500 14px/1.45 var(--f-ui);
 }
 
 
@@ -3216,14 +3216,12 @@
    ===================================================================== */
 .page {
   background-color: var(--bg);
-  background-image: radial-gradient(circle at 1px 1px, var(--dot) 1px, transparent 1.6px);
-  background-size: 28px 28px;
-  background-attachment: fixed;
 }
 .page em {
   font-family: var(--f-serif);
-  font-style: italic;
-  font-weight: 400;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 0.86em;
   color: var(--accent);
   letter-spacing: 0;
 }
@@ -3786,4 +3784,464 @@
   border-radius: 999px;
   padding: 10px 18px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+
+/* =====================================================================
+   Round 2 (Dec 2 feedback): dot grid only on drafts + edit, everything
+   on the 28px grid, bigger logo, big contextual Back/Next, clear voting.
+   ===================================================================== */
+.page:has(.gridOn) {
+  background-image: radial-gradient(circle at 1px 1px, var(--dot) 1px, transparent 1.6px);
+  background-size: var(--g) var(--g);
+  background-position: 0 0;
+  background-attachment: fixed;
+}
+.page h1,
+.page h2,
+.page h3,
+.page b {
+  font-family: var(--f-display);
+}
+
+/* top bar: items are 2 cells tall and start one cell in */
+.top {
+  height: calc(var(--g) * 4);
+  align-items: flex-start;
+  padding: var(--g) var(--g) 0;
+  gap: var(--g);
+}
+.logoBtn {
+  width: calc(var(--g) * 6);
+  height: calc(var(--g) * 2);
+  margin-right: calc(var(--g) * -1);
+  align-items: center;
+}
+.logoBtn img {
+  height: calc(var(--g) * 2) !important;
+}
+.groupBar,
+.teamBar,
+.igTop {
+  height: calc(var(--g) * 2);
+  border-radius: 16px;
+}
+.groupBar {
+  width: calc(var(--g) * 13);
+  max-width: none;
+}
+.groupBarIcon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+}
+.igTop {
+  width: calc(var(--g) * 2);
+}
+
+/* sidebar: 2 cells wide, each icon one 2x2 block */
+.irail {
+  width: calc(var(--g) * 2);
+  margin: 0 0 var(--g) var(--g);
+  padding: 0;
+  gap: 0;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.ib {
+  width: calc(var(--g) * 2);
+  height: calc(var(--g) * 2);
+  border-radius: 16px;
+}
+.ibOn,
+.ibOn:hover {
+  box-shadow: inset 0 0 0 5px var(--pill);
+}
+
+/* drafts: cards are 9 x 12 cells, gaps one cell */
+.home {
+  padding: 0 var(--g) calc(var(--g) * 2);
+  max-width: none;
+}
+.homeHead {
+  height: calc(var(--g) * 2);
+  align-items: center;
+}
+.home h1 {
+  font-size: 44px;
+  line-height: calc(var(--g) * 2);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.pgrid {
+  grid-template-columns: repeat(auto-fill, calc(var(--g) * 9));
+  gap: var(--g);
+  margin-top: var(--g);
+}
+.pc {
+  width: calc(var(--g) * 9);
+  height: calc(var(--g) * 12);
+  aspect-ratio: auto;
+}
+.pcNewIcon {
+  width: calc(var(--g) * 2);
+  height: calc(var(--g) * 2);
+}
+
+/* post page */
+.flowPage {
+  max-width: none;
+  margin: 0;
+  padding: 0 var(--g) 0;
+}
+.projHead {
+  align-items: center;
+  gap: var(--g);
+  min-height: calc(var(--g) * 2);
+}
+.projHead h1 {
+  font-size: 36px;
+  line-height: calc(var(--g) * 2);
+}
+.backBtn {
+  width: calc(var(--g) * 2);
+  height: calc(var(--g) * 2);
+}
+.stepBar {
+  margin-top: var(--g);
+  min-height: calc(var(--g) * 2);
+}
+.stepText b {
+  font-size: 15px;
+}
+
+/* Back / Next: big, floating, only rendered when they can be used */
+.flowFooter {
+  margin: auto calc(var(--g) * -1) 0;
+  padding: var(--g) calc(var(--g) * 6) var(--g) var(--g);
+  background: none;
+  backdrop-filter: none;
+  border-top: 0;
+  pointer-events: none;
+}
+.flowFooter > *,
+.flowFooterRight > * {
+  pointer-events: auto;
+}
+.flowBack,
+.flowNext {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: calc(var(--g) * 2);
+  padding: 0 var(--g);
+  border-radius: 999px;
+  font: 600 17px var(--f-display);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+.flowBack {
+  background: var(--surface-2);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+.flowBack:hover {
+  background: #2a2a30;
+}
+.flowNext {
+  background: var(--pill);
+  color: var(--pill-ink);
+  padding: 0 calc(var(--g) * 1.25);
+}
+.flowNext:hover {
+  background: #fff;
+}
+
+/* modals: Cancel and the main action share the row evenly */
+.modalActions {
+  gap: 12px;
+  margin-top: var(--g);
+}
+.modalActions > * {
+  flex: 1 1 0;
+  height: 48px;
+  margin: 0;
+  padding: 0 20px;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+/* step 1: voting on every photo */
+.postLayout {
+  gap: var(--g);
+  margin-top: var(--g);
+}
+.panelHead {
+  align-items: center;
+  margin-bottom: 16px;
+}
+.panelHead h3,
+.carouselHead h3 {
+  font-size: 18px;
+}
+.carouselHead {
+  align-items: center;
+  margin-bottom: 16px;
+}
+.ruleChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ok) 14%, transparent);
+  color: var(--ok);
+  font-weight: 600;
+  font-size: 13px;
+}
+.drawerGrid {
+  gap: 16px;
+  max-height: calc(100vh - 380px);
+}
+.trayThumb {
+  cursor: grab;
+  border-radius: 12px;
+}
+.trayThumb .ph,
+.trayThumb::after {
+  border-radius: 12px;
+}
+.trayTag {
+  right: auto;
+  top: 8px;
+  bottom: auto;
+  left: 8px;
+  border-radius: 999px;
+  padding: 3px 9px;
+}
+.trayCheck {
+  top: 8px;
+  right: 8px;
+  width: 26px;
+  height: 26px;
+}
+.votePair {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  display: flex;
+  gap: 8px;
+}
+.votePairRow {
+  position: static;
+}
+.vBtn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 40px;
+  border-radius: 999px;
+  background: rgba(10, 10, 12, 0.62);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  border: 1.5px solid transparent;
+  transition: background 0.12s, border-color 0.12s, transform 0.12s;
+}
+.votePairRow .vBtn {
+  height: 44px;
+  background: var(--surface-2);
+}
+.vBtn:active {
+  transform: scale(0.94);
+}
+.vUp:hover {
+  border-color: var(--ok);
+}
+.vDown:hover {
+  border-color: var(--bad);
+}
+.vUp.vOn {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: #06140d;
+}
+.vDown.vOn {
+  background: var(--bad);
+  border-color: var(--bad);
+  color: #fff;
+}
+.carouselGrid {
+  gap: var(--g);
+}
+.voteCard {
+  gap: 10px;
+}
+
+/* details: photos scroll vertically on the left, caption and settings on the right */
+.igDetails {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--g);
+  align-items: start;
+  margin-top: var(--g);
+}
+.igDetailsCol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--g);
+  min-width: 0;
+}
+@media (max-width: 960px) {
+  .igDetails {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* details: Instagram "Create new post" panel */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.tagWrap {
+  position: relative;
+  min-width: 0;
+  cursor: pointer;
+}
+.tagPill {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.82);
+  color: #fff;
+  font-weight: 600;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.igPanel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.igPanel .igWho {
+  padding: 20px 20px 4px;
+  margin: 0;
+}
+.igPanel .igWho b {
+  font-size: 15px;
+}
+.igPanel > .field {
+  margin: 0;
+  padding: 0 20px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.igPanel .captionBox {
+  border: 0;
+  background: none;
+  padding: 8px 0;
+  min-height: 168px;
+  font-size: 16px;
+  resize: none;
+  box-shadow: none;
+}
+.igPanel .captionBox:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.igPanel .fieldCount {
+  display: block;
+  text-align: right;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+.igPanel .dRows {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  padding: 4px 8px 8px;
+}
+.igPanel .dRow + .dRow,
+.igPanel .dToggle + .dRow,
+.igPanel .dRow + .dToggle {
+  border-top: 0;
+}
+.igPanel .dRowHead {
+  font-size: 16px;
+  color: var(--ink-2);
+  padding: 14px 12px;
+}
+.igPanel .dRowHead:hover {
+  color: var(--ink);
+}
+.dSection .dRowHead {
+  color: var(--ink);
+  font-weight: 600;
+}
+.dChevUp {
+  transform: rotate(180deg);
+}
+.dSection .dChev {
+  transform: rotate(0deg);
+}
+.dSection.dRowOpen .dChev {
+  transform: rotate(180deg);
+}
+.dToggle {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 12px;
+  font-size: 16px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.dToggle span {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.dToggle small {
+  font-size: 13px;
+  color: var(--ink-3);
+  line-height: 1.4;
+}
+
+/* member + group colors come from Perry's palette; light ones get dark ink and a hairline */
+.groupIcon,
+.groupBarIcon {
+  color: var(--cf, #fff);
+}
+.av,
+.groupIcon,
+.groupBarIcon {
+  box-shadow: inset 0 0 0 1px rgba(55, 2, 60, 0.22);
+}
+
+/* Instagram button: outline logo only */
+.igTop {
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+}
+.igTop:hover {
+  color: #fff;
+  transform: scale(1.06);
+}
+.igTop svg {
+  stroke-width: 1.7;
 }

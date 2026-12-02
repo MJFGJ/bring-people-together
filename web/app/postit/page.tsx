@@ -19,11 +19,11 @@ interface Person {
 }
 
 const PEOPLE: Person[] = [
-  { id: "maya", name: "Maya Chen", first: "Maya", email: "maya@crew.co", username: "@maya.chen", color: "#E4572E", fg: "#fff" },
-  { id: "jordan", name: "Jordan Reyes", first: "Jordan", email: "jordan@crew.co", username: "@jordan.reyes", color: "#2F6FEB", fg: "#fff" },
-  { id: "sam", name: "Sam Okafor", first: "Sam", email: "sam@crew.co", username: "@sam.okafor", color: "#13A06B", fg: "#fff" },
-  { id: "lena", name: "Lena Park", first: "Lena", email: "lena@crew.co", username: "@lena.park", color: "#8B5CF6", fg: "#fff" },
-  { id: "theo", name: "Theo Brooks", first: "Theo", email: "theo@crew.co", username: "@theo.brooks", color: "#E3A008", fg: "#1F1604" },
+  { id: "maya", name: "Maya Chen", first: "Maya", email: "maya@crew.co", username: "@maya.chen", color: "#c7537b", fg: "#fefffe" },
+  { id: "jordan", name: "Jordan Reyes", first: "Jordan", email: "jordan@crew.co", username: "@jordan.reyes", color: "#37023c", fg: "#fefffe" },
+  { id: "sam", name: "Sam Okafor", first: "Sam", email: "sam@crew.co", username: "@sam.okafor", color: "#b3dec1", fg: "#37023c" },
+  { id: "lena", name: "Lena Park", first: "Lena", email: "lena@crew.co", username: "@lena.park", color: "#e5fcf5", fg: "#37023c" },
+  { id: "theo", name: "Theo Brooks", first: "Theo", email: "theo@crew.co", username: "@theo.brooks", color: "#b3dec1", fg: "#37023c" },
 ];
 
 const byId = (id: string) => PEOPLE.find((p) => p.id === id)!;
@@ -36,10 +36,21 @@ const initials = (name: string) =>
     .slice(0, 2)
     .toUpperCase();
 
+// Perry's palette for members and groups (White stays for the UI): Rose Wine, Dark Amethyst, Celadon, Frozen Water.
+const USER_PALETTE = ["#c7537b", "#37023c", "#b3dec1", "#e5fcf5"];
+const DARK_INK = "#37023c";
+const LIGHT_INK = "#fefffe";
+
 function hashColor(seed: string): string {
   let h = 0;
   for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
-  return `hsl(${h % 360}, 62%, 48%)`;
+  return USER_PALETTE[h % USER_PALETTE.length];
+}
+
+// Text color that reads on a palette color (dark ink on the three light ones).
+function inkOn(color: string): string {
+  const c = color.toLowerCase();
+  return c === "#c7537b" || c === "#37023c" ? LIGHT_INK : DARK_INK;
 }
 
 function formatToday(): string {
@@ -331,7 +342,7 @@ function makeSeedPhotos(count: number, members: string[], startAgoMin: number, f
   }));
 }
 
-const GROUP_COLORS = ["#E4572E", "#2F6FEB", "#13A06B", "#8B5CF6", "#E3A008", "#D2433F", "#0E9F9F"];
+const GROUP_COLORS = USER_PALETTE;
 
 // A synced snapshot could come from a stale client, a bad write, or just not
 // exist yet — rather than trust it blindly (and crash every viewer on one bad
@@ -379,7 +390,7 @@ function makeInitialGroups(): Group[] {
     {
       id: "ribbonclub",
       name: "Ribbon Club",
-      color: "#E4572E",
+      color: "#c7537b",
       code: nextSeedCode(),
       members: [memberFromPerson("jordan", "admin"), memberFromPerson("lena", "member"), memberFromPerson("maya", "member"), memberFromPerson("sam", "member"), memberFromPerson("theo", "member")],
       instagramAccounts: [{ id: "ig-ribbonclub", handle: "@ribbonclub" }],
@@ -486,19 +497,19 @@ function makeInitialGroups(): Group[] {
         },
       ],
       chat: [
-        { id: "c1", at: Date.now() - 55 * 60000, authorId: "jordan", authorName: "Jordan Reyes", color: "#2F6FEB", fg: "#fff", text: "Just uploaded the lookbook shots, can everyone take a look?" },
-        { id: "c2", at: Date.now() - 50 * 60000, authorId: "maya", authorName: "Maya Chen", color: "#E4572E", fg: "#fff", text: "On it! The rooftop ones are 🔥" },
-        { id: "c3", at: Date.now() - 40 * 60000, authorId: "lena", authorName: "Lena Park", color: "#8B5CF6", fg: "#fff", text: "Can we use the one with the red jacket as the cover?" },
+        { id: "c1", at: Date.now() - 55 * 60000, authorId: "jordan", authorName: "Jordan Reyes", color: "#37023c", fg: "#fefffe", text: "Just uploaded the lookbook shots, can everyone take a look?" },
+        { id: "c2", at: Date.now() - 50 * 60000, authorId: "maya", authorName: "Maya Chen", color: "#c7537b", fg: "#fefffe", text: "On it! The rooftop ones are 🔥" },
+        { id: "c3", at: Date.now() - 40 * 60000, authorId: "lena", authorName: "Lena Park", color: "#e5fcf5", fg: "#37023c", text: "Can we use the one with the red jacket as the cover?" },
       ],
       activity: [
-        { id: "a1", at: Date.now() - 55 * 60000, actorName: "Jordan Reyes", color: "#2F6FEB", fg: "#fff", verb: "added 13 photos to", target: "Lookbook Shoot", icon: "image" },
-        { id: "a2", at: Date.now() - 95 * 60000, actorName: "Maya Chen", color: "#E4572E", fg: "#fff", verb: "created the post", target: "Lookbook Shoot", icon: "folder" },
+        { id: "a1", at: Date.now() - 55 * 60000, actorName: "Jordan Reyes", color: "#37023c", fg: "#fefffe", verb: "added 13 photos to", target: "Lookbook Shoot", icon: "image" },
+        { id: "a2", at: Date.now() - 95 * 60000, actorName: "Maya Chen", color: "#c7537b", fg: "#fefffe", verb: "created the post", target: "Lookbook Shoot", icon: "folder" },
       ],
     },
     {
       id: "riverfront",
       name: "Riverfront Café",
-      color: "#2F6FEB",
+      color: "#37023c",
       code: nextSeedCode(),
       members: [memberFromPerson("maya", "admin"), memberFromPerson("sam", "member")],
       instagramAccounts: [{ id: "ig-riverfront", handle: "@riverfrontcafe" }],
@@ -520,19 +531,19 @@ function makeInitialGroups(): Group[] {
         },
       ],
       chat: [
-        { id: "c1", at: Date.now() - 3 * 24 * 60 * 60000, authorId: "sam", authorName: "Sam Okafor", color: "#13A06B", fg: "#fff", text: "Got some great shots from the opening, uploading now." },
-        { id: "c2", at: Date.now() - 2 * 24 * 60 * 60000 - 30 * 60000, authorId: "maya", authorName: "Maya Chen", color: "#E4572E", fg: "#fff", text: "Perfect, let's post the espresso shot this weekend." },
+        { id: "c1", at: Date.now() - 3 * 24 * 60 * 60000, authorId: "sam", authorName: "Sam Okafor", color: "#b3dec1", fg: "#37023c", text: "Got some great shots from the opening, uploading now." },
+        { id: "c2", at: Date.now() - 2 * 24 * 60 * 60000 - 30 * 60000, authorId: "maya", authorName: "Maya Chen", color: "#c7537b", fg: "#fefffe", text: "Perfect, let's post the espresso shot this weekend." },
       ],
       activity: [
-        { id: "a1", at: Date.now() - 2 * 24 * 60 * 60000, actorName: "Maya Chen", color: "#E4572E", fg: "#fff", verb: "marked Café Opening as posted", icon: "check" },
-        { id: "a2", at: Date.now() - 3 * 24 * 60 * 60000, actorName: "Sam Okafor", color: "#13A06B", fg: "#fff", verb: "added 9 photos to", target: "Café Opening", icon: "image" },
-        { id: "a3", at: Date.now() - 3 * 24 * 60 * 60000 - 40 * 60000, actorName: "Maya Chen", color: "#E4572E", fg: "#fff", verb: "created the post", target: "Café Opening", icon: "folder" },
+        { id: "a1", at: Date.now() - 2 * 24 * 60 * 60000, actorName: "Maya Chen", color: "#c7537b", fg: "#fefffe", verb: "marked Café Opening as posted", icon: "check" },
+        { id: "a2", at: Date.now() - 3 * 24 * 60 * 60000, actorName: "Sam Okafor", color: "#b3dec1", fg: "#37023c", verb: "added 9 photos to", target: "Café Opening", icon: "image" },
+        { id: "a3", at: Date.now() - 3 * 24 * 60 * 60000 - 40 * 60000, actorName: "Maya Chen", color: "#c7537b", fg: "#fefffe", verb: "created the post", target: "Café Opening", icon: "folder" },
       ],
     },
     {
       id: "studio",
       name: "Postit Studio",
-      color: "#13A06B",
+      color: "#b3dec1",
       code: nextSeedCode(),
       members: [memberFromPerson("sam", "admin"), memberFromPerson("lena", "member"), memberFromPerson("jordan", "member"), memberFromPerson("theo", "member")],
       instagramAccounts: [],
@@ -554,7 +565,7 @@ function makeInitialGroups(): Group[] {
         },
       ],
       chat: [],
-      activity: [{ id: "a1", at: Date.now() - 20 * 60000, actorName: "Sam Okafor", color: "#13A06B", fg: "#fff", verb: "created the post", target: "Studio BTS", icon: "folder" }],
+      activity: [{ id: "a1", at: Date.now() - 20 * 60000, actorName: "Sam Okafor", color: "#b3dec1", fg: "#37023c", verb: "created the post", target: "Studio BTS", icon: "folder" }],
     },
   ];
 }
@@ -631,7 +642,8 @@ function Icon({ name, size = 16 }: { name: keyof typeof ICON_PATHS; size?: numbe
 
 function Avatar({ name, color, fg = "#fff", size }: { name: string; color: string; fg?: string; size?: "sm" | "lg" }) {
   const cls = size === "lg" ? `${styles.av} ${styles.avLg}` : size === "sm" ? `${styles.av} ${styles.avSm}` : styles.av;
-  const style = { "--c": color, "--cf": fg } as CSSProperties;
+  void fg;
+  const style = { "--c": color, "--cf": inkOn(color) } as CSSProperties;
   return (
     <span className={cls} style={style} title={name}>
       {initials(name)}
@@ -697,7 +709,7 @@ export default function PostitPage() {
     host: process.env.NEXT_PUBLIC_PARTYKIT_HOST ?? "localhost:8788",
     party: "postit-app",
     // InSync gets its own room so testing it never touches the live /postit board.
-    room: "insync",
+    room: "insync-v2",
     onOpen() {
       // If nobody else has ever synced a "groups" snapshot yet, seed the
       // shared room with this client's local demo data so everyone who
@@ -1383,7 +1395,7 @@ function GroupPicker({
             </h3>
             {invitations.map(({ group: g, invite }) => (
               <div key={invite.id} className={styles.inviteCard}>
-                <span className={styles.groupIcon} style={{ "--c": g.color } as CSSProperties}>
+                <span className={styles.groupIcon} style={{ "--c": g.color, "--cf": inkOn(g.color) } as CSSProperties}>
                   {initials(g.name)}
                 </span>
                 <span className={styles.groupInfo}>
@@ -1414,7 +1426,7 @@ function GroupPicker({
             return (
               <div key={g.id} className={styles.cardWrap}>
                 <button className={styles.groupCard} onClick={() => onSelect(g.id)}>
-                  <span className={styles.groupIcon} style={{ "--c": g.color } as CSSProperties}>
+                  <span className={styles.groupIcon} style={{ "--c": g.color, "--cf": inkOn(g.color) } as CSSProperties}>
                     {initials(g.name)}
                   </span>
                   <span className={styles.groupInfo}>
@@ -1908,8 +1920,7 @@ function CreatePostModal({ onCreate, onCancel }: { onCreate: (name: string, when
   return (
     <div className={styles.overlay} onClick={onCancel}>
       <form className={styles.modal} onClick={(e) => e.stopPropagation()} onSubmit={submit}>
-        <h2>Create a post</h2>
-        <p className={styles.sub}>A post holds the photos, drafts and votes for one shoot.</p>
+        <h2>New post</h2>
         <div className={styles.field}>
           <label htmlFor="pname">Post name</label>
           <input id="pname" className={styles.input} value={name} onChange={(e) => setName(e.target.value)} placeholder="Spring Lookbook" autoFocus />
@@ -2130,10 +2141,10 @@ function AppShell({
     <div className={styles.shell}>
       <header className={styles.top}>
         <button type="button" className={styles.logoBtn} onClick={onOpenPosts} title="Back to drafts" aria-label="InSync, back to drafts">
-          <Logo variant="pill" height={36} />
+          <Logo variant="pill" height={56} />
         </button>
         <button type="button" className={styles.groupBar} onClick={onSwitchGroup} title="Switch group">
-          <span className={styles.groupBarIcon} style={{ "--c": group.color } as CSSProperties}>
+          <span className={styles.groupBarIcon} style={{ "--c": group.color, "--cf": inkOn(group.color) } as CSSProperties}>
             {initials(group.name)}
           </span>
           <span className={styles.groupBarText}>
@@ -2195,7 +2206,7 @@ function AppShell({
           </div>
         </div>
         <button type="button" className={styles.igTop} onClick={() => setFeedOpen(true)} title="See how your Instagram feed will look" aria-label="Instagram feed preview">
-          <Icon name="instagram" size={22} />
+          <Icon name="instagram" size={34} />
         </button>
       </header>
 
@@ -2593,27 +2604,21 @@ function PostsGrid({
   void members;
 
   return (
-    <div className={styles.home}>
+    <div className={`${styles.home} ${view === "active" ? styles.gridOn : ""}`}>
       <div className={styles.homeHead}>
-        <h1>{view === "posted" ? <>Posted <em>to Instagram</em></> : <>Your <em>drafts</em></>}</h1>
-        <p>
-          {view === "posted"
-            ? `${posts.length} ${posts.length === 1 ? "post" : "posts"} live on ${primaryHandle(group)}`
-            : `${posts.length} in progress · the ones you opened last come first`}
-        </p>
+        <h1>{view === "posted" ? <>Posted</> : <>Your <em>drafts</em></>}</h1>
       </div>
       {posts.length === 0 && view === "posted" ? (
         <div className={styles.emptyBlock}>
-          <p>Nothing posted yet. Once a draft is shared to Instagram it moves here.</p>
+          <p>Nothing posted yet.</p>
         </div>
       ) : (
         <div className={styles.pgrid}>
           {view === "active" && (
-            <button className={`${styles.pc} ${styles.pcNew}`} onClick={onNewPost}>
+            <button className={`${styles.pc} ${styles.pcNew}`} onClick={onNewPost} aria-label="New post" title="New post">
               <span className={styles.pcNewIcon}>
                 <Icon name="plus" size={30} />
               </span>
-              <b>New post</b>
             </button>
           )}
           {posts.map((post) => {
@@ -2703,6 +2708,51 @@ function PostsGrid({
           })}
         </div>
       )}
+    </div>
+  );
+}
+
+function VotePair({
+  ups,
+  downs,
+  mine,
+  onUp,
+  onDown,
+  row,
+}: {
+  ups: number;
+  downs: number;
+  mine?: Vote;
+  onUp: () => void;
+  onDown: () => void;
+  row?: boolean;
+}) {
+  return (
+    <div className={`${styles.votePair} ${row ? styles.votePairRow : ""}`}>
+      <button
+        type="button"
+        className={`${styles.vBtn} ${styles.vUp} ${mine === "up" ? styles.vOn : ""}`}
+        onClick={(e) => {
+          e.stopPropagation();
+          onUp();
+        }}
+        aria-pressed={mine === "up"}
+        aria-label={`Thumbs up, ${ups}`}
+      >
+        <Icon name="up" size={16} /> {ups}
+      </button>
+      <button
+        type="button"
+        className={`${styles.vBtn} ${styles.vDown} ${mine === "down" ? styles.vOn : ""}`}
+        onClick={(e) => {
+          e.stopPropagation();
+          onDown();
+        }}
+        aria-pressed={mine === "down"}
+        aria-label={`Thumbs down, ${downs}`}
+      >
+        <Icon name="down" size={16} /> {downs}
+      </button>
     </div>
   );
 }
@@ -2825,9 +2875,6 @@ function PostDetail({
           </button>
           <div>
             <h1>{post.name}</h1>
-            <p>
-              {post.date} · {handle}
-            </p>
           </div>
           {post.posted ? (
             <span className={`${styles.pill} ${styles.pillOk}`}>
@@ -2857,10 +2904,7 @@ function PostDetail({
         <div className={styles.postLayout}>
           <aside className={styles.photosPanel}>
             <div className={styles.panelHead}>
-              <div>
-                <h3>Photos</h3>
-                <span className={styles.hint}>Drag into the carousel</span>
-              </div>
+              <h3>Photos</h3>
               <button className={styles.btnGhost2} onClick={() => fileRef.current?.click()}>
                 <Icon name="plus" size={14} /> Add
               </button>
@@ -2882,28 +2926,36 @@ function PostDetail({
               <div className={styles.drawerGrid}>
                 {pool.map((photo) => {
                   const included = slideIds.includes(photo.id);
+                  const voteMap = post.draft.votes[photo.id] ?? {};
+                  const ups = Object.values(voteMap).filter((v) => v === "up").length;
+                  const downs = Object.values(voteMap).filter((v) => v === "down").length;
+                  const mine = voteMap[voterKey];
                   return (
-                    <button
+                    <div
                       key={photo.id}
                       className={`${styles.trayThumb} ${included ? styles.trayThumbOn : ""}`}
                       draggable
                       onDragStart={(e) => e.dataTransfer.setData("text/plain", photo.id)}
-                      onClick={() => {
-                        if (!included) onDropPhoto(photo.id);
-                      }}
                       title={photo.name}
                     >
                       <PhotoThumb photo={photo} />
+                      <span className={styles.trayTag}>{photo.uploadedBy.split(/\s+/)[0]}</span>
                       {included && (
-                        <span className={styles.trayCheck}>
+                        <span className={styles.trayCheck} title="In the carousel">
                           <Icon name="check" size={12} />
                         </span>
                       )}
-                      <span className={styles.trayTag}>
-                        {photo.uploadedBy}
-                        {included ? " · added" : ""}
-                      </span>
-                    </button>
+                      <VotePair
+                        ups={ups}
+                        downs={downs}
+                        mine={mine}
+                        onUp={() => {
+                          setVote(photo.id, voterKey, "up");
+                          if (!included && mine !== "up") onDropPhoto(photo.id);
+                        }}
+                        onDown={() => setVote(photo.id, voterKey, "down")}
+                      />
+                    </div>
                   );
                 })}
               </div>
@@ -2925,12 +2977,11 @@ function PostDetail({
             }}
           >
             <div className={styles.carouselHead}>
-              <h3>Launch carousel</h3>
-              <span className={styles.hint}>
-                {slides.length} {slides.length === 1 ? "photo" : "photos"} · {inCount} in
+              <h3>Carousel</h3>
+              <span className={styles.ruleChip} title={`A photo is in once it has ${threshold} thumbs up`}>
+                <Icon name="up" size={13} /> {threshold} = in
               </span>
             </div>
-            <p className={styles.carouselRule}>A photo is in once it has {threshold}+ thumbs up.</p>
             <div className={`${styles.carouselGrid} ${slidesDragOver ? styles.slideDropOver : ""}`}>
               {slides.map((photo) => {
                 const voteMap = post.draft.votes[photo.id] ?? {};
@@ -2967,26 +3018,18 @@ function PostDetail({
                         <Icon name="x" size={12} />
                       </button>
                     </div>
-                    <div className={styles.voteRow2}>
-                      <button
-                        className={`${styles.voteBtn2} ${ups > downs ? styles.voteBtn2Up : ""}`}
-                        onClick={() => setVote(photo.id, voterKey, "up")}
-                        title="You like this photo"
-                      >
-                        <Icon name="up" size={13} /> {ups}
-                      </button>
-                      <button
-                        className={`${styles.voteBtn2} ${downs > ups ? styles.voteBtn2Down : ""}`}
-                        onClick={() => setVote(photo.id, voterKey, "down")}
-                        title="You don't like this photo"
-                      >
-                        <Icon name="down" size={13} /> {downs}
-                      </button>
-                    </div>
+                    <VotePair
+                      ups={ups}
+                      downs={downs}
+                      mine={voteMap[voterKey]}
+                      onUp={() => setVote(photo.id, voterKey, "up")}
+                      onDown={() => setVote(photo.id, voterKey, "down")}
+                      row
+                    />
                   </div>
                 );
               })}
-              <div className={styles.dropHere}>Drop photos here</div>
+              {slides.length === 0 && <div className={styles.dropHere}>Thumbs up a photo to add it</div>}
             </div>
           </section>
         </div>
@@ -2995,6 +3038,7 @@ function PostDetail({
         )}
 
         {step === 1 && (
+          <div className={styles.gridOn}>
           <EditStep
             key={slides.map((p) => p.id).join(",")}
             slides={slides}
@@ -3002,6 +3046,7 @@ function PostDetail({
             edits={post.draft.edits ?? {}}
             onCommit={({ ratio, edits }) => onUpdateDraft((draft) => ({ ...draft, ratio, edits: { ...(draft.edits ?? {}), ...edits } }))}
           />
+          </div>
         )}
 
         {step === 2 && <DetailsStep group={group} post={post} slides={slides} onUpdateDraft={onUpdateDraft} onOpenInstagram={onOpenInstagram} />}
@@ -3029,19 +3074,20 @@ function PostDetail({
 
         <div className={styles.flowFooter}>
           {step > 0 ? (
-            <button type="button" className={styles.btnGhost2} onClick={() => goTo((step - 1) as PostStep)}>
-              <Icon name="l" size={14} /> {POST_STEPS[step - 1].label}
+            <button type="button" className={styles.flowBack} onClick={() => goTo((step - 1) as PostStep)}>
+              <Icon name="l" size={18} /> Back
             </button>
           ) : (
             <span />
           )}
           <div className={styles.flowFooterRight}>
-            {step === 0 && slides.length === 0 && <span className={styles.footerHint}>Add at least one photo to the carousel</span>}
             {step === 3 && isAdmin && !post.posted && shareBlocked && <span className={styles.footerHint}>{shareBlocked}</span>}
             {step < 3 ? (
-              <button type="button" className={styles.btnSm} disabled={!canGoTo((step + 1) as PostStep)} onClick={() => goTo((step + 1) as PostStep)}>
-                Next: {POST_STEPS[step + 1].label} <Icon name="r" size={14} />
-              </button>
+              canGoTo((step + 1) as PostStep) && (
+                <button type="button" className={styles.flowNext} onClick={() => goTo((step + 1) as PostStep)}>
+                  Next <Icon name="r" size={18} />
+                </button>
+              )
             ) : post.posted ? (
               <span className={`${styles.pill} ${styles.pillOk}`}>
                 <Icon name="check" size={11} /> Shared to Instagram
@@ -3051,9 +3097,11 @@ function PostDetail({
                 <Icon name="clock" size={11} /> {post.scheduledFor ? "Scheduled by an admin" : "With an admin for review"}
               </span>
             ) : (
-              <button type="button" className={styles.btnSm} disabled={!!shareBlocked} onClick={() => setConfirmOpen(true)}>
-                <Icon name="send" size={14} /> {mode === "later" ? "Schedule post" : "Share"}
-              </button>
+              !shareBlocked && (
+                <button type="button" className={styles.flowNext} onClick={() => setConfirmOpen(true)}>
+                  <Icon name="send" size={18} /> {mode === "later" ? "Schedule" : "Share"}
+                </button>
+              )
             )}
           </div>
         </div>
@@ -3183,7 +3231,6 @@ function StepBar({
               <span className={styles.stepNum}>{done && !on ? <Icon name="check" size={14} /> : idx + 1}</span>
               <span className={styles.stepText}>
                 <b>{s.label}</b>
-                <small>{done && !on ? "Done" : s.sub}</small>
               </span>
             </button>
             {idx < POST_STEPS.length - 1 && <span className={`${styles.stepLine} ${done ? styles.stepLineDone : ""}`} />}
@@ -3247,15 +3294,18 @@ function DraftField({
   if (field === "caption")
     return (
       <div className={styles.field}>
-        <label htmlFor="dcaption">Caption</label>
+        <label htmlFor="dcaption" className={styles.srOnly}>
+          Caption
+        </label>
         <textarea
           id="dcaption"
           className={`${styles.captionBox} ${styles.captionTall}`}
           value={d.caption}
           onChange={(e) => set({ caption: e.target.value })}
-          placeholder="Write a caption. Tag people and brands with @."
+          placeholder="Add a caption…"
+          maxLength={2200}
         />
-        <span className={styles.fieldCount}>{d.caption.length} / 2,200</span>
+        <span className={styles.fieldCount}>{d.caption.length.toLocaleString()}/2,200</span>
       </div>
     );
   if (field === "audio")
@@ -3503,13 +3553,6 @@ function DraftField({
           <span>Turn off commenting</span>
           <input type="checkbox" className={styles.switch} checked={!!d.commentsOff} onChange={(e) => set({ commentsOff: e.target.checked })} />
         </label>
-        <label className={styles.switchRow}>
-          <span>
-            Add AI label
-            <small>Required for realistic photos made with AI</small>
-          </span>
-          <input type="checkbox" className={styles.switch} checked={!!d.aiLabel} onChange={(e) => set({ aiLabel: e.target.checked })} />
-        </label>
       </div>
     );
   return null;
@@ -3535,57 +3578,72 @@ function DetailsStep({
   const account = accounts.find((a) => a.id === d.instagramAccountId) ?? accounts[0];
   const altCount = slides.filter((p) => d.edits?.[p.id]?.alt?.trim()).length;
   const shareOn = [d.shareFacebook && "Facebook", d.shareThreads && "Threads"].filter(Boolean).join(", ");
-  const extras = [d.hideLikeCount && "Like count hidden", d.commentsOff && "Comments off", d.aiLabel && "AI label"].filter(Boolean).join(" · ");
+  const extras = [d.hideLikeCount && "Like count hidden", d.commentsOff && "Comments off"].filter(Boolean).join(" · ");
 
-  const rows: { field: DraftFieldName; icon: keyof typeof ICON_PATHS; label: string; value?: string }[] = [
-    { field: "audio", icon: "music", label: "Add music", value: d.audio },
-    { field: "people", icon: "user", label: "Tag people", value: (d.taggedPeople ?? []).join(", ") },
-    { field: "collab", icon: "user", label: "Invite collaborators", value: (d.collaborators ?? []).join(", ") },
+  // Same order as Instagram's "Create new post" panel; InSync extras (music, products,
+  // account, audience) follow before the collapsible sections.
+  const rows: { field: DraftFieldName; icon: keyof typeof ICON_PATHS; label: string; value?: string; section?: boolean }[] = [
     { field: "location", icon: "pin", label: "Add location", value: d.location },
+    { field: "collab", icon: "user", label: "Add collaborators", value: (d.collaborators ?? []).join(", ") },
+    { field: "people", icon: "user", label: "Tag people", value: (d.taggedPeople ?? []).join(", ") },
+    { field: "audio", icon: "music", label: "Add music", value: d.audio },
     { field: "products", icon: "bag", label: "Tag products", value: (d.taggedProducts ?? []).join(", ") },
     { field: "account", icon: "instagram", label: "Post to", value: account?.handle },
     { field: "audience", icon: "eye", label: "Audience", value: d.audience === "close" ? "Close friends" : "Everyone" },
-    { field: "shareOn", icon: "share", label: "Also share on", value: shareOn || "Off" },
-    { field: "alt", icon: "eye", label: "Alt text", value: altCount ? `${altCount} of ${slides.length} described` : undefined },
-    { field: "more", icon: "sliders", label: "Advanced settings", value: extras || undefined },
+    { field: "shareOn", icon: "chev", label: "Share to", value: shareOn || undefined, section: true },
+    { field: "alt", icon: "chev", label: "Accessibility", value: altCount ? `${altCount}/${slides.length} alt text` : undefined, section: true },
+    { field: "more", icon: "chev", label: "Advanced settings", value: extras || undefined, section: true },
   ];
+  const row = (r: (typeof rows)[number]) => {
+    const isOpen = open === r.field;
+    return (
+      <div key={r.field} className={`${styles.dRow} ${isOpen ? styles.dRowOpen : ""} ${r.section ? styles.dSection : ""}`}>
+        <button type="button" className={styles.dRowHead} onClick={() => setOpen(isOpen ? null : r.field)} aria-expanded={isOpen}>
+          <span>{r.label}</span>
+          {r.value && <small>{r.value}</small>}
+          <i className={`${styles.dChev} ${r.section && isOpen ? styles.dChevUp : ""}`}>
+            <Icon name={r.icon} size={18} />
+          </i>
+        </button>
+        {isOpen && (
+          <div className={styles.dRowBody}>
+            <DraftField field={r.field} {...fieldProps} />
+          </div>
+        )}
+      </div>
+    );
+  };
 
   return (
     <div className={styles.igDetails}>
-      <PhotoStrip slides={slides} ratioMode={d.ratio ?? "4:5"} edits={d.edits ?? {}} />
-      <div className={styles.igDetailsBody}>
-        <section className={styles.igCaptionCol} aria-label="Caption">
-          <div className={styles.igWho}>
-            <span className={styles.groupBarIcon} style={{ "--c": group.color } as CSSProperties}>
-              {initials(group.name)}
-            </span>
-            <b>{(account?.handle ?? primaryHandle(group)).replace(/^@/, "")}</b>
-          </div>
-          <DraftField field="caption" {...fieldProps} />
-        </section>
-        <section className={styles.dRows} aria-label="Post details">
-          {rows.map((row) => {
-            const isOpen = open === row.field;
-            return (
-              <div key={row.field} className={`${styles.dRow} ${isOpen ? styles.dRowOpen : ""}`}>
-                <button type="button" className={styles.dRowHead} onClick={() => setOpen(isOpen ? null : row.field)} aria-expanded={isOpen}>
-                  <Icon name={row.icon} size={18} />
-                  <span>{row.label}</span>
-                  {row.value && <small>{row.value}</small>}
-                  <i className={styles.dChev}>
-                    <Icon name={isOpen ? "chev" : "r"} size={15} />
-                  </i>
-                </button>
-                {isOpen && (
-                  <div className={styles.dRowBody}>
-                    <DraftField field={row.field} {...fieldProps} />
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </section>
+      <div className={styles.tagWrap}>
+        <button type="button" className={styles.tagPill} onClick={() => setOpen("people")}>
+          Click photo to tag people
+        </button>
+        <div onClick={() => setOpen("people")}>
+          <PhotoStrip slides={slides} ratioMode={d.ratio ?? "4:5"} edits={d.edits ?? {}} />
+        </div>
       </div>
+      <section className={styles.igPanel} aria-label="Post details">
+        <div className={styles.igWho}>
+          <span className={styles.groupBarIcon} style={{ "--c": group.color, "--cf": inkOn(group.color) } as CSSProperties}>
+            {initials(group.name)}
+          </span>
+          <b>{(account?.handle ?? primaryHandle(group)).replace(/^@/, "")}</b>
+        </div>
+        <DraftField field="caption" {...fieldProps} />
+        <div className={styles.dRows}>
+          {rows.filter((r) => !r.section).map(row)}
+          <label className={styles.dToggle}>
+            <span>
+              Add AI label
+              <small>Required for realistic photos made with AI. People will see it on the post.</small>
+            </span>
+            <input type="checkbox" className={styles.switch} checked={!!d.aiLabel} onChange={(e) => onUpdateDraft((x) => ({ ...x, aiLabel: e.target.checked }))} />
+          </label>
+          {rows.filter((r) => r.section).map(row)}
+        </div>
+      </section>
     </div>
   );
 }
@@ -3748,7 +3806,7 @@ function InstagramPreviewCard({ group, post, slides, handle: handleIn }: { group
   return (
     <div className={styles.pvCard}>
       <div className={styles.pvHead}>
-        <span className={styles.groupIcon} style={{ "--c": group.color, width: "30px", height: "30px", borderRadius: "50%", fontSize: "11px" } as CSSProperties}>
+        <span className={styles.groupIcon} style={{ "--c": group.color, "--cf": inkOn(group.color), width: "30px", height: "30px", borderRadius: "50%", fontSize: "11px" } as CSSProperties}>
           {initials(group.name)}
         </span>
         <span className={styles.pvWho}>

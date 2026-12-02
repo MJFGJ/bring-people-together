@@ -62,7 +62,7 @@ export const ADJUSTMENTS: { key: AdjKey; label: string; min: number; max: number
   { key: "brightness", label: "Brightness", min: -100, max: 100 },
   { key: "contrast", label: "Contrast", min: -100, max: 100 },
   { key: "structure", label: "Structure", min: 0, max: 100 },
-  { key: "warmth", label: "Warmth", min: -100, max: 100 },
+  { key: "warmth", label: "Temperature", min: -100, max: 100 },
   { key: "saturation", label: "Saturation", min: -100, max: 100 },
   { key: "fade", label: "Fade", min: 0, max: 100 },
   { key: "highlights", label: "Highlights", min: -100, max: 100 },
@@ -237,6 +237,17 @@ export function EditedPhoto({
 
 /* ---------- Edit step: crop, ratio, filters, adjust ---------- */
 
+// The six sliders Instagram shows on desktop, in its order. The rest sit under "More".
+const MAIN_ADJ: AdjKey[] = ["brightness", "contrast", "fade", "saturation", "warmth", "vignette"];
+
+function Glyph({ d }: { d: string }) {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={d} />
+    </svg>
+  );
+}
+
 export function EditStep({
   slides,
   ratioMode,
@@ -253,6 +264,7 @@ export function EditStep({
   const [local, setLocal] = useState({ ratio: ratioMode, edits });
   const [current, setCurrent] = useState(0);
   const [tab, setTab] = useState<"filters" | "adjust">("filters");
+  const [pop, setPop] = useState<null | "ratio" | "zoom" | "photos">(null);
   const [dragging, setDragging] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dragStart = useRef<{ px: number; py: number; x: number; y: number; w: number; h: number } | null>(null);
@@ -315,6 +327,20 @@ export function EditStep({
     setDragging(false);
   };
 
+  const adjSlider = (key: AdjKey) => {
+    const a = ADJUSTMENTS.find((x) => x.key === key)!;
+    const val = edit.adj?.[a.key] ?? 0;
+    return (
+      <label key={a.key} className={`${s.slider} ${val !== 0 ? s.sliderSet : ""}`}>
+        <span>{a.label}</span>
+        <span className={s.sliderRow}>
+          <input type="range" min={a.min} max={a.max} value={val} onChange={(e) => setAdj(a.key, Number(e.target.value))} onDoubleClick={() => setAdj(a.key, 0)} />
+          <b>{val}</b>
+        </span>
+      </label>
+    );
+  };
+
   if (!photo) {
     return (
       <div className={s.editEmpty}>
@@ -341,56 +367,72 @@ export function EditStep({
             <EditedPhoto photo={photo} edit={edit} ratio={ratio} fill />
             <span className={s.thirds} aria-hidden="true" />
           </div>
+          <div className={s.cropTools}>
+            {pop === "ratio" && (
+              <div className={s.cropMenu} role="radiogroup" aria-label="Aspect ratio">
+                {RATIOS.map((r) => {
+                  const on = r.id === "mix" ? local.ratio === "mix" : shownRatio === r.id;
+                  return (
+                    <button
+                      key={r.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      className={on ? s.cropMenuOn : ""}
+                      onClick={() => setRatio(r.id)}
+                    >
+                      <span>{r.label}</span>
+                      {r.id === "original" ? (
+                        <Glyph d="M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4" />
+                      ) : r.id === "mix" ? (
+                        <Glyph d="M4 5h7v14H4zM14 5h6v6h-6zM14 14h6v5h-6z" />
+                      ) : (
+                        <i className={s.ratioIcon} style={{ aspectRatio: String(ratioValue(r.id as Ratio)) }} />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+            {pop === "zoom" && (
+              <div className={s.zoomPop}>
+                <input type="range" min={1} max={3} step={0.01} value={edit.zoom ?? 1} onChange={(e) => setEdit({ zoom: Number(e.target.value) })} aria-label="Zoom" />
+              </div>
+            )}
+            <button type="button" className={`${s.cropBtn} ${pop === "ratio" ? s.cropBtnOn : ""}`} onClick={() => setPop(pop === "ratio" ? null : "ratio")} aria-label="Select crop" title="Select crop">
+              <Glyph d="M7 3v14h14M3 7h14v14" />
+            </button>
+            <button type="button" className={`${s.cropBtn} ${pop === "zoom" ? s.cropBtnOn : ""}`} onClick={() => setPop(pop === "zoom" ? null : "zoom")} aria-label="Zoom" title="Zoom">
+              <Glyph d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM20 20l-4.8-4.8M10.5 7.5v6M7.5 10.5h6" />
+            </button>
+          </div>
+          <div className={s.photoTools}>
+            {pop === "photos" && (
+            <div className={s.strip} aria-label="Photos in this post">
+              {slides.map((p, i) => (
+                <button key={p.id} type="button" className={`${s.stripItem} ${i === idx ? s.stripOn : ""}`} onClick={() => setCurrent(i)} aria-label={`Edit photo ${i + 1}`} aria-current={i === idx}>
+                  <EditedPhoto photo={p} edit={local.edits[p.id]} ratio="1:1" />
+                  <span>{i + 1}</span>
+                </button>
+              ))}
+            </div>
+            )}
+            <button type="button" className={`${s.cropBtn} ${pop === "photos" ? s.cropBtnOn : ""}`} onClick={() => setPop(pop === "photos" ? null : "photos")} aria-label="Open media gallery" title="Photos in this post">
+              <Glyph d="M8 3h13v13H8zM3 8v13h13" />
+            </button>
+          </div>
           {slides.length > 1 && (
             <>
               <button type="button" className={`${s.navBtn} ${s.navL}`} disabled={idx === 0} onClick={() => setCurrent(idx - 1)} aria-label="Previous photo">
-                ‹
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
               </button>
               <button type="button" className={`${s.navBtn} ${s.navR}`} disabled={idx === slides.length - 1} onClick={() => setCurrent(idx + 1)} aria-label="Next photo">
-                ›
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
               </button>
             </>
           )}
         </div>
 
-        <div className={s.cropBar}>
-          <div className={s.ratioRow} role="radiogroup" aria-label="Aspect ratio">
-            {RATIOS.map((r) => {
-              const on = r.id === "mix" ? local.ratio === "mix" : shownRatio === r.id;
-              const sub = r.id === "mix" && local.ratio === "mix";
-              return (
-                <button
-                  key={r.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={on}
-                  className={`${s.ratioBtn} ${on ? s.ratioOn : ""} ${sub ? s.ratioMix : ""}`}
-                  onClick={() => setRatio(r.id)}
-                  title={r.id === "mix" ? "Each photo keeps its own size" : `Crop to ${r.label}`}
-                >
-                  {r.id !== "mix" && r.id !== "original" && <i className={s.ratioIcon} style={{ aspectRatio: String(ratioValue(r.id as Ratio)) }} />}
-                  {r.label}
-                </button>
-              );
-            })}
-          </div>
-          <label className={s.zoomRow}>
-            <span>Zoom</span>
-            <input type="range" min={1} max={3} step={0.01} value={edit.zoom ?? 1} onChange={(e) => setEdit({ zoom: Number(e.target.value) })} />
-          </label>
-          <p className={s.cropHint}>
-            {local.ratio === "mix" ? "Mix is on: this size applies to this photo only." : "Like Instagram, one size applies to every photo in the carousel."} Drag the photo to reposition it.
-          </p>
-        </div>
-
-        <div className={s.strip} aria-label="Photos in this post">
-          {slides.map((p, i) => (
-            <button key={p.id} type="button" className={`${s.stripItem} ${i === idx ? s.stripOn : ""}`} onClick={() => setCurrent(i)} aria-label={`Edit photo ${i + 1}`} aria-current={i === idx}>
-              <EditedPhoto photo={p} edit={local.edits[p.id]} ratio="1:1" />
-              <span>{i + 1}</span>
-            </button>
-          ))}
-        </div>
       </section>
 
       <aside className={s.toolsCol} aria-label="Edit tools">
@@ -399,7 +441,7 @@ export function EditStep({
             Filters
           </button>
           <button type="button" role="tab" aria-selected={tab === "adjust"} className={tab === "adjust" ? s.tabOn : ""} onClick={() => setTab("adjust")}>
-            Edit
+            Adjustments
           </button>
         </div>
 
@@ -430,23 +472,17 @@ export function EditStep({
           </>
         ) : (
           <div className={s.adjList}>
-            <label className={s.slider}>
-              <span>
-                Adjust <small>straighten</small> <b>{edit.rotate ?? 0}°</b>
-              </span>
-              <input type="range" min={-45} max={45} step={0.5} value={edit.rotate ?? 0} onChange={(e) => setEdit({ rotate: Number(e.target.value) })} onDoubleClick={() => setEdit({ rotate: 0 })} />
-            </label>
-            {ADJUSTMENTS.map((a) => {
-              const val = edit.adj?.[a.key] ?? 0;
-              return (
-                <label key={a.key} className={`${s.slider} ${val !== 0 ? s.sliderSet : ""}`}>
-                  <span>
-                    {a.label} <b>{val > 0 && a.min < 0 ? `+${val}` : val}</b>
-                  </span>
-                  <input type="range" min={a.min} max={a.max} value={val} onChange={(e) => setAdj(a.key, Number(e.target.value))} onDoubleClick={() => setAdj(a.key, 0)} />
-                </label>
-              );
-            })}
+            {MAIN_ADJ.map((key) => adjSlider(key))}
+            <details className={s.moreAdj}>
+              <summary>More</summary>
+              <label className={s.slider}>
+                <span>Straighten</span>
+                <span className={s.sliderRow}>
+                  <input type="range" min={-45} max={45} step={0.5} value={edit.rotate ?? 0} onChange={(e) => setEdit({ rotate: Number(e.target.value) })} onDoubleClick={() => setEdit({ rotate: 0 })} />
+                  <b>{edit.rotate ?? 0}°</b>
+                </span>
+              </label>
+              {ADJUSTMENTS.filter((a) => !MAIN_ADJ.includes(a.key)).map((a) => adjSlider(a.key))}
             <div className={s.slider}>
               <span>Color</span>
               <div className={s.tints}>
@@ -468,7 +504,7 @@ export function EditStep({
                 ))}
               </div>
             </div>
-            <p className={s.cropHint}>Double-click a slider to reset it.</p>
+            </details>
             <button
               type="button"
               className={s.linkBtn}
@@ -486,28 +522,14 @@ export function EditStep({
 /* ---------- Instagram-style horizontal strip for the Details step ---------- */
 
 export function PhotoStrip({ slides, ratioMode, edits }: { slides: PhotoLike[]; ratioMode: RatioMode; edits: Record<string, PhotoEdit> }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const scroll = (dir: number) => ref.current?.scrollBy({ left: dir * 320, behavior: "smooth" });
   return (
-    <div className={s.hstripWrap}>
-      <div ref={ref} className={s.hstrip}>
-        {slides.map((p, i) => (
-          <figure key={p.id} className={s.hstripItem}>
-            <EditedPhoto photo={p} edit={edits[p.id]} ratio={resolveRatio(ratioMode, edits[p.id])} />
-            <figcaption>{i + 1}</figcaption>
-          </figure>
-        ))}
-      </div>
-      {slides.length > 2 && (
-        <>
-          <button type="button" className={`${s.navBtn} ${s.navL}`} onClick={() => scroll(-1)} aria-label="Scroll left">
-            ‹
-          </button>
-          <button type="button" className={`${s.navBtn} ${s.navR}`} onClick={() => scroll(1)} aria-label="Scroll right">
-            ›
-          </button>
-        </>
-      )}
+    <div className={s.vstrip} aria-label="Photos in this post">
+      {slides.map((p, i) => (
+        <figure key={p.id} className={s.vstripItem}>
+          <EditedPhoto photo={p} edit={edits[p.id]} ratio={resolveRatio(ratioMode, edits[p.id])} />
+          {slides.length > 1 && <figcaption>{i + 1}</figcaption>}
+        </figure>
+      ))}
     </div>
   );
 }

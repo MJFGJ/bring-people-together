@@ -115,26 +115,28 @@
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.92);
-  color: #111;
-  font-size: 22px;
-  line-height: 34px;
-  text-align: center;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  width: 44px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  background: none;
+  color: #fff;
+  filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.6));
+  opacity: 0.85;
   z-index: 2;
+}
+.navBtn:hover {
+  opacity: 1;
 }
 .navBtn:disabled {
   opacity: 0;
   pointer-events: none;
 }
 .navL {
-  left: 12px;
+  left: 8px;
 }
 .navR {
-  right: 12px;
+  right: 8px;
 }
 .cropBar {
   display: flex;
@@ -374,41 +376,38 @@
   opacity: 0.4;
 }
 
-/* ---------- horizontal strip (details) ---------- */
-.hstripWrap {
-  position: relative;
-}
-.hstrip {
+/* ---------- vertical photo column (details) ---------- */
+.vstrip {
   display: flex;
-  gap: 12px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  padding: 2px 2px 10px;
+  flex-direction: column;
+  gap: 28px;
+  max-height: calc(100vh - 336px);
+  overflow-y: auto;
+  scroll-snap-type: y proximity;
   scrollbar-width: thin;
+  border-radius: 16px;
 }
-.hstripItem {
+.vstripItem {
   margin: 0;
   flex: none;
-  height: 300px;
   scroll-snap-align: start;
   position: relative;
-  border-radius: 14px;
+  border-radius: 16px;
   overflow: hidden;
 }
-.hstripItem .photo {
-  height: 100%;
-  width: auto;
+.vstripItem .photo {
+  width: 100%;
 }
-.hstripItem figcaption {
+.vstripItem figcaption {
   position: absolute;
-  top: 8px;
-  left: 8px;
-  font-size: 11px;
-  font-weight: 700;
+  top: 10px;
+  left: 10px;
+  font-size: 12px;
+  font-weight: 600;
   color: #fff;
   background: rgba(0, 0, 0, 0.55);
   border-radius: 999px;
-  padding: 1px 8px;
+  padding: 2px 9px;
 }
 
 /* ---------- feed planner ---------- */
@@ -594,7 +593,7 @@
 .publish h2 em,
 .connect h2 em {
   font-family: var(--f-serif);
-  font-style: italic;
+  font-style: normal;
   font-weight: 400;
   color: var(--accent);
 }
@@ -639,7 +638,7 @@
   width: 40px;
   text-align: center;
   font-family: var(--f-serif);
-  font-style: italic;
+  font-style: normal;
   font-size: 22px;
   color: var(--accent);
   flex: none;
@@ -877,4 +876,212 @@
   .feedPanel {
     overflow: auto;
   }
+}
+
+/* =====================================================================
+   Round 2: Edit step laid out like Instagram desktop (Crop / Edit):
+   crop + zoom as round buttons on the photo, Filters | Adjustments panel.
+   ===================================================================== */
+.editor {
+  grid-template-columns: minmax(0, 1fr) 364px;
+  gap: 28px;
+}
+.canvasStage {
+  height: max(420px, calc(100vh - 420px));
+  border-radius: 16px;
+  padding: 28px;
+}
+.toolsCol {
+  max-height: calc(max(420px, calc(100vh - 420px)) + 98px);
+  border-radius: 16px;
+  padding: 0 20px 20px;
+  gap: 20px;
+}
+.tabs {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--surface);
+  margin: 0 -20px;
+  padding: 0 20px;
+}
+.tabs button {
+  padding: 18px 0 16px;
+  font-size: 15px;
+}
+.cropTools {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  z-index: 3;
+}
+.cropBtn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(26, 26, 26, 0.8);
+  color: #fff;
+}
+.cropBtn:hover,
+.cropBtnOn {
+  background: #fff;
+  color: #111;
+}
+.cropMenu {
+  position: absolute;
+  left: 0;
+  bottom: 46px;
+  min-width: 156px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: rgba(26, 26, 26, 0.86);
+  backdrop-filter: blur(10px);
+}
+.cropMenu button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  height: 48px;
+  padding: 0 16px;
+  color: #a8a8a8;
+  font-weight: 600;
+  font-size: 15px;
+}
+.cropMenu button + button {
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+.cropMenu button:hover,
+.cropMenu .cropMenuOn {
+  color: #fff;
+}
+.cropMenu .ratioIcon {
+  width: auto;
+  height: 18px;
+  border: 1.8px solid currentColor;
+  border-radius: 2px;
+}
+.zoomPop {
+  position: absolute;
+  left: 46px;
+  bottom: 46px;
+  width: 150px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: rgba(26, 26, 26, 0.86);
+}
+.zoomPop input {
+  width: 100%;
+  accent-color: #fff;
+}
+
+/* sliders: label on top, track with the value on the right */
+.slider {
+  gap: 14px;
+}
+.slider > span:first-child {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.sliderRow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.sliderRow input[type="range"] {
+  flex: 1;
+  accent-color: var(--pill);
+}
+.sliderRow b {
+  width: 34px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  color: var(--ink-3);
+}
+.sliderSet .sliderRow b {
+  color: var(--accent);
+}
+.adjList {
+  gap: 22px;
+  padding-top: 4px;
+}
+.moreAdj {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.moreAdj > summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--ink-2);
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+}
+.moreAdj > summary::after {
+  content: "+";
+  color: var(--ink-3);
+}
+.moreAdj[open] > summary::after {
+  content: "–";
+}
+.moreAdj[open] > summary {
+  margin-bottom: 22px;
+}
+.moreAdj[open] {
+  gap: 22px;
+}
+.moreAdj > * + * {
+  margin-top: 22px;
+}
+.photoTools {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 3;
+}
+.photoTools .strip {
+  position: absolute;
+  right: 0;
+  bottom: 46px;
+  max-width: min(520px, 60vw);
+  padding: 12px;
+  gap: 10px;
+  border-radius: 10px;
+  background: rgba(26, 26, 26, 0.86);
+  backdrop-filter: blur(10px);
+}
+.photoTools .stripItem {
+  width: 84px;
+}
+.toolsCol {
+  max-height: max(420px, calc(100vh - 420px));
+}
+.slider > .sliderRow {
+  align-items: center;
+  gap: 16px;
+}
+.slider > .sliderRow b {
+  margin-left: 0;
+}
+.photoTools .strip {
+  width: max-content;
+}
+.photoTools .stripItem {
+  height: 84px;
+}
+.photoTools .stripItem > .photo {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto !important;
 }
