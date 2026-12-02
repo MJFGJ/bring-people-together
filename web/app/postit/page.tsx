@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { usePartySocket } from "partysocket/react";
 import styles from "./postit.module.css";
 import type { PostitServerMessage } from "@/lib/postitRealtimeTypes";
@@ -350,6 +350,10 @@ function isValidGroupsSnapshot(data: unknown): data is Group[] {
 
 function makeInitialGroups(): Group[] {
   const lookbookPhotos = makeSeedPhotos(13, ["jordan", "lena", "maya"], 70, "folder-p1");
+  // extra demo projects so the Ribbon Club carousel always has several to flip through
+  const springPhotos = makeSeedPhotos(7, ["maya", "jordan"], 400, "folder-p1b");
+  const campusPhotos = makeSeedPhotos(8, ["lena", "maya", "jordan"], 900, "folder-p1c");
+  const giftPhotos = makeSeedPhotos(6, ["jordan", "lena"], 1600, "folder-p1d");
   const cafePhotos = makeSeedPhotos(9, ["maya", "sam"], 48, "folder-p2");
   const btsPhotos = makeSeedPhotos(6, ["sam", "lena", "jordan"], 30, "folder-p3");
   const usedSeedCodes = new Set<string>();
@@ -367,8 +371,13 @@ function makeInitialGroups(): Group[] {
       code: nextSeedCode(),
       members: [memberFromPerson("jordan", "admin"), memberFromPerson("lena", "member"), memberFromPerson("maya", "member")],
       instagramAccounts: [{ id: "ig-ribbonclub", handle: "@ribbonclub" }],
-      media: lookbookPhotos,
-      folders: [{ id: "folder-p1", name: "Lookbook Shoot" }],
+      media: [...lookbookPhotos, ...springPhotos, ...campusPhotos, ...giftPhotos],
+      folders: [
+        { id: "folder-p1", name: "Lookbook Shoot" },
+        { id: "folder-p1b", name: "Spring Drop" },
+        { id: "folder-p1c", name: "Campus Pop-up" },
+        { id: "folder-p1d", name: "Holiday Gift Guide" },
+      ],
       posts: [
         {
           id: "p1",
@@ -391,6 +400,71 @@ function makeInitialGroups(): Group[] {
           postedAt: null,
           scheduledFor: null,
         },
+        {
+          id: "p1b",
+          name: "Spring Drop",
+          date: "Shot Nov 12",
+          folderId: "folder-p1b",
+          drafts: 4,
+          ready: 2,
+          pending: 2,
+          draft: {
+            slideIds: [springPhotos[0].id, springPhotos[2].id, springPhotos[4].id, springPhotos[5].id],
+            caption: "Spring pieces are almost here 🌷 Which look is your favorite?",
+            votes: {
+              [springPhotos[0].id]: { jordan: "up", maya: "up" },
+              [springPhotos[2].id]: { maya: "up", lena: "up" },
+              [springPhotos[4].id]: { jordan: "up" },
+              [springPhotos[5].id]: { lena: "down" },
+            },
+          },
+          posted: false,
+          postedAt: null,
+          scheduledFor: null,
+        },
+        {
+          id: "p1c",
+          name: "Campus Pop-up",
+          date: "Shot Nov 18",
+          folderId: "folder-p1c",
+          drafts: 3,
+          ready: 1,
+          pending: 2,
+          draft: {
+            slideIds: [campusPhotos[1].id, campusPhotos[3].id, campusPhotos[6].id],
+            caption: "Find us on Jayhawk Blvd this Friday, 11–3 🎀",
+            location: "University of Kansas",
+            votes: {
+              [campusPhotos[1].id]: { lena: "up", maya: "up", jordan: "up" },
+              [campusPhotos[3].id]: { maya: "up" },
+              [campusPhotos[6].id]: {},
+            },
+          },
+          posted: false,
+          postedAt: null,
+          scheduledFor: null,
+        },
+        {
+          id: "p1d",
+          name: "Holiday Gift Guide",
+          date: "Ongoing",
+          folderId: "folder-p1d",
+          drafts: 3,
+          ready: 0,
+          pending: 3,
+          draft: {
+            slideIds: [giftPhotos[0].id, giftPhotos[2].id, giftPhotos[3].id],
+            caption: "",
+            votes: {
+              [giftPhotos[0].id]: { jordan: "up" },
+              [giftPhotos[2].id]: {},
+              [giftPhotos[3].id]: { lena: "up" },
+            },
+          },
+          posted: false,
+          postedAt: null,
+          scheduledFor: null,
+        },
       ],
       chat: [
         { id: "c1", at: Date.now() - 55 * 60000, authorId: "jordan", authorName: "Jordan Reyes", color: "#2F6FEB", fg: "#fff", text: "Just uploaded the lookbook shots, can everyone take a look?" },
@@ -400,6 +474,9 @@ function makeInitialGroups(): Group[] {
       activity: [
         { id: "a1", at: Date.now() - 55 * 60000, actorName: "Jordan Reyes", color: "#2F6FEB", fg: "#fff", verb: "added 13 photos to", target: "Lookbook Shoot", icon: "image" },
         { id: "a2", at: Date.now() - 95 * 60000, actorName: "Maya Chen", color: "#E4572E", fg: "#fff", verb: "created the post", target: "Lookbook Shoot", icon: "folder" },
+        { id: "a3", at: Date.now() - 400 * 60000, actorName: "Maya Chen", color: "#E4572E", fg: "#fff", verb: "created the post", target: "Spring Drop", icon: "folder" },
+        { id: "a4", at: Date.now() - 900 * 60000, actorName: "Lena Park", color: "#8B5CF6", fg: "#fff", verb: "created the post", target: "Campus Pop-up", icon: "folder" },
+        { id: "a5", at: Date.now() - 1600 * 60000, actorName: "Jordan Reyes", color: "#2F6FEB", fg: "#fff", verb: "created the post", target: "Holiday Gift Guide", icon: "folder" },
       ],
     },
     {
@@ -438,7 +515,7 @@ function makeInitialGroups(): Group[] {
     },
     {
       id: "studio",
-      name: "Postit Studio",
+      name: "InSync Studio",
       color: "#13A06B",
       code: nextSeedCode(),
       members: [memberFromPerson("sam", "admin"), memberFromPerson("lena", "member"), memberFromPerson("jordan", "member"), memberFromPerson("theo", "member")],
@@ -519,21 +596,22 @@ const ICON_PATHS = {
   copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
 } as const;
 
+// Icons are drawn as a mask over a coloured box, so they can be filled with plain colour
+// (currentColor) or, inside the white cut-out buttons, with the moving lava background.
+const iconMaskCache = new Map<string, string>();
+function iconMask(name: keyof typeof ICON_PATHS): string {
+  let uri = iconMaskCache.get(name);
+  if (!uri) {
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'>${ICON_PATHS[name]}</svg>`;
+    uri = `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
+    iconMaskCache.set(name, uri);
+  }
+  return uri;
+}
+
 function Icon({ name, size = 16 }: { name: keyof typeof ICON_PATHS; size?: number }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.8}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      dangerouslySetInnerHTML={{ __html: ICON_PATHS[name] }}
-    />
-  );
+  const mask = iconMask(name);
+  return <span className={styles.ic} aria-hidden="true" style={{ width: size, height: size, WebkitMaskImage: mask, maskImage: mask }} />;
 }
 
 function Avatar({ name, color, fg = "#fff", size }: { name: string; color: string; fg?: string; size?: "sm" | "lg" }) {
@@ -1051,6 +1129,13 @@ export default function PostitPage() {
 
   return (
     <div className={styles.page}>
+      <div className={styles.lava} aria-hidden="true">
+        <i />
+        <i />
+        <i />
+        <i />
+        <i />
+      </div>
       {stage === "signup" && <SignupScreen onSignUp={handleSignUp} />}
 
       {stage === "connectInstagram" && <ConnectInstagramScreen onFinish={handleFinishOnboarding} />}
@@ -1166,7 +1251,7 @@ function SignupScreen({ onSignUp }: { onSignUp: (name: string, email: string, us
     <div className={styles.loginWrap}>
       <div className={styles.loginIntro}>
         <div className={styles.wm}>
-          postit<i className={styles.wmDot} />
+          InSync
         </div>
         <p>One shared board for the whole shoot. Upload, credit, vote and build the post together.</p>
         <p className={styles.proto}>Prototype for user testing — nothing you type is sent anywhere.</p>
@@ -1213,10 +1298,10 @@ function ConnectInstagramScreen({ onFinish }: { onFinish: (instagram?: string) =
     <div className={styles.loginWrap}>
       <div className={styles.loginIntro}>
         <div className={styles.wm}>
-          postit<i className={styles.wmDot} />
+          InSync
         </div>
         <p>Link your own Instagram if you&rsquo;d like your profile to show it.</p>
-        <p className={styles.proto}>postit is often used at work, so this step is never required.</p>
+        <p className={styles.proto}>InSync is often used at work, so this step is never required.</p>
       </div>
       <div className={styles.loginCard}>
         <h2>Link your Instagram</h2>
@@ -1257,81 +1342,73 @@ function GroupPicker({
   onSignOut: () => void;
   onDeleteGroup: (id: string) => void;
 }) {
-  const first = user.name.trim().split(/\s+/)[0] || user.name;
   return (
-    <div className={styles.loginWrap}>
-      <div className={styles.loginIntro}>
-        <div className={styles.wm}>
-          postit<i className={styles.wmDot} />
-        </div>
-        <p>You can belong to more than one group. Each group manages its own team and posts to its own linked Instagram accounts.</p>
-        <p className={styles.proto}>
-          Signed in as {user.name}
-          {user.email || user.username ? ` · ${user.email || user.username}` : ""} ·{" "}
-          <button className={styles.signOutLink} onClick={onSignOut}>
-            Sign out
-          </button>
-        </p>
+    <div className={styles.gpWrap}>
+      <div className={styles.gpIntro}>
+        <h1 className={styles.gpBrand}>InSync</h1>
+        <p className={styles.gpTagline}>Collaborate with your team to make the perfect instagram post</p>
       </div>
-      <div className={styles.loginCard}>
+
+      <div className={styles.gpCard}>
         {invitations.length > 0 && (
-          <div className={styles.inviteList}>
-            <h3>
-              <Icon name="mail" size={15} /> {invitations.length === 1 ? "You have an invite" : `You have ${invitations.length} invites`}
-            </h3>
+          <div className={styles.gpInvites}>
+            <p className={styles.gpInviteHead}>
+              <Icon name="mail" size={14} /> {invitations.length === 1 ? "You have an invite" : `You have ${invitations.length} invites`}
+            </p>
             {invitations.map(({ group: g, invite }) => (
-              <div key={invite.id} className={styles.inviteCard}>
-                <span className={styles.groupIcon} style={{ "--c": g.color } as CSSProperties}>
-                  {initials(g.name)}
-                </span>
-                <span className={styles.groupInfo}>
+              <div key={invite.id} className={`${styles.gpRow} ${styles.gpInviteRow}`}>
+                <span className={styles.gpAvatar} style={{ background: g.color }} aria-hidden="true" />
+                <span className={styles.gpInfo}>
                   <b>{g.name}</b>
-                  <span className={styles.groupStats}>
-                    {invite.invitedByName} invited you as {invite.role === "admin" ? "an admin" : "a team member"} · {timeAgo(invite.at)}
+                  <span>
+                    {invite.invitedByName} invited you as {invite.role === "admin" ? "an admin" : "a team member"}
                   </span>
+                  <span>{timeAgo(invite.at)}</span>
                 </span>
-                <div className={styles.inviteActions}>
-                  <button type="button" className={styles.btnGhost2} onClick={() => onRespondInvite(g.id, invite.id, false)}>
+                <span className={styles.gpInviteActions}>
+                  <button type="button" className={styles.gpGhost} onClick={() => onRespondInvite(g.id, invite.id, false)}>
                     Decline
                   </button>
-                  <button type="button" className={styles.btnSm} onClick={() => onRespondInvite(g.id, invite.id, true)}>
+                  <button type="button" className={styles.gpSolid} onClick={() => onRespondInvite(g.id, invite.id, true)}>
                     Join group
                   </button>
-                </div>
+                </span>
               </div>
             ))}
           </div>
         )}
-        <h2>Which group do you want to work in, {first}?</h2>
-        <p className={styles.sub}>
+
+        <h2 className={styles.gpTitle}>Which group do you want to work in?</h2>
+        <p className={styles.gpCount}>
           {groups.length} {groups.length === 1 ? "group" : "groups"}
         </p>
-        <div className={styles.groupList}>
+
+        <div className={styles.gpList}>
           {groups.map((g) => {
             const canDelete = isMasterAdmin(user) || g.members.find((m) => m.id === user.id)?.role === "admin";
             return (
-              <div key={g.id} className={styles.cardWrap}>
-                <button className={styles.groupCard} onClick={() => onSelect(g.id)}>
-                  <span className={styles.groupIcon} style={{ "--c": g.color } as CSSProperties}>
-                    {initials(g.name)}
-                  </span>
-                  <span className={styles.groupInfo}>
+              <div key={g.id} className={styles.gpRowWrap}>
+                <button type="button" className={styles.gpRow} onClick={() => onSelect(g.id)}>
+                  <span className={styles.gpAvatar} style={{ background: g.color }} aria-hidden="true" />
+                  <span className={styles.gpInfo}>
                     <b>{g.name}</b>
-                    <span className={styles.handle}>{primaryHandle(g)}</span>
-                    <span className={styles.groupStats}>
-                      {g.members.length} {g.members.length === 1 ? "person" : "people"} · {g.posts.length} {g.posts.length === 1 ? "post" : "posts"}
+                    <span>{primaryHandle(g)}</span>
+                    <span>
+                      {g.members.length} {g.members.length === 1 ? "person" : "people"} - {g.posts.length} {g.posts.length === 1 ? "post" : "posts"}
                     </span>
                   </span>
-                  <span className={styles.groupDots}>
+                  <span className={styles.gpDots} aria-hidden="true">
                     {g.members.map((m) => (
-                      <Dot key={m.id} color={m.color} />
+                      <i key={m.id} style={{ background: m.color }} />
                     ))}
                   </span>
                 </button>
                 {canDelete && (
                   <button
-                    className={styles.cardDelete}
+                    type="button"
+                    className={styles.gpDelete}
                     title="Delete group"
+                    aria-label={`Delete ${g.name}`}
                     onClick={(e) => {
                       e.stopPropagation();
                       if (window.confirm(`Delete "${g.name}"? This can't be undone.`)) onDeleteGroup(g.id);
@@ -1343,11 +1420,11 @@ function GroupPicker({
               </div>
             );
           })}
-          <button className={`${styles.groupCard} ${styles.groupNew}`} onClick={onCreate}>
-            <Icon name="plus" size={18} /> Create a group
+          <button type="button" className={styles.gpAction} onClick={onCreate}>
+            + Create a group
           </button>
-          <button className={`${styles.groupCard} ${styles.groupNew}`} onClick={onJoinWithCode}>
-            <Icon name="key" size={18} /> Join with a code
+          <button type="button" className={styles.gpAction} onClick={onJoinWithCode}>
+            * Join with a code
           </button>
         </div>
       </div>
@@ -1992,7 +2069,7 @@ function AppShell({
     <div className={styles.shell}>
       <header className={styles.top}>
         <div className={styles.wm}>
-          postit<i className={styles.wmDot} />
+          InSync
         </div>
         <nav className={styles.crumb}>
           <button className={styles.crumbBtn} onClick={onSwitchGroup} title="Switch group">
@@ -2069,22 +2146,52 @@ function AppShell({
 
       <div className={styles.body}>
         <nav className={styles.irail} aria-label="Workspace">
-          <button className={`${styles.ib} ${screen === "posts" || screen === "post" ? styles.ibOn : ""}`} title="Posts" onClick={onOpenPosts}>
-            <Icon name="folder" size={20} />
-            Posts
-          </button>
-          <button className={`${styles.ib} ${screen === "media" ? styles.ibOn : ""}`} title="Media" onClick={onOpenMedia}>
-            <Icon name="image" size={20} />
-            Media
-          </button>
-          <button className={`${styles.ib} ${screen === "posted" ? styles.ibOn : ""}`} title="Posted" onClick={onOpenPosted}>
-            <Icon name="check" size={20} />
-            Posted
-          </button>
-          <button className={`${styles.ib} ${screen === "activity" ? styles.ibOn : ""}`} title="Activity" onClick={onOpenActivity}>
-            <Icon name="clock" size={20} />
-            Activity
-          </button>
+          {(() => {
+            const tabs = [
+              { label: "Posts", icon: "/insync/nav-posts.svg", w: 23, h: 20, on: screen === "posts" || screen === "post", go: onOpenPosts },
+              { label: "Media", icon: "/insync/nav-media.svg", w: 21, h: 21, on: screen === "media", go: onOpenMedia },
+              { label: "Posted", icon: "/insync/nav-posted.svg", w: 22.5, h: 17.3, on: screen === "posted", go: onOpenPosted },
+              { label: "Activity", icon: "/insync/nav-activity.svg", w: 24, h: 24, on: screen === "activity", go: onOpenActivity },
+            ];
+            const activeTab = tabs.findIndex((t) => t.on);
+            const icon = (t: (typeof tabs)[number]) => (
+              <i
+                className={styles.railIcon}
+                aria-hidden="true"
+                style={{ width: t.w, height: t.h, WebkitMaskImage: `url(${t.icon})`, maskImage: `url(${t.icon})` } as CSSProperties}
+              />
+            );
+            return (
+              <div className={styles.railPill} style={{ "--i": Math.max(0, activeTab) } as CSSProperties}>
+                {/* white tile that slides to the selected tab; the copy inside shows that tab "cut out" */}
+                {activeTab >= 0 && (
+                  <span className={styles.railIndicator} aria-hidden="true">
+                    <span className={styles.railCopy}>
+                      {tabs.map((t) => (
+                        <span key={t.label} className={styles.railItem}>
+                          {icon(t)}
+                          <span>{t.label}</span>
+                        </span>
+                      ))}
+                    </span>
+                  </span>
+                )}
+                {tabs.map((t, i) => (
+                  <button
+                    key={t.label}
+                    type="button"
+                    className={`${styles.railItem} ${styles.railTab}`}
+                    title={t.label}
+                    aria-current={i === activeTab ? "page" : undefined}
+                    onClick={t.go}
+                  >
+                    {icon(t)}
+                    <span>{t.label}</span>
+                  </button>
+                ))}
+              </div>
+            );
+          })()}
           <span className={styles.ibSpacer} />
           <button className={styles.ib} title="Instagram accounts" onClick={onOpenInstagram}>
             <Icon name="instagram" size={20} />
@@ -2429,93 +2536,139 @@ function PostsGrid({
   const [dragOverId, setDragOverId] = useState<string | null>(null);
   const posts = group.posts.filter((p) => (view === "posted" ? p.posted : !p.posted));
   const mediaById = new Map(group.media.map((m) => [m.id, m]));
+  const [activeRaw, setActive] = useState(0);
+  const active = Math.min(activeRaw, Math.max(0, posts.length - 1));
+  const go = (i: number) => setActive(Math.max(0, Math.min(posts.length - 1, i)));
+
+  // left / right arrow keys flip between posts (ignored while typing or when a popup is open)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+      if (document.querySelector("[role='dialog'], [role='alertdialog']")) return;
+      if (e.key === "ArrowRight") setActive((a) => Math.min(posts.length - 1, Math.min(a, posts.length - 1) + 1));
+      if (e.key === "ArrowLeft") setActive((a) => Math.max(0, Math.min(a, posts.length - 1) - 1));
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [posts.length]);
+
+  const slot = (off: number) =>
+    off === 0 ? styles.deckCenter : off === -1 ? styles.deckLeft : off === 1 ? styles.deckRight : off < 0 ? styles.deckFarLeft : styles.deckFarRight;
 
   return (
-    <div className={styles.home}>
-      <h1>{view === "posted" ? `${group.name} · Posted` : group.name}</h1>
-      <p>
-        {primaryHandle(group)} · {posts.length} {posts.length === 1 ? "post" : "posts"}
-      </p>
-      {posts.length === 0 && view === "posted" ? (
-        <div className={styles.emptyBlock}>
-          <p>Nothing posted yet. Mark a post as posted once it&rsquo;s live.</p>
-        </div>
-      ) : (
-        <div className={styles.pgrid}>
-          {posts.map((post) => {
+    <div className={styles.deck}>
+      <header className={styles.deckHead}>
+        <h1>{group.name}</h1>
+        <p>
+          {primaryHandle(group)} - {posts.length} {view === "posted" ? "posted" : posts.length === 1 ? "post" : "posts"}
+        </p>
+      </header>
+
+      <div className={styles.deckStage} role="region" aria-roledescription="carousel" aria-label={view === "posted" ? "Posted" : "Posts"}>
+        {posts.length === 0 ? (
+          <div className={`${styles.deckSlot} ${styles.deckCenter}`}>
+            <div className={`${styles.deckCard} ${styles.deckEmpty}`}>
+              <b>{view === "posted" ? "Nothing posted yet" : "No posts yet"}</b>
+              <small>{view === "posted" ? "Posts show up here once they’re live." : "Use the + below to start your first post."}</small>
+            </div>
+          </div>
+        ) : (
+          posts.map((post, i) => {
+            const off = i - active;
+            const isCenter = off === 0;
             const slidePhotos = post.draft.slideIds.map((id) => mediaById.get(id)).filter((p): p is Photo => !!p);
-            const cover: (Photo | null)[] = [0, 1, 2].map((i) => slidePhotos[i] ?? null);
+            const cover: (Photo | null)[] = [0, 1, 2].map((k) => slidePhotos[k] ?? null);
+            const sub = post.posted
+              ? `${postedLabel(post.postedAt)} - ${slidePhotos.length} ${slidePhotos.length === 1 ? "photo" : "photos"}`
+              : `${post.date} - ${slidePhotos.length} ${slidePhotos.length === 1 ? "photo" : "photos"}`;
             return (
-              <div key={post.id} className={styles.cardWrap}>
-              <button
-                className={`${styles.pc} ${dragOverId === post.id ? styles.pcDrop : ""}`}
-                onClick={() => onOpenPost(post.id)}
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setDragOverId(post.id);
-                }}
-                onDragLeave={() => setDragOverId((id) => (id === post.id ? null : id))}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  setDragOverId(null);
-                  const id = e.dataTransfer.getData("text/plain");
-                  if (id) onDropPhoto(post.id, id);
-                }}
-              >
-                <span className={styles.col}>
-                  {cover.map((photo, i) => (
-                    <PhotoThumb key={i} photo={photo} />
-                  ))}
-                </span>
-                <span className={styles.pcB}>
-                  <b>{post.name}</b>
-                  <small>
-                    {post.date} · {slidePhotos.length} {slidePhotos.length === 1 ? "photo" : "photos"}
-                  </small>
-                  <span className={styles.pcF}>
-                    {post.posted ? (
-                      <span className={`${styles.pill} ${styles.pillOk}`}>
-                        <Icon name="check" size={11} /> {postedLabel(post.postedAt)}
-                      </span>
-                    ) : post.scheduledFor ? (
-                      <span className={`${styles.pill} ${styles.pillWarn}`}>
-                        <Icon name="clock" size={11} /> {scheduledLabel(post.scheduledFor)}
-                      </span>
-                    ) : (
-                      <>
-                        {post.ready > 0 && <span className={`${styles.pill} ${styles.pillOk}`}>{post.ready} ready to post</span>}
-                        {post.pending > 0 && <span className={`${styles.pill} ${styles.pillWarn}`}>{post.pending} in progress</span>}
-                      </>
-                    )}
-                    <span className={styles.dots}>
-                      {members.map((p) => (
-                        <Dot key={p.id} color={p.color} />
-                      ))}
-                    </span>
-                  </span>
-                </span>
-              </button>
-              {isAdmin && (
+              <div key={post.id} className={`${styles.deckSlot} ${slot(off)}`} aria-hidden={!isCenter}>
                 <button
-                  className={styles.cardDelete}
-                  title="Delete post"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    if (window.confirm(`Delete "${post.name}"? This can't be undone.`)) onDeletePost(post.id);
+                  type="button"
+                  tabIndex={Math.abs(off) <= 1 ? 0 : -1}
+                  className={`${styles.deckCard} ${dragOverId === post.id ? styles.pcDrop : ""}`}
+                  aria-label={isCenter ? `Open ${post.name}` : `Show ${post.name}`}
+                  onClick={() => (isCenter ? onOpenPost(post.id) : go(i))}
+                  onDragOver={(e) => {
+                    if (!isCenter) return;
+                    e.preventDefault();
+                    setDragOverId(post.id);
+                  }}
+                  onDragLeave={() => setDragOverId((id) => (id === post.id ? null : id))}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    setDragOverId(null);
+                    const id = e.dataTransfer.getData("text/plain");
+                    if (id) onDropPhoto(post.id, id);
                   }}
                 >
-                  <Icon name="x" size={12} />
+                  {isCenter && <span key={`sheen-${active}`} className={styles.deckSheen} aria-hidden="true" />}
+                  <span className={styles.deckCollage}>
+                    {cover.map((photo, k) => (
+                      <PhotoThumb key={k} photo={photo} />
+                    ))}
+                  </span>
+                  <b className={styles.deckTitle}>{post.name}</b>
+                  <small className={styles.deckSub}>{sub}</small>
+                  <span className={styles.deckMembers} aria-hidden="true">
+                    {members.map((m) => (
+                      <i key={m.id} style={{ background: m.color }} />
+                    ))}
+                  </span>
                 </button>
-              )}
+                {isCenter && isAdmin && (
+                  <button
+                    type="button"
+                    className={styles.deckDelete}
+                    title="Delete post"
+                    aria-label={`Delete ${post.name}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (window.confirm(`Delete "${post.name}"? This can't be undone.`)) onDeletePost(post.id);
+                    }}
+                  >
+                    <Icon name="x" size={14} />
+                  </button>
+                )}
               </div>
             );
-          })}
-          {view === "active" && (
-            <button className={`${styles.pc} ${styles.pcNew}`} onClick={onNewPost}>
-              <Icon name="plus" size={22} /> New post
+          })
+        )}
+
+        {posts.length > 1 && (
+          <>
+            <button type="button" className={`${styles.deckArrow} ${styles.deckArrowL}`} onClick={() => go(active - 1)} disabled={active === 0} aria-label="Previous post">
+              <img src="/insync/arrow-left.svg" alt="" width={98} height={98} />
             </button>
-          )}
+            <button type="button" className={`${styles.deckArrow} ${styles.deckArrowR}`} onClick={() => go(active + 1)} disabled={active === posts.length - 1} aria-label="Next post">
+              <img src="/insync/arrow-right.svg" alt="" width={98} height={98} />
+            </button>
+          </>
+        )}
+      </div>
+
+      {posts.length > 1 && (
+        <div className={styles.deckDots} role="tablist" aria-label="Choose a post">
+          {posts.map((post, i) => (
+            <button
+              key={post.id}
+              type="button"
+              role="tab"
+              aria-selected={i === active}
+              aria-label={post.name}
+              className={i === active ? styles.deckDotOn : ""}
+              onClick={() => go(i)}
+            />
+          ))}
         </div>
+      )}
+
+      {view === "active" && (
+        <button type="button" className={styles.deckPlus} onClick={onNewPost} aria-label="New post" title="New post">
+          <img className={styles.deckPlusRing} src="/insync/plus-ring.svg" alt="" width={98} height={98} />
+          <img className={styles.deckPlusIcon} src="/insync/plus-icon.svg" alt="" width={81} height={81} />
+        </button>
       )}
     </div>
   );
@@ -2602,13 +2755,29 @@ function PostDetail({
   const handle = selectedAccount?.handle ?? primaryHandle(group);
 
   const canGoTo = (i: PostStep) => i === 0 || (slides.length > 0 && i <= maxStep + 1);
+
+  // Moving between steps: the old card slides up (or down) out of view while the new one rises in.
+  const [leaving, setLeaving] = useState<{ step: PostStep; dir: 1 | -1 } | null>(null);
+  const [enterDir, setEnterDir] = useState<0 | 1 | -1>(0);
+  const leaveTimer = useRef<number | null>(null);
+  useEffect(
+    () => () => {
+      if (leaveTimer.current) window.clearTimeout(leaveTimer.current);
+    },
+    [],
+  );
   const goTo = (i: PostStep) => {
-    if (!canGoTo(i)) return;
+    if (!canGoTo(i) || i === step) return;
+    const dir = i > step ? 1 : -1;
+    setLeaving({ step, dir });
+    setEnterDir(dir);
     setStep(i);
     setMaxStep((m) => (i > m ? i : m));
-    topRef.current?.closest("main")?.scrollTo({ top: 0 });
+    if (leaveTimer.current) window.clearTimeout(leaveTimer.current);
+    leaveTimer.current = window.setTimeout(() => setLeaving(null), 900);
   };
   const stepDone = (i: PostStep) => (i === 2 ? post.posted : i < maxStep && (i !== 0 || slides.length > 0));
+  const memberByName = new Map(group.members.map((m) => [m.name, m]));
 
   const shareBlocked = !isAdmin
     ? "Only admins can post"
@@ -2627,184 +2796,192 @@ function PostDetail({
     else onSetPosted(true);
   };
 
-  return (
-    <>
-      <div ref={topRef} className={`${styles.home} ${styles.homeFull} ${styles.flowPage}`}>
-        <div className={styles.projHead}>
+  const renderPhotos = () => (
+    <div className={styles.pfCols}>
+      <aside className={styles.pfPhotos}>
+        <div className={styles.pfHead}>
           <div>
-            <h1>{post.name}</h1>
-            <p>{post.date}</p>
+            <h3>Photos</h3>
+            <span>Drag into the carousel</span>
           </div>
-          {post.posted ? (
-            <span className={`${styles.pill} ${styles.pillOk}`}>
-              <Icon name="check" size={11} /> {postedLabel(post.postedAt)}
-            </span>
-          ) : post.scheduledFor ? (
-            <span className={`${styles.pill} ${styles.pillWarn}`}>
-              <Icon name="clock" size={11} /> {scheduledLabel(post.scheduledFor)}
-            </span>
-          ) : null}
-          {post.posted && (
-            <button className={styles.btnGhost2} onClick={() => onSetPosted(false)}>
-              Move back to drafts
-            </button>
-          )}
+          <button className={styles.btnGhost2} onClick={() => fileRef.current?.click()}>
+            <Icon name="plus" size={14} /> Add
+          </button>
         </div>
+        {pool.length === 0 ? (
+          <p className={styles.emptyTray}>No photos yet. Add some to get started.</p>
+        ) : (
+          <div className={styles.pfTiles}>
+            {pool.map((photo) => {
+              const included = slideIds.includes(photo.id);
+              const who = memberByName.get(photo.uploadedBy);
+              return (
+                <button
+                  key={photo.id}
+                  className={`${styles.pfTile} ${included ? styles.pfTileOn : ""}`}
+                  draggable
+                  onDragStart={(e) => e.dataTransfer.setData("text/plain", photo.id)}
+                  onClick={() => {
+                    if (!included) onDropPhoto(photo.id);
+                  }}
+                  title={photo.name}
+                >
+                  <PhotoThumb photo={photo} />
+                  <span className={styles.pfTag}>
+                    <i className={styles.pfAv} style={{ "--c": who?.color ?? "#8a7f86", "--cf": who?.fg ?? "#fff" } as CSSProperties}>
+                      {initials(photo.uploadedBy)}
+                    </i>
+                    <span>{photo.uploadedBy}</span>
+                  </span>
+                  {included && (
+                    <span className={styles.pfCheck} title="In the carousel">
+                      <Icon name="check" size={11} />
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </aside>
+
+      <section
+        className={styles.pfCarousel}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setSlidesDragOver(true);
+        }}
+        onDragLeave={() => setSlidesDragOver(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setSlidesDragOver(false);
+          const id = e.dataTransfer.getData("text/plain");
+          if (id) onDropPhoto(id);
+        }}
+      >
+        <div className={styles.pfHead}>
+          <div>
+            <h3>Launch Carousel</h3>
+            <span>A photo is in once it has {threshold}+ thumbs up</span>
+          </div>
+          <span className={styles.pfCount}>
+            {slides.length} {slides.length === 1 ? "photo" : "photos"} · {inCount} in
+          </span>
+        </div>
+        <div className={`${styles.pfTray} ${slidesDragOver ? styles.pfTrayOver : ""}`}>
+          <div className={styles.pfGrid}>
+            {slides.map((photo) => {
+              const voteMap = post.draft.votes[photo.id] ?? {};
+              const ups = Object.values(voteMap).filter((v) => v === "up").length;
+              const downs = Object.values(voteMap).filter((v) => v === "down").length;
+              const isIn = ups >= threshold;
+              const mine = voteMap[voterKey];
+              return (
+                <div
+                  key={photo.id}
+                  className={`${styles.pfVote} ${isIn ? styles.pfVoteIn : ""} ${dragOverSlideId === photo.id ? styles.pfVoteOver : ""}`}
+                  draggable
+                  onDragStart={(e) => e.dataTransfer.setData("text/plain", photo.id)}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setDragOverSlideId(photo.id);
+                  }}
+                  onDragLeave={() => setDragOverSlideId((id) => (id === photo.id ? null : id))}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setDragOverSlideId(null);
+                    setSlidesDragOver(false);
+                    const draggedId = e.dataTransfer.getData("text/plain");
+                    if (!draggedId || draggedId === photo.id) return;
+                    if (slideIds.includes(draggedId)) moveSlideBefore(draggedId, photo.id);
+                    else onDropPhoto(draggedId);
+                  }}
+                >
+                  <div className={styles.pfVoteMedia}>
+                    <PhotoThumb photo={photo} />
+                  </div>
+                  {isIn && <span className={styles.pfIn}>In</span>}
+                  <button className={styles.pfRemove} onClick={() => removeSlide(photo.id)} title="Remove from the carousel">
+                    <Icon name="x" size={10} />
+                  </button>
+                  <div className={styles.pfVotes}>
+                    <button
+                      className={`${styles.pfVoteBtn} ${styles.pfUp} ${ups > downs ? styles.pfLead : ""}`}
+                      onClick={() => setVote(photo.id, voterKey, "up")}
+                      title="You like this photo"
+                      aria-pressed={mine === "up"}
+                    >
+                      {mine === "up" ? (
+                        <img className={styles.pfVoteOn} src="/insync/vote-up-on.svg" alt="" />
+                      ) : (
+                        <span className={styles.pfDisc}>
+                          <Icon name="up" size={14} />
+                        </span>
+                      )}
+                      {ups}
+                    </button>
+                    <button
+                      className={`${styles.pfVoteBtn} ${styles.pfDown} ${downs > ups ? styles.pfLead : ""}`}
+                      onClick={() => setVote(photo.id, voterKey, "down")}
+                      title="You don't like this photo"
+                      aria-pressed={mine === "down"}
+                    >
+                      {mine === "down" ? (
+                        <img className={styles.pfVoteOn} src="/insync/vote-down-on.svg" alt="" />
+                      ) : (
+                        <span className={styles.pfDisc}>
+                          <Icon name="down" size={14} />
+                        </span>
+                      )}
+                      {downs}
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+            <div className={styles.pfDrop}>Drop photos here</div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+
+  // Everything that goes inside one big card for a step.
+  const renderCard = (s: PostStep) => (
+    <>
+      <header className={styles.pfTop}>
+        <div className={styles.pfTitle}>
+          <h1>{post.name}</h1>
+          <p>{post.date}</p>
+        </div>
+        {post.posted ? (
+          <span className={`${styles.pill} ${styles.pillOk}`}>
+            <Icon name="check" size={11} /> {postedLabel(post.postedAt)}
+          </span>
+        ) : post.scheduledFor ? (
+          <span className={`${styles.pill} ${styles.pillWarn}`}>
+            <Icon name="clock" size={11} /> {scheduledLabel(post.scheduledFor)}
+          </span>
+        ) : null}
+        {post.posted && (
+          <button className={styles.btnGhost2} onClick={() => onSetPosted(false)}>
+            Move back to drafts
+          </button>
+        )}
         {!canPost && !post.posted && (
           <button type="button" className={styles.linkIgHint} onClick={onOpenInstagram}>
             <Icon name="instagram" size={12} /> Link an Instagram account to post
           </button>
         )}
+      </header>
 
-        <StepBar step={step} isDone={stepDone} canGoTo={canGoTo} onGo={goTo} />
-
-        {step === 0 && (
-          <>
-        <div className={styles.postLayout}>
-          <aside className={styles.photosPanel}>
-            <div className={styles.panelHead}>
-              <div>
-                <h3>Photos</h3>
-                <span className={styles.hint}>Drag into the carousel</span>
-              </div>
-              <button className={styles.btnGhost2} onClick={() => fileRef.current?.click()}>
-                <Icon name="plus" size={14} /> Add
-              </button>
-              <input
-                ref={fileRef}
-                type="file"
-                accept="image/*"
-                multiple
-                hidden
-                onChange={(e) => {
-                  if (e.target.files) onAddMedia(e.target.files, post.folderId);
-                  e.target.value = "";
-                }}
-              />
-            </div>
-            {pool.length === 0 ? (
-              <p className={styles.emptyTray}>No photos yet. Add some to get started.</p>
-            ) : (
-              <div className={styles.drawerGrid}>
-                {pool.map((photo) => {
-                  const included = slideIds.includes(photo.id);
-                  return (
-                    <button
-                      key={photo.id}
-                      className={`${styles.trayThumb} ${included ? styles.trayThumbOn : ""}`}
-                      draggable
-                      onDragStart={(e) => e.dataTransfer.setData("text/plain", photo.id)}
-                      onClick={() => {
-                        if (!included) onDropPhoto(photo.id);
-                      }}
-                      title={photo.name}
-                    >
-                      <PhotoThumb photo={photo} />
-                      {included && (
-                        <span className={styles.trayCheck}>
-                          <Icon name="check" size={12} />
-                        </span>
-                      )}
-                      <span className={styles.trayTag}>
-                        {photo.uploadedBy}
-                        {included ? " · added" : ""}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </aside>
-
-          <section
-            className={styles.carouselPanel}
-            onDragOver={(e) => {
-              e.preventDefault();
-              setSlidesDragOver(true);
-            }}
-            onDragLeave={() => setSlidesDragOver(false)}
-            onDrop={(e) => {
-              e.preventDefault();
-              setSlidesDragOver(false);
-              const id = e.dataTransfer.getData("text/plain");
-              if (id) onDropPhoto(id);
-            }}
-          >
-            <div className={styles.carouselHead}>
-              <h3>Launch carousel</h3>
-              <span className={styles.hint}>
-                {slides.length} {slides.length === 1 ? "photo" : "photos"} · {inCount} in
-              </span>
-            </div>
-            <p className={styles.carouselRule}>A photo is in once it has {threshold}+ thumbs up.</p>
-            <div className={`${styles.carouselGrid} ${slidesDragOver ? styles.slideDropOver : ""}`}>
-              {slides.map((photo) => {
-                const voteMap = post.draft.votes[photo.id] ?? {};
-                const ups = Object.values(voteMap).filter((v) => v === "up").length;
-                const downs = Object.values(voteMap).filter((v) => v === "down").length;
-                const isIn = ups >= threshold;
-                return (
-                  <div
-                    key={photo.id}
-                    className={`${styles.voteCard} ${dragOverSlideId === photo.id ? styles.voteCardDragOver : ""}`}
-                    draggable
-                    onDragStart={(e) => e.dataTransfer.setData("text/plain", photo.id)}
-                    onDragOver={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      setDragOverSlideId(photo.id);
-                    }}
-                    onDragLeave={() => setDragOverSlideId((id) => (id === photo.id ? null : id))}
-                    onDrop={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      setDragOverSlideId(null);
-                      setSlidesDragOver(false);
-                      const draggedId = e.dataTransfer.getData("text/plain");
-                      if (!draggedId || draggedId === photo.id) return;
-                      if (slideIds.includes(draggedId)) moveSlideBefore(draggedId, photo.id);
-                      else onDropPhoto(draggedId);
-                    }}
-                  >
-                    <div className={`${styles.voteCardMedia} ${isIn ? styles.voteCardIn : ""}`}>
-                      <PhotoThumb photo={photo} />
-                      {isIn && <span className={styles.inBadge}>In</span>}
-                      <button className={styles.slideRemove} onClick={() => removeSlide(photo.id)} title="Remove">
-                        <Icon name="x" size={12} />
-                      </button>
-                    </div>
-                    <div className={styles.voteRow2}>
-                      <button
-                        className={`${styles.voteBtn2} ${ups > downs ? styles.voteBtn2Up : ""}`}
-                        onClick={() => setVote(photo.id, voterKey, "up")}
-                        title="You like this photo"
-                      >
-                        <Icon name="up" size={13} /> {ups}
-                      </button>
-                      <button
-                        className={`${styles.voteBtn2} ${downs > ups ? styles.voteBtn2Down : ""}`}
-                        onClick={() => setVote(photo.id, voterKey, "down")}
-                        title="You don't like this photo"
-                      >
-                        <Icon name="down" size={13} /> {downs}
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
-              <div className={styles.dropHere}>Drop photos here</div>
-            </div>
-          </section>
-        </div>
-
-          </>
-        )}
-
-        {step === 1 && <DetailsStep group={group} post={post} slides={slides} onUpdateDraft={onUpdateDraft} onOpenInstagram={onOpenInstagram} />}
-
-        {step === 2 && !isAdmin && <AdminReviewNotice group={group} post={post} slides={slides} handle={handle} />}
-
-        {step === 2 && isAdmin && (
+      <div className={styles.pfBody}>
+        {s === 0 && renderPhotos()}
+        {s === 1 && <DetailsStep group={group} post={post} slides={slides} onUpdateDraft={onUpdateDraft} onOpenInstagram={onOpenInstagram} />}
+        {s === 2 && !isAdmin && <AdminReviewNotice group={group} post={post} slides={slides} handle={handle} />}
+        {s === 2 && isAdmin && (
           <ReviewStep
             group={group}
             post={post}
@@ -2822,23 +2999,14 @@ function PostDetail({
             onOpenInstagram={onOpenInstagram}
           />
         )}
+      </div>
 
-        <div className={styles.flowFooter}>
-          {step > 0 ? (
-            <button type="button" className={styles.btnGhost2} onClick={() => goTo((step - 1) as PostStep)}>
-              <Icon name="l" size={14} /> {POST_STEPS[step - 1].label}
-            </button>
-          ) : (
-            <span />
-          )}
-          <div className={styles.flowFooterRight}>
-            {step === 0 && slides.length === 0 && <span className={styles.footerHint}>Add at least one photo to the carousel</span>}
-            {step === 2 && isAdmin && !post.posted && shareBlocked && <span className={styles.footerHint}>{shareBlocked}</span>}
-            {step < 2 ? (
-              <button type="button" className={styles.btnSm} disabled={!canGoTo((step + 1) as PostStep)} onClick={() => goTo((step + 1) as PostStep)}>
-                Next: {POST_STEPS[step + 1].label} <Icon name="r" size={14} />
-              </button>
-            ) : post.posted ? (
+      {(s === 2 || (s === 0 && slides.length === 0)) && (
+        <div className={styles.pfActions}>
+          {s === 0 && <span className={styles.footerHint}>Add at least one photo to the carousel to move on</span>}
+          {s === 2 && isAdmin && !post.posted && shareBlocked && <span className={styles.footerHint}>{shareBlocked}</span>}
+          {s === 2 &&
+            (post.posted ? (
               <span className={`${styles.pill} ${styles.pillOk}`}>
                 <Icon name="check" size={11} /> Shared to Instagram
               </span>
@@ -2850,9 +3018,102 @@ function PostDetail({
               <button type="button" className={styles.btnSm} disabled={!!shareBlocked} onClick={() => setConfirmOpen(true)}>
                 <Icon name="send" size={14} /> {mode === "later" ? "Schedule post" : "Share"}
               </button>
-            )}
-          </div>
+            ))}
         </div>
+      )}
+    </>
+  );
+
+  const nextBlocked = step === 2 || !canGoTo((step + 1) as PostStep);
+
+  return (
+    <>
+      <div ref={topRef} className={`${styles.flowPage} ${styles.pf}`}>
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/*"
+          multiple
+          hidden
+          onChange={(e) => {
+            if (e.target.files) onAddMedia(e.target.files, post.folderId);
+            e.target.value = "";
+          }}
+        />
+
+        <div className={styles.pfStage}>
+          {leaving && (
+            <section
+              key={`out-${leaving.step}`}
+              className={`${styles.pfSlot} ${leaving.dir > 0 ? styles.pfOutUp : styles.pfOutDown}`}
+              aria-hidden="true"
+              inert
+            >
+              <div className={styles.pfCard}>{renderCard(leaving.step)}</div>
+            </section>
+          )}
+          <section
+            key={`in-${step}`}
+            className={`${styles.pfSlot} ${enterDir > 0 ? styles.pfInUp : enterDir < 0 ? styles.pfInDown : ""}`}
+            aria-label={POST_STEPS[step].label}
+          >
+            <div className={styles.pfCard}>
+              {enterDir !== 0 && <span className={styles.deckSheen} aria-hidden="true" />}
+              {renderCard(step)}
+            </div>
+          </section>
+        </div>
+
+        <nav className={styles.pfNav} aria-label="Post steps">
+          <button
+            type="button"
+            className={`${styles.pfArrow} ${styles.pfArrowUp}`}
+            disabled={step === 0}
+            onClick={() => goTo((step - 1) as PostStep)}
+            aria-label={step > 0 ? `Back to ${POST_STEPS[step - 1].label}` : "Back"}
+          >
+            <img src="/insync/arrow-right.svg" alt="" />
+          </button>
+          <span className={styles.pfArrowLabel}>Back</span>
+
+          <ol className={styles.pfSteps}>
+            {POST_STEPS.map((s, idx) => {
+              const i = idx as PostStep;
+              const on = step === i;
+              const done = stepDone(i) && !on;
+              return (
+                <Fragment key={s.label}>
+                  <li>
+                    <button
+                      type="button"
+                      className={`${styles.pfStep} ${on ? styles.pfStepOn : ""}`}
+                      disabled={!canGoTo(i)}
+                      aria-current={on ? "step" : undefined}
+                      onClick={() => goTo(i)}
+                      title={`${s.label}${done ? " (done)" : ""}`}
+                    >
+                      <span className={styles.pfNum}>{idx + 1}</span>
+                      <span className={styles.pfStepLabel}>{s.sub}</span>
+                    </button>
+                  </li>
+                  {idx < POST_STEPS.length - 1 && <li className={styles.pfLine} aria-hidden="true" />}
+                </Fragment>
+              );
+            })}
+          </ol>
+
+          <span className={styles.pfArrowLabel}>Next</span>
+          <button
+            type="button"
+            className={`${styles.pfArrow} ${styles.pfArrowDown}`}
+            disabled={nextBlocked}
+            onClick={() => goTo((step + 1) as PostStep)}
+            aria-label={step < 2 ? `Next: ${POST_STEPS[step + 1].label}` : "Next"}
+            title={step === 0 && slides.length === 0 ? "Add at least one photo to the carousel" : undefined}
+          >
+            <img src="/insync/arrow-right.svg" alt="" />
+          </button>
+        </nav>
       </div>
 
       {confirmOpen && (
@@ -2932,50 +3193,10 @@ function AdminReviewNotice({ group, post, slides, handle }: { group: Group; post
 }
 
 const POST_STEPS: { label: string; sub: string }[] = [
-  { label: "Photos", sub: "Upload and vote" },
-  { label: "Details", sub: "Caption, audio, tags" },
-  { label: "Review", sub: "Check and share" },
+  { label: "Photos", sub: "Upload and Vote" },
+  { label: "Details", sub: "Caption, Audio, Tags" },
+  { label: "Review", sub: "Check and Share" },
 ];
-
-function StepBar({
-  step,
-  isDone,
-  canGoTo,
-  onGo,
-}: {
-  step: PostStep;
-  isDone: (i: PostStep) => boolean;
-  canGoTo: (i: PostStep) => boolean;
-  onGo: (i: PostStep) => void;
-}) {
-  return (
-    <ol className={styles.stepBar} aria-label="Post steps">
-      {POST_STEPS.map((s, idx) => {
-        const i = idx as PostStep;
-        const done = isDone(i);
-        const on = step === i;
-        return (
-          <li key={s.label} className={styles.stepCell}>
-            <button
-              type="button"
-              className={`${styles.stepItem} ${on ? styles.stepItemOn : ""} ${done && !on ? styles.stepItemDone : ""}`}
-              disabled={!canGoTo(i)}
-              aria-current={on ? "step" : undefined}
-              onClick={() => onGo(i)}
-            >
-              <span className={styles.stepNum}>{done && !on ? <Icon name="check" size={14} /> : idx + 1}</span>
-              <span className={styles.stepText}>
-                <b>{s.label}</b>
-                <small>{done && !on ? "Done" : s.sub}</small>
-              </span>
-            </button>
-            {idx < POST_STEPS.length - 1 && <span className={`${styles.stepLine} ${done ? styles.stepLineDone : ""}`} />}
-          </li>
-        );
-      })}
-    </ol>
-  );
-}
 
 const SUGGESTED_AUDIO = ["Golden Hour · JVKE", "Good Days · SZA", "Sunday Best · Surfaces", "Island in the Sun · Weezer", "Electric Feel · MGMT"];
 

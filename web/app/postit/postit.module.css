@@ -1,49 +1,33 @@
 .page {
-  --bg: #f6f8fc;
-  --surface: #ffffff;
-  --surface-2: #eef2fa;
-  --line: #dde3ea;
-  --ink: #1f1f1f;
-  --ink-2: #5f6368;
-  --ink-3: #80868b;
-  --accent: #7C3AED;
-  --accent-ink: #ffffff;
-  --ok: #1e8e3e;
-  --warn: #e37400;
-  --bad: #d93025;
-  --ph-a: #bcc1c9;
-  --ph-b: #e4e7eb;
-  --ph-ic: #8c939e;
-  --shadow: 0 1px 2px rgba(60, 64, 67, 0.3), 0 1px 3px 1px rgba(60, 64, 67, 0.15);
+  /* Dark theme (always on) — panels are frosted glass over the lava background */
+  --bg: #0c0a10;
+  --surface: rgba(20, 17, 26, 0.8);
+  --surface-2: rgba(255, 255, 255, 0.07);
+  --line: rgba(255, 255, 255, 0.11);
+  --ink: #f3f0f7;
+  --ink-2: #bdb6c8;
+  --ink-3: #8f879b;
+  --accent: #ffffff;
+  --accent-ink: #1a1226;
+  --ok: #81c995;
+  --warn: #fdd663;
+  --bad: #f28b82;
+  --ph-a: #3a3542;
+  --ph-b: #26222c;
+  --ph-ic: #9a93a6;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 8px 24px rgba(0, 0, 0, 0.28);
+  --glass: blur(28px) saturate(150%);
   --f-ui: "Roboto", "Google Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-display: "Google Sans", "Roboto", ui-sans-serif, system-ui, sans-serif;
   --f-mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
+  position: relative;
+  isolation: isolate;
   min-height: 100vh;
   background: var(--bg);
   color: var(--ink);
+  color-scheme: dark;
   font: 14px/1.45 var(--f-ui);
-}
-
-@media (prefers-color-scheme: dark) {
-  .page {
-    --bg: #131314;
-    --surface: #1e1f20;
-    --surface-2: #28292a;
-    --line: #3c4043;
-    --ink: #e8eaed;
-    --ink-2: #9aa0a6;
-    --ink-3: #80868b;
-    --accent: #B794F6;
-    --accent-ink: #202124;
-    --ok: #81c995;
-    --warn: #fdd663;
-    --bad: #f28b82;
-    --ph-a: #3c4043;
-    --ph-b: #28292a;
-    --ph-ic: #9aa0a6;
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 1px 3px 1px rgba(0, 0, 0, 0.4);
-  }
 }
 
 .page * {
@@ -2036,7 +2020,7 @@
   position: fixed;
   inset: 0;
   z-index: 89;
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%237C3AED' stroke='white' stroke-width='2'/%3E%3Cg transform='translate(8 8) scale(0.667)' fill='white'%3E%3Cpath d='M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z'/%3E%3Cpath d='M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z'/%3E%3C/g%3E%3C/svg%3E") 16 16, crosshair;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23111111' stroke='white' stroke-width='2'/%3E%3Cg transform='translate(8 8) scale(0.667)' fill='white'%3E%3Cpath d='M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z'/%3E%3Cpath d='M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z'/%3E%3C/g%3E%3C/svg%3E") 16 16, crosshair;
 }
 .cPlacingHint {
   position: fixed;
@@ -2410,8 +2394,8 @@
   border-top: 1px solid var(--line);
   z-index: 5;
 }
-.flowPage > .postLayout,
-.flowPage > .reviewLayout {
+.flowPage .postLayout,
+.flowPage .reviewLayout {
   margin-bottom: 28px;
 }
 .flowFooterRight {
@@ -2999,7 +2983,7 @@
 }
 
 /* ---------- Review step: fit on one screen ---------- */
-.flowPage > .reviewLayout {
+.flowPage .reviewLayout {
   --rv-h: max(500px, calc(100vh - 348px));
   /* phone preview width follows the available height so the 4:5 photo never overflows */
   grid-template-columns: calc((var(--rv-h) - 168px) * 0.8 + 28px) minmax(0, 1fr);
@@ -3009,7 +2993,7 @@
   gap: 20px;
   align-items: stretch;
 }
-.flowPage > .reviewLayout > .reviewPhone {
+.flowPage .reviewLayout > .reviewPhone {
   min-height: 0;
   overflow: hidden;
   padding: 14px;
@@ -3020,7 +3004,7 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.flowPage > .reviewLayout > .reviewSummary {
+.flowPage .reviewLayout > .reviewSummary {
   min-height: 0;
   overflow: auto;
   display: flex;
@@ -3049,14 +3033,14 @@
   padding-top: 12px;
 }
 @media (max-width: 1100px) {
-  .flowPage > .reviewLayout {
+  .flowPage .reviewLayout {
     grid-template-columns: 1fr;
     height: auto;
   }
   .reviewLayout .sumList {
     grid-template-columns: 1fr;
   }
-  .flowPage > .reviewLayout > .reviewPhone {
+  .flowPage .reviewLayout > .reviewPhone {
     max-width: 420px;
     width: 100%;
     margin-inline: auto;
@@ -3064,7 +3048,7 @@
 }
 
 /* ---------- Review: quick-edit dropdowns ---------- */
-.flowPage > .reviewLayout > .reviewSummary {
+.flowPage .reviewLayout > .reviewSummary {
   overflow: visible;
 }
 .reviewLayout .sumRow {
@@ -3075,10 +3059,10 @@
   align-items: center;
   gap: 3px;
 }
-.reviewLayout .sumRow .linkBtn svg {
+.reviewLayout .sumRow .linkBtn .ic {
   transition: transform 0.15s;
 }
-.sumRowOpen .linkBtn svg {
+.sumRowOpen .linkBtn .ic {
   transform: rotate(180deg);
 }
 .sumRowOpen {
@@ -3217,4 +3201,2849 @@
   margin-top: 14px;
   font-size: 12.5px;
   color: var(--ink-3);
+}
+
+
+/* ---------- lava-lamp background (ui-experiments) ---------- */
+.lava {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: #b8245a; /* deep pink base so no dead black gaps */
+}
+.lava i {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  filter: blur(70px);
+  will-change: transform;
+  animation: lavaDrift 18s ease-in-out infinite alternate;
+}
+.lava i:nth-child(1) { /* hot pink */
+  width: 85vmax; height: 85vmax; left: -25vmax; top: -30vmax;
+  background: radial-gradient(circle, #e8346f 0%, #e8346f 30%, rgba(232, 52, 111, 0) 70%);
+  animation-duration: 18s;
+}
+.lava i:nth-child(2) { /* yellow */
+  width: 75vmax; height: 75vmax; right: -22vmax; top: -24vmax;
+  background: radial-gradient(circle, #f7cf2a 0%, #f5c11b 28%, rgba(245, 193, 27, 0) 70%);
+  animation-name: lavaDrift2;
+  animation-duration: 22s;
+}
+.lava i:nth-child(3) { /* orange */
+  width: 80vmax; height: 80vmax; left: 10vmax; bottom: -40vmax;
+  background: radial-gradient(circle, #f2662a 0%, #f0652b 30%, rgba(240, 101, 43, 0) 70%);
+  animation-name: lavaDrift3;
+  animation-duration: 26s;
+}
+.lava i:nth-child(4) { /* magenta */
+  width: 60vmax; height: 60vmax; right: 0; bottom: -20vmax;
+  background: radial-gradient(circle, #d12b86 0%, #c22d8f 30%, rgba(194, 45, 143, 0) 70%);
+  animation-duration: 20s;
+  animation-direction: alternate-reverse;
+}
+.lava i:nth-child(5) { /* soft white glow */
+  width: 38vmax; height: 38vmax; left: 4vmax; top: 26vmax;
+  background: radial-gradient(circle, rgba(250, 242, 255, 0.95) 0%, rgba(250, 242, 255, 0.55) 30%, rgba(250, 242, 255, 0) 68%);
+  animation-name: lavaDrift2;
+  animation-duration: 16s;
+  animation-direction: alternate-reverse;
+}
+/* light dimming so the dark glass panels still read */
+.lava::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(130% 100% at 50% 45%, rgba(12, 10, 16, 0.08) 0%, rgba(12, 10, 16, 0.38) 100%);
+}
+/* film grain, like the reference */
+.lava::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 0.18;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@keyframes lavaDrift {
+  0% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(14vmax, 10vmax) scale(1.15); }
+  66% { transform: translate(4vmax, 22vmax) scale(0.9); }
+  100% { transform: translate(18vmax, 4vmax) scale(1.08); }
+}
+@keyframes lavaDrift2 {
+  0% { transform: translate(0, 0) scale(1); }
+  40% { transform: translate(-16vmax, 14vmax) scale(1.2); }
+  70% { transform: translate(-6vmax, 26vmax) scale(0.92); }
+  100% { transform: translate(-20vmax, 8vmax) scale(1.05); }
+}
+@keyframes lavaDrift3 {
+  0% { transform: translate(0, 0) scale(1); }
+  35% { transform: translate(-12vmax, -16vmax) scale(1.1); }
+  70% { transform: translate(10vmax, -24vmax) scale(0.95); }
+  100% { transform: translate(-4vmax, -10vmax) scale(1.18); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lava i { animation: none; }
+}
+
+/* frosted-glass panels so the lava glows through */
+.top, .irail, .loginCard, .modal, .dCard, .drawer, .carouselPanel, .chatPopup, .menu, .quickEdit,
+.reviewNoticeCard, .reviewPhone, .reviewSummary, .stepBar, .pc, .cCard, .inviteList, .previewTray, .flowFooter, .cPlacingHint {
+  -webkit-backdrop-filter: var(--glass);
+  backdrop-filter: var(--glass);
+}
+.flowFooter {
+  background: rgba(12, 10, 16, 0.55);
+}
+.modal {
+  background: rgba(28, 24, 36, 0.9);
+}
+
+/* text that sits directly on the lava needs to be white to read */
+.loginIntro p {
+  color: rgba(255, 255, 255, 0.9);
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.25);
+}
+.loginIntro .proto,
+.loginIntro .proto * {
+  color: rgba(255, 255, 255, 0.75);
+}
+.loginIntro .wm {
+  color: #fff;
+}
+
+/* inside the app, tint the lava a little darker so page titles and hints read */
+.shell {
+  background: rgba(12, 10, 16, 0.42);
+}
+/* empty / drop-zone tiles get the same frosted glass as cards */
+.pcNew,
+.groupNew,
+.dropHere,
+.emptyTray {
+  background: rgba(20, 17, 26, 0.6);
+  -webkit-backdrop-filter: var(--glass);
+  backdrop-filter: var(--glass);
+}
+
+/* ---------- group picker: Figma "MacBook Pro 16' - 1" (InSync) ---------- */
+.gpWrap {
+  --gp-row: rgba(0, 0, 0, 0.5);
+  --gp-muted: #a3a3a3;
+  --f-comme: "Comme", var(--f-ui);
+  --f-inter: "Inter", var(--f-ui);
+  min-height: 100vh;
+  max-width: 1306px;
+  margin: 0 auto;
+  padding: 48px 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 537px;
+  align-items: center;
+  column-gap: 64px;
+  color: #fff;
+}
+.gpBrand {
+  margin: 0;
+  font: 600 clamp(64px, 7.4vw, 128px) / normal var(--f-inter);
+  color: #fff;
+}
+.gpTagline {
+  margin: 36px 0 0;
+  max-width: 554px;
+  font: 400 clamp(20px, 1.85vw, 32px) / normal var(--f-inter);
+  color: #fff;
+}
+.gpCard {
+  width: 537px;
+  padding: 27px 21px 24px 22px;
+  border-radius: 20px;
+  background: rgba(0, 0, 0, 0.5);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+}
+.gpTitle {
+  margin: 0;
+  font: 600 16px / normal var(--f-comme);
+  color: #fff;
+}
+.gpCount {
+  margin: 8px 0 0;
+  font: 200 13px / normal var(--f-comme);
+  color: var(--gp-muted);
+}
+.gpList {
+  display: grid;
+  gap: 11px;
+  margin-top: 17px;
+}
+.gpRowWrap {
+  position: relative;
+}
+.gpRow {
+  width: 100%;
+  height: 111px;
+  display: flex;
+  align-items: center;
+  gap: 21px;
+  padding: 0 23px 0 22px;
+  border-radius: 19px;
+  background: var(--gp-row);
+  color: #fff;
+  text-align: left;
+  transition: background 0.15s, box-shadow 0.15s;
+}
+.page .gpRow:hover,
+.page .gpAction:hover {
+  background: rgba(0, 0, 0, 0.66);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+.page .gpRow:focus-visible,
+.page .gpAction:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.gpAvatar {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  flex: none;
+}
+.gpInfo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.gpInfo b {
+  font: 600 16px / normal var(--f-comme);
+  color: #fff;
+}
+.gpInfo span {
+  font: 200 13px / normal var(--f-comme);
+  color: var(--gp-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gpDots {
+  display: flex;
+  gap: 4px;
+  flex: none;
+}
+.gpDots i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+.gpAction {
+  width: 100%;
+  height: 51px;
+  border-radius: 19px;
+  background: var(--gp-row);
+  color: #fff;
+  font: 600 16px / normal var(--f-comme);
+  text-align: center;
+  transition: background 0.15s, box-shadow 0.15s;
+}
+.gpDelete {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transition: opacity 0.15s, background 0.15s;
+}
+.gpRowWrap:hover .gpDelete,
+.gpDelete:focus-visible {
+  opacity: 1;
+}
+.page .gpDelete:hover {
+  background: var(--bad);
+  color: #1a1226;
+}
+/* pending invites, styled like the group rows */
+.gpInvites {
+  display: grid;
+  gap: 11px;
+  margin-bottom: 24px;
+}
+.gpInviteHead {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 13px / normal var(--f-comme);
+  color: #fff;
+}
+.gpInviteRow {
+  height: auto;
+  min-height: 111px;
+  padding-top: 16px;
+  padding-bottom: 16px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+}
+.gpInviteActions {
+  display: flex;
+  gap: 8px;
+  flex: none;
+}
+.gpGhost,
+.gpSolid {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font: 600 13px / normal var(--f-comme);
+}
+.page .gpGhost {
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+.page .gpSolid {
+  background: #fff;
+  color: #111;
+}
+@media (max-width: 1000px) {
+  .gpWrap {
+    grid-template-columns: 1fr;
+    row-gap: 40px;
+    justify-items: center;
+    text-align: center;
+  }
+  .gpTagline {
+    margin-inline: auto;
+  }
+}
+@media (max-width: 600px) {
+  .gpCard {
+    width: 100%;
+  }
+  .gpInviteRow {
+    flex-wrap: wrap;
+  }
+}
+.gpIntro {
+  min-width: 0;
+}
+/* beat the generic `.page p { margin: 0 }` reset */
+.page .gpCount {
+  margin-top: 8px;
+}
+.page .gpTagline {
+  margin-top: 30px;
+}
+.gpWrap {
+  max-width: 1354px;
+}
+
+/* ---------- group picker: shinier glass ---------- */
+.gpCard,
+.gpRow,
+.gpAction {
+  position: relative;
+  isolation: isolate;
+}
+.gpCard {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 22%, rgba(255, 255, 255, 0) 45%),
+    rgba(0, 0, 0, 0.42);
+  -webkit-backdrop-filter: blur(26px) saturate(185%);
+  backdrop-filter: blur(26px) saturate(185%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    0 30px 70px rgba(0, 0, 0, 0.35),
+    0 2px 6px rgba(0, 0, 0, 0.2);
+}
+.gpRow,
+.gpAction {
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.02) 40%, rgba(255, 255, 255, 0) 60%),
+    rgba(0, 0, 0, 0.46);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 6px 16px rgba(0, 0, 0, 0.18);
+}
+/* light-catching rim: bright top-left, fading, picking up again bottom-right */
+.gpCard::after,
+.gpRow::after,
+.gpAction::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.08) 35%, rgba(255, 255, 255, 0.04) 65%, rgba(255, 255, 255, 0.28));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+.gpRow::after,
+.gpAction::after {
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+/* a streak of light sweeps across on hover */
+.gpRow::before,
+.gpAction::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.2) 48%, rgba(255, 255, 255, 0.04) 56%, rgba(255, 255, 255, 0) 70%);
+  transform: translateX(-110%);
+  transition: transform 0.7s ease;
+  pointer-events: none;
+}
+.page .gpRow:hover,
+.page .gpAction:hover {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.04) 40%, rgba(255, 255, 255, 0) 60%),
+    rgba(0, 0, 0, 0.52);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 10px 24px rgba(0, 0, 0, 0.25);
+}
+.gpRow:hover::after,
+.gpAction:hover::after {
+  opacity: 1;
+}
+.gpRow:hover::before,
+.gpAction:hover::before {
+  transform: translateX(110%);
+}
+/* glossy highlight on the group colour circles and member dots */
+.gpAvatar {
+  box-shadow: inset 0 -6px 12px rgba(0, 0, 0, 0.25), inset 0 3px 6px rgba(255, 255, 255, 0.35), 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+.gpDots i {
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.45);
+}
+.gpDelete {
+  z-index: 2;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gpRow::before,
+  .gpAction::before {
+    transition: none;
+  }
+}
+
+/* =====================================================================
+   InSync theme — the group-picker glass applied to the whole site.
+   Fonts: Comme for interface text, Inter for titles and the logo.
+   ===================================================================== */
+.page {
+  --surface: rgba(0, 0, 0, 0.42);
+  --surface-2: rgba(255, 255, 255, 0.07);
+  --line: rgba(255, 255, 255, 0.13);
+  --ink: #ffffff;
+  --ink-2: #d9d9d9;
+  --ink-3: #a3a3a3;
+  --gloss: linear-gradient(180deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.035) 22%, rgba(255, 255, 255, 0) 45%);
+  --gloss-sm: linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.02) 40%, rgba(255, 255, 255, 0) 60%);
+  --edge: inset 0 1px 0 rgba(255, 255, 255, 0.36), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  --edge-sm: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --shadow: var(--edge), 0 24px 60px rgba(0, 0, 0, 0.3), 0 2px 6px rgba(0, 0, 0, 0.2);
+  --glass: blur(26px) saturate(185%);
+  --f-ui: "Comme", "Roboto", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-display: "Inter", "Roboto", ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--f-ui);
+}
+/* lava shows through more inside the app, like the picker */
+.shell {
+  background: rgba(0, 0, 0, 0.16);
+}
+
+/* ---- logo ---- */
+.wm {
+  font-family: var(--f-display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+/* ---- big glass panels: gloss sheen + light edges ---- */
+.top,
+.loginCard,
+.modal,
+.dCard,
+.drawer,
+.carouselPanel,
+.chatPopup,
+.menu,
+.quickEdit,
+.reviewNoticeCard,
+.reviewPhone,
+.reviewSummary,
+.stepBar,
+.pc,
+.pcNew,
+.cCard,
+.previewTray,
+.inviteCard {
+  background: var(--gloss), var(--surface);
+  border-color: transparent;
+  box-shadow: var(--shadow);
+  -webkit-backdrop-filter: var(--glass);
+  backdrop-filter: var(--glass);
+}
+.loginCard,
+.modal,
+.dCard,
+.drawer,
+.carouselPanel,
+.reviewNoticeCard,
+.reviewPhone,
+.reviewSummary,
+.stepBar,
+.pc,
+.pcNew {
+  border-radius: 20px;
+}
+.modal {
+  background: var(--gloss), rgba(14, 12, 18, 0.82);
+}
+.menu,
+.chatPopup,
+.quickEdit,
+.cCard {
+  background: var(--gloss), rgba(14, 12, 18, 0.84);
+}
+.top {
+  border-radius: 0;
+  background: var(--gloss-sm), rgba(0, 0, 0, 0.34);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.1);
+}
+.flowFooter {
+  background: var(--gloss-sm), rgba(0, 0, 0, 0.38);
+  border-top-color: rgba(255, 255, 255, 0.1);
+}
+
+/* ---- titles in Inter, like "InSync" ---- */
+.page h1,
+.home h1 {
+  font-family: var(--f-display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+.page h2,
+.page h3 {
+  font-family: var(--f-ui);
+  font-weight: 600;
+}
+.hint,
+.sub,
+.fieldNote,
+.groupStats {
+  color: var(--ink-3);
+}
+
+/* ---- buttons ---- */
+.btnPrimary,
+.btnSm,
+.switch:checked {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0) 55%), var(--accent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 6px 18px rgba(0, 0, 0, 0.22);
+  font-family: var(--f-ui);
+  font-weight: 600;
+}
+.btnGhost,
+.btnGhost2,
+.roleToggle,
+.voteBtn,
+.voteBtn2,
+.viewerNav,
+.mebtn,
+.commentFab {
+  background: var(--gloss-sm), rgba(0, 0, 0, 0.46);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: var(--edge-sm), 0 6px 16px rgba(0, 0, 0, 0.18);
+  font-family: var(--f-ui);
+  font-weight: 600;
+}
+.btnGhost2 {
+  color: var(--accent);
+}
+.page .btnGhost:hover,
+.page .btnGhost2:hover,
+.page .voteBtn2:hover,
+.page .mebtn:hover {
+  background: var(--gloss), rgba(0, 0, 0, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), inset 0 0 0 1px rgba(255, 255, 255, 0.16), 0 8px 20px rgba(0, 0, 0, 0.22);
+}
+.chatFab {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0) 55%), var(--accent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 10px 24px rgba(0, 0, 0, 0.3);
+}
+.roleBtn {
+  background: transparent;
+  color: var(--ink-2);
+}
+.roleBtnOn {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.04));
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+/* ---- fields ---- */
+.input,
+.captionBox,
+.cInput {
+  background: rgba(0, 0, 0, 0.36);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  color: #fff;
+  border-radius: 12px;
+  font-family: var(--f-ui);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+.input::placeholder,
+.captionBox::placeholder,
+.cInput::placeholder {
+  color: #8a8a8a;
+}
+.input:focus,
+.captionBox:focus,
+.cInput:focus {
+  border-color: var(--accent);
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+/* ---- chips & small pills ---- */
+.chip,
+.pchip,
+.pill {
+  background: var(--gloss-sm), rgba(0, 0, 0, 0.38);
+  border-color: rgba(255, 255, 255, 0.13);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+.pchipOn {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0)), color-mix(in srgb, var(--accent) 55%, transparent);
+  border-color: transparent;
+}
+
+/* ---- glossy avatars and colour dots ---- */
+.av,
+.groupIcon {
+  box-shadow: inset 0 -4px 8px rgba(0, 0, 0, 0.22), inset 0 2px 4px rgba(255, 255, 255, 0.35);
+}
+
+/* ---- toasts ---- */
+.toast {
+  background: var(--gloss), rgba(14, 12, 18, 0.86);
+  color: #fff;
+  box-shadow: var(--shadow);
+  -webkit-backdrop-filter: var(--glass);
+  backdrop-filter: var(--glass);
+  border-radius: 14px;
+}
+
+/* ---- the picker keeps its own (already tuned) styles ---- */
+.gpWrap {
+  --f-comme: var(--f-ui);
+  --f-inter: var(--f-display);
+}
+
+/* keep vote states readable on top of the glass buttons */
+.voteBtnUpOn,
+.voteBtn2Up {
+  background: var(--gloss-sm), color-mix(in srgb, var(--ok) 26%, rgba(0, 0, 0, 0.5));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px color-mix(in srgb, var(--ok) 70%, transparent);
+  color: var(--ok);
+}
+.voteBtnDownOn,
+.voteBtn2Down {
+  background: var(--gloss-sm), color-mix(in srgb, var(--bad) 26%, rgba(0, 0, 0, 0.5));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px color-mix(in srgb, var(--bad) 70%, transparent);
+  color: var(--bad);
+}
+
+/* sign-up / connect screens: same big title + tagline as the group picker */
+.loginIntro .wm {
+  font: 600 clamp(64px, 7.4vw, 128px) / normal var(--f-display);
+  letter-spacing: 0;
+}
+.loginIntro p:not(.proto) {
+  font: 400 clamp(20px, 1.85vw, 32px) / 1.25 var(--f-display);
+  max-width: 554px;
+  margin-top: 30px;
+}
+.loginIntro .proto {
+  font: 400 14px / 1.5 var(--f-ui);
+  margin-top: 24px;
+}
+.loginWrap {
+  max-width: 1354px;
+  grid-template-columns: minmax(0, 1fr) 537px;
+  column-gap: 64px;
+  padding: 48px 24px;
+}
+.loginCard {
+  padding: 27px 22px 24px;
+}
+
+/* keep status pill colours on top of the glass pill style */
+.pillOk {
+  background: var(--gloss-sm), color-mix(in srgb, var(--ok) 24%, rgba(0, 0, 0, 0.45));
+  border-color: color-mix(in srgb, var(--ok) 45%, transparent);
+  color: var(--ok);
+}
+.pillWarn {
+  background: var(--gloss-sm), color-mix(in srgb, var(--warn) 24%, rgba(0, 0, 0, 0.45));
+  border-color: color-mix(in srgb, var(--warn) 45%, transparent);
+  color: var(--warn);
+}
+
+/* activity feed sits on a glass card like the rest of the app */
+.activityList,
+.emptyBlock {
+  margin-top: 20px;
+  padding: 8px 20px;
+  border-radius: 20px;
+  background: var(--gloss), var(--surface);
+  box-shadow: var(--shadow);
+  -webkit-backdrop-filter: var(--glass);
+  backdrop-filter: var(--glass);
+}
+.activityRow {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+.activityTime {
+  color: var(--ink-3);
+}
+
+
+/* =====================================================================
+   No purple: everything is black glass. "Accent" is now plain white,
+   used only for small highlights, icons and focus rings.
+   ===================================================================== */
+.page {
+  --accent: #ffffff;
+  --accent-ink: #111111;
+  --glass-btn: var(--gloss-sm), rgba(0, 0, 0, 0.55);
+  --glass-btn-hover: var(--gloss), rgba(0, 0, 0, 0.66);
+  --glass-btn-edge: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 8px 20px rgba(0, 0, 0, 0.22);
+  --glass-on: linear-gradient(180deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.06) 60%), rgba(0, 0, 0, 0.4);
+}
+
+/* main buttons + round floating buttons */
+.btnPrimary,
+.btnSm,
+.cSave,
+.chatFab,
+.commentFabOn {
+  background: var(--glass-btn);
+  color: #fff;
+  box-shadow: var(--glass-btn-edge);
+}
+.page .btnPrimary:hover:not(:disabled),
+.page .btnSm:hover:not(:disabled),
+.page .cSave:hover:not(:disabled),
+.page .chatFab:hover,
+.page .commentFab:hover {
+  background: var(--glass-btn-hover);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 0 0 1px rgba(255, 255, 255, 0.22), 0 10px 24px rgba(0, 0, 0, 0.28);
+}
+.btnPrimary:disabled,
+.btnSm:disabled,
+.cSave:disabled {
+  background: rgba(0, 0, 0, 0.3);
+  color: rgba(255, 255, 255, 0.4);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+.commentFab {
+  color: #fff;
+}
+
+/* selected / "on" states: a brighter pane of glass instead of a colour */
+.pchipOn,
+.roleBtnOn,
+.ibOn,
+.folderRowOn,
+.picked,
+.roleTagAdmin {
+  background: var(--glass-on);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.stepItemOn .stepNum {
+  background: var(--glass-on);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.3);
+}
+.switch:checked {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.25)), rgba(0, 0, 0, 0.3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+.btnGhost2,
+.linkBtn,
+.linkIgHint {
+  color: #fff;
+}
+.viewerThumbOn {
+  box-shadow: 0 0 0 2px #fff;
+}
+.inviteList {
+  background: var(--gloss), var(--surface);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+.inviteList h3 {
+  color: #fff;
+}
+.cDot {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9), 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+/* a comment being written has no author colour yet */
+.cDot {
+  background: var(--glass-btn);
+}
+
+/* ---------- text boxes: pill shape from Figma "Rectangle 11" (142:60, 488x34, r36) ---------- */
+.page .input {
+  border-radius: 999px;
+  padding-left: 18px;
+  padding-right: 18px;
+}
+.page select.input {
+  padding-right: 36px;
+}
+/* multi-line boxes get the same 17px end-curve on their corners so text isn't clipped */
+.page .captionBox,
+.page .cInput {
+  border-radius: 20px;
+  padding: 12px 18px;
+}
+
+/* =====================================================================
+   Frosted glass (v2) — soft milky glass with a corner glow and a
+   luminous rim, after the "Restorative sleep" reference.
+   ===================================================================== */
+.page {
+  --frost:
+    radial-gradient(140% 120% at 0% 0%, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.09) 38%, rgba(255, 255, 255, 0.03) 70%),
+    rgba(34, 20, 32, 0.28);
+  --frost-sm:
+    radial-gradient(150% 160% at 0% 0%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.06) 50%, rgba(255, 255, 255, 0.02) 80%),
+    rgba(34, 20, 32, 0.24);
+  --frost-float:
+    radial-gradient(140% 120% at 0% 0%, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.06) 45%),
+    rgba(44, 28, 42, 0.62);
+  --edge:
+    inset 1px 1px 1px rgba(255, 255, 255, 0.5),
+    inset -1px -1px 1px rgba(255, 255, 255, 0.12),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+    inset 0 0 28px rgba(255, 255, 255, 0.07);
+  --edge-sm:
+    inset 1px 1px 1px rgba(255, 255, 255, 0.42),
+    inset -1px -1px 1px rgba(255, 255, 255, 0.1),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  --shadow: var(--edge), 0 24px 60px rgba(40, 10, 30, 0.22), 0 2px 8px rgba(40, 10, 30, 0.12);
+  --glass: blur(40px) saturate(140%) brightness(1.04);
+  --glass-btn: var(--frost-sm);
+  --glass-btn-hover:
+    radial-gradient(150% 160% at 0% 0%, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.04) 80%),
+    rgba(34, 20, 32, 0.24);
+  --glass-btn-edge: var(--edge-sm), 0 8px 22px rgba(40, 10, 30, 0.18);
+  --glass-on:
+    radial-gradient(150% 160% at 0% 0%, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.18) 55%),
+    rgba(255, 255, 255, 0.08);
+}
+.page :where(h1, h2, h3, b, strong) {
+  text-shadow: 0 1px 14px rgba(40, 10, 30, 0.25);
+}
+
+/* big panels */
+.top,
+.loginCard,
+.dCard,
+.drawer,
+.carouselPanel,
+.reviewNoticeCard,
+.reviewPhone,
+.reviewSummary,
+.stepBar,
+.pc,
+.pcNew,
+.previewTray,
+.inviteCard,
+.inviteList,
+.activityList,
+.emptyBlock,
+.dropHere,
+.emptyTray {
+  background: var(--frost);
+  box-shadow: var(--shadow);
+  -webkit-backdrop-filter: var(--glass);
+  backdrop-filter: var(--glass);
+}
+.loginCard,
+.dCard,
+.drawer,
+.carouselPanel,
+.reviewNoticeCard,
+.reviewPhone,
+.reviewSummary,
+.pc,
+.pcNew,
+.activityList,
+.emptyBlock {
+  border-radius: 28px;
+}
+.stepBar {
+  border-radius: 24px;
+}
+.top {
+  border-radius: 0;
+  background: var(--frost-sm);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.14);
+}
+.flowFooter {
+  background: var(--frost-sm);
+  border-top-color: rgba(255, 255, 255, 0.14);
+}
+
+/* things that float over the app (menus, popups, toasts) stay a touch denser to read */
+.modal,
+.menu,
+.chatPopup,
+.quickEdit,
+.cCard,
+.toast {
+  background: var(--frost-float);
+  box-shadow: var(--shadow);
+  -webkit-backdrop-filter: var(--glass);
+  backdrop-filter: var(--glass);
+}
+.modal {
+  border-radius: 28px;
+}
+.menu,
+.chatPopup,
+.quickEdit,
+.cCard {
+  border-radius: 22px;
+}
+
+/* buttons, chips, toggles */
+.btnPrimary,
+.btnSm,
+.cSave,
+.btnGhost,
+.btnGhost2,
+.roleToggle,
+.voteBtn,
+.voteBtn2,
+.mebtn,
+.chip,
+.pchip,
+.pill {
+  background: var(--glass-btn);
+  box-shadow: var(--glass-btn-edge);
+  border-color: transparent;
+  color: #fff;
+}
+.page .btnPrimary:hover:not(:disabled),
+.page .btnSm:hover:not(:disabled),
+.page .cSave:hover:not(:disabled),
+.page .btnGhost:hover,
+.page .btnGhost2:hover,
+.page .voteBtn2:hover,
+.page .mebtn:hover {
+  background: var(--glass-btn-hover);
+  box-shadow: inset 1px 1px 1px rgba(255, 255, 255, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.2), 0 10px 26px rgba(40, 10, 30, 0.22);
+}
+.btnPrimary:disabled,
+.btnSm:disabled,
+.cSave:disabled {
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.45);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+/* round buttons get the thin white ring from the reference */
+.chatFab,
+.commentFab,
+.commentFabOn,
+.viewerNav {
+  background: var(--frost-sm);
+  color: #fff;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.55), inset 1px 1px 2px rgba(255, 255, 255, 0.35), 0 10px 26px rgba(40, 10, 30, 0.22);
+  -webkit-backdrop-filter: var(--glass);
+  backdrop-filter: var(--glass);
+}
+
+/* text fields: a slightly darker frosted well so typing stays easy to read */
+.input,
+.captionBox,
+.cInput {
+  background: rgba(30, 16, 28, 0.3);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.18), inset -1px -1px 1px rgba(255, 255, 255, 0.06);
+}
+.input::placeholder,
+.captionBox::placeholder,
+.cInput::placeholder {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+/* "on" states */
+.pchipOn,
+.roleBtnOn,
+.ibOn,
+.folderRowOn,
+.picked,
+.roleTagAdmin,
+.stepItemOn .stepNum {
+  background: var(--glass-on);
+  box-shadow: inset 1px 1px 1px rgba(255, 255, 255, 0.65), inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+}
+
+/* keep the coloured states on top */
+.pillOk {
+  background: var(--frost-sm), color-mix(in srgb, var(--ok) 30%, transparent);
+  color: #c9f2d4;
+}
+.pillWarn {
+  background: var(--frost-sm), color-mix(in srgb, var(--warn) 30%, transparent);
+  color: #fff0c2;
+}
+.voteBtnUpOn,
+.voteBtn2Up {
+  background: var(--frost-sm), color-mix(in srgb, var(--ok) 34%, transparent);
+  box-shadow: var(--edge-sm), inset 0 0 0 1px color-mix(in srgb, var(--ok) 60%, transparent);
+  color: #d6f7df;
+}
+.voteBtnDownOn,
+.voteBtn2Down {
+  background: var(--frost-sm), color-mix(in srgb, var(--bad) 34%, transparent);
+  box-shadow: var(--edge-sm), inset 0 0 0 1px color-mix(in srgb, var(--bad) 60%, transparent);
+  color: #ffd9d6;
+}
+
+/* group picker: same frosted glass */
+.gpCard {
+  border-radius: 32px;
+  background: var(--frost);
+  -webkit-backdrop-filter: var(--glass);
+  backdrop-filter: var(--glass);
+  box-shadow: var(--shadow);
+}
+.gpRow,
+.gpAction {
+  border-radius: 24px;
+  background: var(--frost-sm);
+  box-shadow: var(--edge-sm), 0 8px 22px rgba(40, 10, 30, 0.14);
+}
+.page .gpRow:hover,
+.page .gpAction:hover {
+  background: var(--glass-btn-hover);
+  box-shadow: inset 1px 1px 1px rgba(255, 255, 255, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.2), 0 12px 28px rgba(40, 10, 30, 0.2);
+}
+.gpCard::after,
+.gpRow::after,
+.gpAction::after {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.12) 30%, rgba(255, 255, 255, 0.05) 65%, rgba(255, 255, 255, 0.3));
+}
+.gpInfo span {
+  color: rgba(255, 255, 255, 0.68);
+}
+.gpCount {
+  color: rgba(255, 255, 255, 0.68);
+}
+.page {
+  --ink-2: #efe9ed;
+  --ink-3: #d3c9d0;
+}
+/* stronger milky frost + corner glow */
+.page {
+  --frost:
+    radial-gradient(90% 80% at 0% 0%, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.12) 45%, rgba(255, 255, 255, 0) 75%),
+    linear-gradient(rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.07)),
+    rgba(40, 20, 36, 0.26);
+  --frost-sm:
+    radial-gradient(110% 120% at 0% 0%, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.08) 50%, rgba(255, 255, 255, 0) 80%),
+    linear-gradient(rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.05)),
+    rgba(40, 20, 36, 0.22);
+  --edge:
+    inset 1.5px 1.5px 1px rgba(255, 255, 255, 0.55),
+    inset -1px -1px 1px rgba(255, 255, 255, 0.14),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+    inset 0 0 40px rgba(255, 255, 255, 0.1);
+}
+
+/* =====================================================================
+   Toned down: glass only on cards, main buttons and text boxes.
+   Everything small is flat.
+   ===================================================================== */
+.page {
+  --frost:
+    radial-gradient(90% 80% at 0% 0%, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(255, 255, 255, 0) 75%),
+    linear-gradient(rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.04)),
+    rgba(40, 20, 36, 0.28);
+  --frost-sm:
+    radial-gradient(110% 120% at 0% 0%, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.03) 50%, rgba(255, 255, 255, 0) 80%),
+    rgba(40, 20, 36, 0.26);
+  --edge:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  --edge-sm:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.09);
+  --shadow: var(--edge), 0 16px 40px rgba(40, 10, 30, 0.16);
+  --glass: blur(30px) saturate(130%);
+  --glass-btn-edge: var(--edge-sm), 0 4px 12px rgba(40, 10, 30, 0.12);
+  --glass-btn-hover:
+    radial-gradient(110% 120% at 0% 0%, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.05) 50%, rgba(255, 255, 255, 0) 80%),
+    rgba(40, 20, 36, 0.3);
+  /* flat fills for small pieces */
+  --flat: rgba(255, 255, 255, 0.1);
+  --flat-hover: rgba(255, 255, 255, 0.16);
+  --flat-on: rgba(255, 255, 255, 0.26);
+  --flat-line: rgba(255, 255, 255, 0.14);
+}
+.page :where(h1, h2, h3, b, strong) {
+  text-shadow: none;
+}
+
+/* picker card + rows: quieter rim, no sweeping shine */
+.gpCard::after,
+.gpRow::after,
+.gpAction::after {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.06) 35%, rgba(255, 255, 255, 0.03) 65%, rgba(255, 255, 255, 0.12));
+}
+.gpRow::before,
+.gpAction::before {
+  display: none;
+}
+.gpRow,
+.gpAction {
+  box-shadow: var(--edge-sm);
+}
+.page .gpRow:hover,
+.page .gpAction:hover {
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.3), inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+/* ---- flat: avatars, colour circles, dots ---- */
+.av,
+.groupIcon,
+.gpAvatar,
+.gpDots i,
+.dot,
+.presenceBtn,
+.presenceBtn .av {
+  box-shadow: none;
+  background-image: none;
+}
+.presenceBtn .av,
+.presence .av {
+  box-shadow: 0 0 0 2px rgba(40, 20, 36, 0.6);
+}
+
+/* ---- flat: step numbers ---- */
+.page .stepNum,
+.page .stepItemOn .stepNum {
+  background: var(--flat);
+  box-shadow: none;
+  border: 1px solid var(--flat-line);
+  color: #fff;
+}
+.page .stepItemOn .stepNum {
+  background: #fff;
+  border-color: #fff;
+  color: #2a1626;
+}
+.page .stepItemDone .stepNum {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: #10301a;
+}
+
+/* ---- flat: chips, tags, pills, toggles, votes, small buttons ---- */
+.chip,
+.pchip,
+.pill,
+.roleTag,
+.roleToggle,
+.voteBtn,
+.voteBtn2,
+.mebtn,
+.presenceAdd,
+.viewerThumb {
+  background: var(--flat);
+  box-shadow: none;
+  border: 1px solid var(--flat-line);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.page .mebtn:hover,
+.page .voteBtn2:hover,
+.page .pchip:hover,
+.page .chip:hover {
+  background: var(--flat-hover);
+  box-shadow: none;
+}
+.pchipOn,
+.roleBtnOn,
+.ibOn,
+.folderRowOn,
+.picked,
+.roleTagAdmin {
+  background: var(--flat-on);
+  box-shadow: none;
+  border-color: transparent;
+  color: #fff;
+}
+.roleToggle {
+  padding: 2px;
+}
+.switch:checked {
+  background: rgba(255, 255, 255, 0.7);
+  box-shadow: none;
+}
+.pillOk {
+  background: color-mix(in srgb, var(--ok) 30%, transparent);
+  border-color: transparent;
+  color: #d6f7df;
+}
+.pillWarn {
+  background: color-mix(in srgb, var(--warn) 30%, transparent);
+  border-color: transparent;
+  color: #fff0c2;
+}
+.voteBtnUpOn,
+.voteBtn2Up {
+  background: color-mix(in srgb, var(--ok) 30%, transparent);
+  border-color: color-mix(in srgb, var(--ok) 55%, transparent);
+  box-shadow: none;
+  color: #d6f7df;
+}
+.voteBtnDownOn,
+.voteBtn2Down {
+  background: color-mix(in srgb, var(--bad) 30%, transparent);
+  border-color: color-mix(in srgb, var(--bad) 55%, transparent);
+  box-shadow: none;
+  color: #ffd9d6;
+}
+
+/* ---- text fields: keep the frosted well, just quieter ---- */
+.input,
+.captionBox,
+.cInput {
+  box-shadow: none;
+}
+
+/* ---- round buttons: keep the thin ring, drop the extra glow ---- */
+.chatFab,
+.commentFab,
+.commentFabOn,
+.viewerNav {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45), 0 6px 16px rgba(40, 10, 30, 0.18);
+}
+
+/* ---------- post cards: squircle shape (sides bow out and flow into the corners) ----------
+   corner-shape is supported in Chromium browsers; others fall back to a regular rounded rectangle. */
+.page .pc,
+.page .pcNew {
+  border-radius: 140px;
+  corner-shape: squircle;
+}
+/* the photo collage follows the card's outline, 10px inside it */
+.page .pc .col {
+  border-top-left-radius: 130px;
+  border-top-right-radius: 130px;
+  corner-shape: squircle;
+}
+@supports not (corner-shape: squircle) {
+  .page .pc,
+  .page .pcNew {
+    border-radius: 32px;
+  }
+  .page .pc .col {
+    border-top-left-radius: 24px;
+    border-top-right-radius: 24px;
+  }
+}
+/* keep the title, tags and dots clear of the curved bottom corners */
+.page .pc {
+  padding-bottom: 30px;
+}
+.page .pc .pcB,
+.page .pc .pcF {
+  padding-left: 18px;
+  padding-right: 18px;
+}
+/* the tag row lives inside the title block, so it shouldn't add its own side padding */
+.page .pc .pcB .pcF {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+/* =====================================================================
+   Posts carousel — Figma "MacBook Pro 16' - 2" (142:66).
+   Everything is sized off --cw, the centre card's width (695px in the frame).
+   ===================================================================== */
+.deck {
+  --cw: min(695px, calc((100vh - 400px) * 1.0404), 54vw);
+  --k: calc(var(--cw) / 695); /* 1 design px */
+  min-height: calc(100vh - 64px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(var(--k) * 28) 24px 20px;
+  overflow: hidden;
+  color: #fff;
+}
+.deckHead {
+  text-align: center;
+}
+.page .deckHead h1 {
+  margin: 0;
+  font: 600 calc(var(--k) * 64) / 1.2 var(--f-display);
+  letter-spacing: 0;
+}
+.page .deckHead p {
+  margin: calc(var(--k) * 6) 0 0;
+  font: 400 calc(var(--k) * 20) / 1.2 var(--f-display);
+  color: #fff;
+}
+.deckStage {
+  position: relative;
+  width: 100%;
+  height: calc(var(--cw) * 668 / 695);
+  margin-top: calc(var(--k) * 35);
+  perspective: 1800px;
+}
+.deckSlot {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--cw);
+  height: 100%;
+  margin-left: calc(var(--cw) / -2);
+  transform-style: preserve-3d;
+  transition:
+    transform 0.85s cubic-bezier(0.2, 0.9, 0.25, 1),
+    filter 0.85s cubic-bezier(0.2, 0.9, 0.25, 1),
+    opacity 0.6s ease;
+  will-change: transform, filter, opacity;
+}
+.deckCenter {
+  transform: translateX(0) scale(1);
+  z-index: 3;
+}
+.deckLeft,
+.deckRight {
+  z-index: 2;
+  opacity: 0.62;
+  filter: blur(7px) brightness(0.9) saturate(0.9);
+}
+.deckLeft {
+  transform: translateX(calc(var(--cw) * -0.78)) scale(0.705) rotateY(16deg);
+}
+.deckRight {
+  transform: translateX(calc(var(--cw) * 0.78)) scale(0.705) rotateY(-16deg);
+}
+.deckFarLeft,
+.deckFarRight {
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+  filter: blur(14px);
+}
+.deckFarLeft {
+  transform: translateX(calc(var(--cw) * -1.35)) scale(0.5) rotateY(24deg);
+}
+.deckFarRight {
+  transform: translateX(calc(var(--cw) * 1.35)) scale(0.5) rotateY(-24deg);
+}
+
+/* the card itself: squircle frosted glass */
+.deckCard {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  padding: calc(var(--k) * 50) calc(var(--k) * 64.5) calc(var(--k) * 50);
+  border-radius: calc(var(--k) * 160);
+  corner-shape: squircle;
+  background: var(--frost);
+  box-shadow: var(--shadow);
+  -webkit-backdrop-filter: var(--glass);
+  backdrop-filter: var(--glass);
+  color: #fff;
+  text-align: center;
+  cursor: pointer;
+}
+@supports not (corner-shape: squircle) {
+  .deckCard {
+    border-radius: calc(var(--k) * 48);
+  }
+}
+.deckSide .deckCard {
+  cursor: pointer;
+}
+.page .deckCenter .deckCard:hover {
+  box-shadow: var(--edge), 0 24px 60px rgba(40, 10, 30, 0.28);
+}
+.page .deckCard:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+.deckCollage {
+  width: 100%;
+  aspect-ratio: 566 / 396;
+  display: grid;
+  grid-template-columns: 364fr 195fr;
+  grid-template-rows: 1fr 1fr;
+  gap: calc(var(--k) * 6.5);
+  flex: none;
+}
+.deckCollage .ph {
+  height: 100%;
+  border-radius: 0;
+  background-color: #201f23;
+}
+.deckCollage .ph:first-child {
+  grid-row: span 2;
+}
+.deckTitle {
+  margin-top: calc(var(--k) * 38);
+  font: 600 calc(var(--k) * 32) / 1.2 var(--f-display);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.deckSub {
+  margin-top: calc(var(--k) * 13);
+  font: 400 calc(var(--k) * 15) / 1.2 var(--f-display);
+  color: #fff;
+}
+.deckMembers {
+  display: flex;
+  gap: calc(var(--k) * 4);
+  margin-top: calc(var(--k) * 32);
+}
+.deckMembers i {
+  width: calc(var(--k) * 16);
+  height: calc(var(--k) * 16);
+  border-radius: 50%;
+}
+.deckEmpty {
+  justify-content: center;
+  gap: 10px;
+  cursor: default;
+}
+.deckEmpty b {
+  font: 600 calc(var(--k) * 32) / 1.2 var(--f-display);
+}
+.deckEmpty small {
+  font: 400 calc(var(--k) * 16) / 1.4 var(--f-display);
+  color: var(--ink-2);
+}
+
+/* a quick light sheen across a card as it lands in the centre */
+.deckSheen {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: linear-gradient(110deg, rgba(255, 255, 255, 0) 35%, rgba(255, 255, 255, 0.22) 48%, rgba(255, 255, 255, 0.05) 55%, rgba(255, 255, 255, 0) 65%);
+  transform: translateX(-120%);
+  animation: deckSheen 1.1s 0.25s cubic-bezier(0.2, 0.9, 0.25, 1) forwards;
+}
+@keyframes deckSheen {
+  to {
+    transform: translateX(120%);
+  }
+}
+
+/* arrows: 98px in the frame, centred ±465px from the middle, a little below the card's middle */
+.deckArrow {
+  position: absolute;
+  z-index: 4;
+  top: calc(50% + var(--k) * 51);
+  width: calc(var(--k) * 98);
+  height: calc(var(--k) * 98);
+  margin-top: calc(var(--k) * -49);
+  padding: 0;
+  border-radius: 50%;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+.deckArrow img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.deckArrowL {
+  left: calc(50% - var(--k) * 465 - var(--k) * 49);
+}
+.deckArrowL img {
+  transform: rotate(180deg);
+}
+.deckArrowR {
+  left: calc(50% + var(--k) * 465 - var(--k) * 49);
+}
+.page .deckArrow:hover:not(:disabled) {
+  transform: scale(1.06);
+}
+.page .deckArrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.page .deckArrow:focus-visible,
+.page .deckPlus:focus-visible,
+.page .deckDots button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+/* page dots: 16px, 34px apart, active one white */
+.deckDots {
+  display: flex;
+  gap: calc(var(--k) * 18);
+  margin-top: calc(var(--k) * 35);
+}
+.page .deckDots button {
+  width: calc(var(--k) * 16);
+  height: calc(var(--k) * 16);
+  border-radius: 50%;
+  background: rgba(217, 217, 217, 0.2);
+  transition: background 0.3s ease, transform 0.3s ease;
+}
+.page .deckDots button.deckDotOn {
+  background: #fff;
+}
+.page .deckDots button:hover:not(.deckDotOn) {
+  background: rgba(255, 255, 255, 0.45);
+}
+
+/* new-post button: 98px ring with the 81px plus disc inside */
+.deckPlus {
+  position: relative;
+  width: calc(var(--k) * 98);
+  height: calc(var(--k) * 98);
+  margin-top: calc(var(--k) * 50);
+  padding: 0;
+  border-radius: 50%;
+  flex: none;
+  transition: transform 0.2s ease;
+}
+.deckPlusRing,
+.deckPlusIcon {
+  position: absolute;
+  display: block;
+}
+.deckPlusRing {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.deckPlusIcon {
+  inset: calc(var(--k) * 8.62);
+  width: calc(var(--k) * 80.76);
+  height: calc(var(--k) * 80.76);
+}
+.page .deckPlus:hover {
+  transform: scale(1.06);
+}
+
+/* admin delete on the centre card */
+.deckDelete {
+  position: absolute;
+  z-index: 6;
+  top: calc(var(--k) * 26);
+  right: calc(var(--k) * 64);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.35);
+  color: #fff;
+  opacity: 0;
+  transition: opacity 0.2s, background 0.2s;
+}
+.deckCenter:hover .deckDelete,
+.deckDelete:focus-visible {
+  opacity: 1;
+}
+.page .deckDelete:hover {
+  background: var(--bad);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deckSlot {
+    transition: opacity 0.3s ease;
+  }
+  .deckSheen {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .deck {
+    --cw: min(695px, 84vw);
+  }
+  .deckLeft,
+  .deckRight {
+    opacity: 0;
+  }
+  .deckArrowL {
+    left: 8px;
+  }
+  .deckArrowR {
+    left: auto;
+    right: 8px;
+  }
+}
+/* side cards: a little less blur */
+.deckLeft,
+.deckRight {
+  filter: blur(4px) brightness(0.92) saturate(0.92);
+  opacity: 0.7;
+}
+
+/* =====================================================================
+   Sidebar — Figma "Group 32" (142:565): solid #911c46 rail, a frosted
+   tab panel, and a white tile that slides to the selected tab with the
+   tab's icon + label cut out of it.
+   ===================================================================== */
+.page .irail {
+  width: 143px;
+  padding: 0 0 18px;
+  gap: 0;
+  background: #911c46;
+  border-right: 0;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.railPill {
+  --step: 121px; /* 110px tab + 11px gap */
+  position: relative;
+  width: 106px;
+  margin-top: 106px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  border-radius: 16px;
+  background: rgba(217, 217, 217, 0.2);
+}
+.railItem {
+  position: relative;
+  width: 94px;
+  height: 110px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 20px;
+  border-radius: 13px;
+  color: #fff;
+  font: 600 18px / normal var(--f-display);
+}
+.railItem > span {
+  margin-top: auto;
+  margin-bottom: 25px;
+}
+.railIcon {
+  display: block;
+  flex: none;
+  margin-top: calc((36px - 30px) / 2);
+  background: currentColor;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+.railTab {
+  z-index: 0;
+  transition: opacity 0.2s ease;
+}
+.page .railTab:hover:not([aria-current]) {
+  background: rgba(255, 255, 255, 0.08);
+}
+.page .railTab:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.railIndicator {
+  position: absolute;
+  z-index: 1;
+  top: 6px;
+  left: 6px;
+  width: 94px;
+  height: 110px;
+  border-radius: 13px;
+  overflow: hidden;
+  background: #fff;
+  pointer-events: none;
+  box-shadow: 0 6px 18px rgba(60, 8, 30, 0.25);
+  transform: translateY(calc(var(--i) * var(--step)));
+  transition: transform 0.5s cubic-bezier(0.34, 1.3, 0.5, 1);
+}
+/* the copy moves the opposite way so the selected tab always lines up inside the tile */
+.railCopy {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  transform: translateY(calc(var(--i) * var(--step) * -1));
+  transition: transform 0.5s cubic-bezier(0.34, 1.3, 0.5, 1);
+}
+.railCopy .railItem {
+  color: #9f4263; /* the panel colour showing through = the "cut-out" */
+}
+/* Instagram link at the bottom of the rail */
+.page .irail .ib {
+  width: 106px;
+  color: #fff;
+  font: 600 13px / normal var(--f-display);
+  background: none;
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .railIndicator,
+  .railCopy {
+    transition: none;
+  }
+}
+
+/* =====================================================================
+   Buttons site-wide — white with the label/icon cut out to show the
+   glass behind (same as the carousel arrows + plus). Uses screen blending:
+   white stays white, black text becomes see-through.
+   ===================================================================== */
+.page .btnPrimary,
+.page .btnSm,
+.page .cSave,
+.page .chatFab,
+.page .commentFab,
+.page .commentFabOn,
+.page .viewerNav,
+.page .presenceAdd,
+.page .gpSolid {
+  background: #fff;
+  color: #000;
+  border: 0;
+  mix-blend-mode: screen;
+  box-shadow: 0 0 0 4px rgba(217, 217, 217, 0.2);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  font-weight: 700;
+}
+.page .chatFab,
+.page .commentFab,
+.page .commentFabOn {
+  box-shadow: 0 0 0 7px rgba(217, 217, 217, 0.2);
+}
+.page .btnPrimary:hover:not(:disabled),
+.page .btnSm:hover:not(:disabled),
+.page .cSave:hover:not(:disabled),
+.page .chatFab:hover,
+.page .commentFab:hover,
+.page .viewerNav:hover,
+.page .presenceAdd:hover,
+.page .gpSolid:hover {
+  background: #fff;
+  box-shadow: 0 0 0 6px rgba(217, 217, 217, 0.28);
+}
+.page .chatFab:hover,
+.page .commentFab:hover {
+  box-shadow: 0 0 0 9px rgba(217, 217, 217, 0.28);
+}
+.page .btnPrimary:disabled,
+.page .btnSm:disabled,
+.page .cSave:disabled {
+  background: #fff;
+  color: #000;
+  opacity: 0.4;
+  box-shadow: none;
+}
+/* secondary buttons: just the translucent ring colour, white label */
+.page .btnGhost,
+.page .btnGhost2,
+.page .gpGhost {
+  background: rgba(217, 217, 217, 0.2);
+  color: #fff;
+  border: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  font-weight: 700;
+}
+.page .btnGhost:hover,
+.page .btnGhost2:hover,
+.page .gpGhost:hover {
+  background: rgba(217, 217, 217, 0.32);
+  box-shadow: none;
+}
+
+/* =====================================================================
+   Icons: a mask over a coloured box (filled with currentColor by default).
+   ===================================================================== */
+.ic {
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+  background-color: currentColor;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
+
+/* =====================================================================
+   Lava background as shared, animated gradients. The same gradients
+   fill the cut-out letters/icons of white buttons, lined up to the
+   screen, so they show the moving colours wherever the button sits.
+   ===================================================================== */
+@property --l1x { syntax: "<percentage>"; inherits: true; initial-value: 15%; }
+@property --l1y { syntax: "<percentage>"; inherits: true; initial-value: 15%; }
+@property --l2x { syntax: "<percentage>"; inherits: true; initial-value: 85%; }
+@property --l2y { syntax: "<percentage>"; inherits: true; initial-value: 10%; }
+@property --l3x { syntax: "<percentage>"; inherits: true; initial-value: 45%; }
+@property --l3y { syntax: "<percentage>"; inherits: true; initial-value: 95%; }
+@property --l4x { syntax: "<percentage>"; inherits: true; initial-value: 85%; }
+@property --l4y { syntax: "<percentage>"; inherits: true; initial-value: 90%; }
+@property --l5x { syntax: "<percentage>"; inherits: true; initial-value: 15%; }
+@property --l5y { syntax: "<percentage>"; inherits: true; initial-value: 75%; }
+
+.page {
+  --lava-imgs:
+    radial-gradient(130% 100% at 50% 45%, rgba(12, 10, 16, 0.06) 0%, rgba(12, 10, 16, 0.34) 100%),
+    radial-gradient(circle 22vmax at var(--l5x) var(--l5y), rgba(250, 242, 255, 0.85) 0%, rgba(250, 242, 255, 0.4) 35%, rgba(250, 242, 255, 0) 100%),
+    radial-gradient(circle 42vmax at var(--l2x) var(--l2y), #f7cf2a 0%, rgba(245, 193, 27, 0.85) 28%, rgba(245, 193, 27, 0) 100%),
+    radial-gradient(circle 48vmax at var(--l1x) var(--l1y), #e8346f 0%, rgba(232, 52, 111, 0.85) 30%, rgba(232, 52, 111, 0) 100%),
+    radial-gradient(circle 44vmax at var(--l3x) var(--l3y), #f2662a 0%, rgba(240, 101, 43, 0.85) 30%, rgba(240, 101, 43, 0) 100%),
+    radial-gradient(circle 34vmax at var(--l4x) var(--l4y), #d12b86 0%, rgba(194, 45, 143, 0.85) 30%, rgba(194, 45, 143, 0) 100%),
+    linear-gradient(#b8245a, #b8245a);
+  animation:
+    lavaA 18s ease-in-out infinite alternate,
+    lavaB 22s ease-in-out infinite alternate,
+    lavaC 26s ease-in-out infinite alternate,
+    lavaD 20s ease-in-out infinite alternate,
+    lavaE 16s ease-in-out infinite alternate;
+}
+@keyframes lavaA { 0% { --l1x: 15%; --l1y: 15%; } 33% { --l1x: 35%; --l1y: 35%; } 66% { --l1x: 22%; --l1y: 55%; } 100% { --l1x: 40%; --l1y: 20%; } }
+@keyframes lavaB { 0% { --l2x: 85%; --l2y: 10%; } 40% { --l2x: 70%; --l2y: 35%; } 70% { --l2x: 82%; --l2y: 55%; } 100% { --l2x: 62%; --l2y: 22%; } }
+@keyframes lavaC { 0% { --l3x: 45%; --l3y: 95%; } 35% { --l3x: 30%; --l3y: 75%; } 70% { --l3x: 60%; --l3y: 65%; } 100% { --l3x: 40%; --l3y: 85%; } }
+@keyframes lavaD { 0% { --l4x: 85%; --l4y: 90%; } 40% { --l4x: 75%; --l4y: 70%; } 70% { --l4x: 92%; --l4y: 75%; } 100% { --l4x: 80%; --l4y: 98%; } }
+@keyframes lavaE { 0% { --l5x: 15%; --l5y: 75%; } 40% { --l5x: 28%; --l5y: 60%; } 70% { --l5x: 10%; --l5y: 55%; } 100% { --l5x: 22%; --l5y: 85%; } }
+@media (prefers-reduced-motion: reduce) {
+  .page {
+    animation: none;
+  }
+}
+.lava {
+  background-image: var(--lava-imgs);
+  background-attachment: fixed;
+}
+.lava i,
+.lava::before {
+  display: none;
+}
+
+/* white buttons: label + icons filled with the same lava, lined up to the screen */
+.page :is(.btnPrimary, .btnSm, .cSave, .gpSolid, .chatFab, .commentFab, .commentFabOn, .viewerNav, .presenceAdd),
+.page :is(.btnPrimary, .btnSm, .cSave, .gpSolid, .chatFab, .commentFab, .commentFabOn, .viewerNav, .presenceAdd):hover:not(:disabled),
+.page :is(.btnPrimary, .btnSm, .cSave):disabled {
+  mix-blend-mode: normal;
+  color: transparent;
+  background-color: transparent;
+  background-image: var(--lava-imgs), linear-gradient(#fff, #fff);
+  background-attachment: fixed;
+  -webkit-background-clip: text, text, text, text, text, text, text, border-box;
+  background-clip: text, text, text, text, text, text, text, border-box;
+}
+.page :is(.btnPrimary, .btnSm, .cSave, .gpSolid, .chatFab, .commentFab, .commentFabOn, .viewerNav, .presenceAdd) .ic {
+  background-color: transparent;
+  background-image: var(--lava-imgs);
+  background-attachment: fixed;
+}
+
+/* ---------- smaller white buttons + more breathing room ---------- */
+.deckArrow {
+  width: calc(var(--k) * 74);
+  height: calc(var(--k) * 74);
+  margin-top: calc(var(--k) * -37);
+}
+.deckArrowL {
+  left: calc(50% - var(--k) * 465 - var(--k) * 37);
+}
+.deckArrowR {
+  left: calc(50% + var(--k) * 465 - var(--k) * 37);
+}
+.deckDots {
+  margin-top: calc(var(--k) * 40);
+}
+.deckPlus {
+  width: calc(var(--k) * 74);
+  height: calc(var(--k) * 74);
+  margin-top: calc(var(--k) * 60);
+}
+.deckPlusIcon {
+  inset: calc(var(--k) * 6.5);
+  width: calc(var(--k) * 61);
+  height: calc(var(--k) * 61);
+}
+/* round chat / comment buttons */
+.chatWidget {
+  right: 28px;
+  bottom: 28px;
+}
+.chatFab,
+.commentFab {
+  width: 44px;
+  height: 44px;
+}
+.commentFab {
+  right: 88px;
+  bottom: 28px;
+}
+.page .chatFab,
+.page .commentFab,
+.page .commentFabOn {
+  box-shadow: 0 0 0 5px rgba(217, 217, 217, 0.2);
+}
+.page .chatFab:hover,
+.page .commentFab:hover {
+  box-shadow: 0 0 0 7px rgba(217, 217, 217, 0.28);
+}
+.chatFab .ic,
+.commentFab .ic {
+  width: 19px !important;
+  height: 19px !important;
+}
+
+/* ---------- sidebar: ~70% size, moved up ---------- */
+.page .irail {
+  width: 104px;
+}
+.railPill {
+  --step: 86px; /* 78px tab + 8px gap */
+  width: 76px;
+  margin-top: 22px;
+  padding: 5px;
+  gap: 8px;
+  border-radius: 13px;
+}
+.railItem {
+  width: 66px;
+  height: 78px;
+  padding-top: 13px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+.railItem > span {
+  margin-bottom: 15px;
+}
+.railIcon {
+  margin-top: 2px;
+}
+.railIndicator {
+  top: 5px;
+  left: 5px;
+  width: 66px;
+  height: 78px;
+  border-radius: 10px;
+}
+.railCopy {
+  gap: 8px;
+}
+.page .irail .ib {
+  width: 76px;
+  font-size: 11px;
+}
+
+/* ---------- Media folder list: selected folder is a white cut-out pill ---------- */
+.page .folderRow {
+  border-radius: 999px;
+  padding: 8px 14px;
+}
+.page .folderRowOn,
+.page .folderRowOn:hover {
+  color: transparent;
+  background-color: transparent;
+  background-image: var(--lava-imgs), linear-gradient(#fff, #fff);
+  background-attachment: fixed;
+  -webkit-background-clip: text, text, text, text, text, text, text, border-box;
+  background-clip: text, text, text, text, text, text, text, border-box;
+  box-shadow: 0 0 0 4px rgba(217, 217, 217, 0.2);
+  border-color: transparent;
+  font-weight: 700;
+}
+.page .folderRowOn .hint {
+  color: transparent;
+}
+.page .folderRowOn .ic {
+  background-color: transparent;
+  background-image: var(--lava-imgs);
+  background-attachment: fixed;
+}
+.page .folderRow:not(.folderRowOn):hover {
+  background: rgba(217, 217, 217, 0.16);
+}
+
+/* ---------- photo tiles + name tags: frosted glass instead of black ----------
+   (a real photo still covers its tile — PhotoThumb sets it as the background image) */
+.page .ph,
+.page .deckCollage .ph {
+  background-color: rgba(255, 255, 255, 0.1);
+  background-image: linear-gradient(155deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(255, 255, 255, 0.02) 100%);
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.32), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.75);
+}
+.page .trayTag {
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(140%);
+  border-radius: 999px;
+  color: #fff;
+  text-shadow: 0 1px 6px rgba(40, 10, 30, 0.35);
+}
+
+/* ---------- team avatars in the top bar: glass tinted with each person's colour ---------- */
+.page .presenceBtn,
+.page .presence .presenceBtn {
+  box-shadow: none;
+}
+.page .presenceBtn .av,
+.page .presence .av {
+  background-color: color-mix(in srgb, var(--c) 62%, transparent);
+  background-image: linear-gradient(155deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.08) 50%, rgba(255, 255, 255, 0) 100%);
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.22),
+    0 0 0 1.5px rgba(255, 255, 255, 0.28),
+    0 2px 6px rgba(40, 10, 30, 0.2);
+  -webkit-backdrop-filter: blur(10px) saturate(150%);
+  backdrop-filter: blur(10px) saturate(150%);
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(40, 10, 30, 0.35);
+}
+/* the little "online" dot gets a light ring instead of a dark one */
+.page .presenceBtn::after {
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.7);
+}
+
+/* =====================================================================
+   Team avatars — Figma "MacBook Pro 16' - 4" (142:1030): a solid disk in
+   the person's colour with the initials cut out, inside a translucent ring.
+   (Scaled from 48px disk / 58.6px ring to fit the 64px top bar.)
+   ===================================================================== */
+.page .presenceBtn {
+  margin-left: -8px;
+  box-shadow: none;
+}
+.page .presence .presenceBtn:first-child {
+  margin-left: 0;
+}
+.page .presenceBtn .av,
+.page .presence .av {
+  width: 30px;
+  height: 30px;
+  font: 700 11.5px / 30px var(--f-display);
+  letter-spacing: 0;
+  color: transparent;
+  background-color: transparent;
+  background-image: var(--lava-imgs), linear-gradient(var(--c), var(--c));
+  background-attachment: fixed;
+  -webkit-background-clip: text, text, text, text, text, text, text, border-box;
+  background-clip: text, text, text, text, text, text, text, border-box;
+  box-shadow: 0 0 0 3.2px rgba(217, 217, 217, 0.2);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  text-shadow: none;
+}
+.page .presenceBtn::after {
+  box-shadow: none;
+}
+/* the + next to them: same ring, white disk, + cut out */
+.page .presenceAdd {
+  width: 30px;
+  height: 30px;
+  margin-left: 10px;
+  box-shadow: 0 0 0 3.2px rgba(217, 217, 217, 0.2);
+}
+
+/* =====================================================================
+   Top bar + sidebar: one continuous band, #911c46 at 47%, no lines/blur.
+   ===================================================================== */
+.page .top,
+.page .irail {
+  background: rgba(145, 28, 70, 0.47);
+  box-shadow: none;
+  border: 0;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.page .shell {
+  background: transparent;
+}
+.page .main {
+  background: rgba(0, 0, 0, 0.12);
+}
+
+/* the sidebar's white tile is now a true cut-out (the rail is see-through):
+   white stays white, the black copy of the selected tab shows what's behind */
+.page .railIndicator {
+  mix-blend-mode: screen;
+  box-shadow: none;
+}
+.page .railCopy .railItem {
+  color: #000;
+}
+.page .railTab > * {
+  transition: opacity 0.25s ease 0.1s;
+}
+.page .railTab[aria-current] > * {
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+/* ---------- team avatars v2 — Figma "Group 47" (144:1207):
+   solid colour disk, white initials, translucent ring; + is a soft white disk ---------- */
+.page .presenceBtn .av,
+.page .presence .av {
+  color: #fff;
+  background-image: none;
+  background-color: var(--c);
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  background-attachment: scroll;
+  font: 600 12px / 30px var(--f-display);
+  box-shadow: 0 0 0 3.2px rgba(217, 217, 217, 0.2);
+}
+.page .presenceAdd {
+  opacity: 0.55;
+  transition: opacity 0.2s ease;
+}
+.page .presenceAdd:hover {
+  opacity: 0.85;
+}
+
+/* ---------- carousel cards: a stronger squircle, and the collage follows it ---------- */
+.page .deckCard {
+  border-radius: calc(var(--k) * 210);
+  corner-shape: squircle;
+}
+.page .deckCollage {
+  border-radius: calc(var(--k) * 150) calc(var(--k) * 150) calc(var(--k) * 26) calc(var(--k) * 26);
+  corner-shape: squircle;
+  overflow: hidden;
+}
+@supports not (corner-shape: squircle) {
+  .page .deckCard {
+    border-radius: calc(var(--k) * 56);
+  }
+  .page .deckCollage {
+    border-radius: calc(var(--k) * 30) calc(var(--k) * 30) calc(var(--k) * 12) calc(var(--k) * 12);
+  }
+}
+
+/* ---------- carousel cards: exact Figma outline "Rectangle 13" (144:2057, 645.6×620.5) ----------
+   The outline is used as a mask (so the glass is clipped to it at any size) plus a thin light rim. */
+.page .deckCard {
+  border-radius: 0;
+  corner-shape: round;
+  -webkit-mask: url("/insync/card-mask.svg") center / 100% 100% no-repeat;
+  mask: url("/insync/card-mask.svg") center / 100% 100% no-repeat;
+  box-shadow: none;
+}
+.page .deckCenter .deckCard:hover {
+  box-shadow: none;
+}
+.page .deckCard::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: url("/insync/card-rim.svg") center / 100% 100% no-repeat;
+}
+/* the shadow follows the outline (a box-shadow would be square) */
+.page .deckCenter {
+  filter: blur(0) brightness(1) saturate(1) drop-shadow(0 18px 36px rgba(40, 10, 30, 0.22));
+}
+.page .deckLeft,
+.page .deckRight {
+  filter: blur(4px) brightness(0.92) saturate(0.92) drop-shadow(0 18px 36px rgba(40, 10, 30, 0.12));
+}
+/* collage back to square corners, like the carousel frame */
+.page .deckCollage {
+  border-radius: 0;
+  corner-shape: round;
+}
+
+/* =====================================================================
+   Post page (Photos / Details / Review) — Figma "MacBook Pro 16' - 6" (144:1634).
+   One big rounded card per step, step squares + back/next arrows on the right.
+   Moving between steps slides the card up (or down) like the posts carousel.
+   ===================================================================== */
+.page .pf {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 156px;
+  gap: 40px;
+  height: calc(100vh - 64px);
+  min-height: 560px;
+  padding: 28px 44px 28px 32px;
+  box-sizing: border-box;
+  overflow: hidden;
+  color: #fff;
+  font-family: var(--f-display);
+}
+.pfStage {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  perspective: 1800px;
+}
+.pfSlot {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 50%;
+  filter: drop-shadow(0 18px 36px rgba(40, 10, 30, 0.22));
+}
+.pfCard {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 46px 48px 40px 76px;
+  box-sizing: border-box;
+  background: rgba(217, 217, 217, 0.2);
+  -webkit-mask: url("/insync/post-card-mask.svg") center / 100% 100% no-repeat;
+  mask: url("/insync/post-card-mask.svg") center / 100% 100% no-repeat;
+}
+.pfCard::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: url("/insync/post-card-rim.svg") center / 100% 100% no-repeat;
+}
+
+/* step change: same easing, tilt, scale and blur as the posts carousel, but vertical */
+.pfOutUp {
+  animation: pfOutUp 0.85s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+  pointer-events: none;
+}
+.pfOutDown {
+  animation: pfOutDown 0.85s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+  pointer-events: none;
+}
+.pfInUp {
+  animation: pfInUp 0.85s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+.pfInDown {
+  animation: pfInDown 0.85s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+@keyframes pfOutUp {
+  from {
+    transform: none;
+    filter: blur(0) brightness(1) drop-shadow(0 18px 36px rgba(40, 10, 30, 0.22));
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-64%) scale(0.705) rotateX(16deg);
+    filter: blur(4px) brightness(0.92) drop-shadow(0 18px 36px rgba(40, 10, 30, 0.12));
+    opacity: 0;
+  }
+}
+@keyframes pfOutDown {
+  from {
+    transform: none;
+    filter: blur(0) brightness(1) drop-shadow(0 18px 36px rgba(40, 10, 30, 0.22));
+    opacity: 1;
+  }
+  to {
+    transform: translateY(64%) scale(0.705) rotateX(-16deg);
+    filter: blur(4px) brightness(0.92) drop-shadow(0 18px 36px rgba(40, 10, 30, 0.12));
+    opacity: 0;
+  }
+}
+@keyframes pfInUp {
+  from {
+    transform: translateY(64%) scale(0.705) rotateX(-16deg);
+    filter: blur(4px) brightness(0.92) drop-shadow(0 18px 36px rgba(40, 10, 30, 0.12));
+    opacity: 0.35;
+  }
+  to {
+    transform: none;
+    filter: blur(0) brightness(1) drop-shadow(0 18px 36px rgba(40, 10, 30, 0.22));
+    opacity: 1;
+  }
+}
+@keyframes pfInDown {
+  from {
+    transform: translateY(-64%) scale(0.705) rotateX(16deg);
+    filter: blur(4px) brightness(0.92) drop-shadow(0 18px 36px rgba(40, 10, 30, 0.12));
+    opacity: 0.35;
+  }
+  to {
+    transform: none;
+    filter: blur(0) brightness(1) drop-shadow(0 18px 36px rgba(40, 10, 30, 0.22));
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pfOutUp,
+  .pfOutDown {
+    display: none;
+  }
+  .pfInUp,
+  .pfInDown {
+    animation: none;
+  }
+}
+
+/* card header: project name, date, status */
+.pfTop {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 26px;
+  flex: none;
+}
+.pfTitle {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-right: auto;
+}
+.page .pfTitle h1 {
+  margin: 0;
+  font: 600 26px / 1.2 var(--f-display);
+  letter-spacing: 0;
+}
+.page .pfTitle p {
+  margin: 0;
+  font: 400 14px / 1.2 var(--f-display);
+  opacity: 0.6;
+}
+.pfBody {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(193, 186, 186, 0.85) transparent;
+}
+.pfActions {
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+/* Photos step: library on the left, launch carousel on the right */
+.pfCols {
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 533fr) minmax(0, 601fr);
+  gap: 40px;
+}
+.pfPhotos,
+.pfCarousel {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.pfHead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 22px;
+  flex: none;
+}
+.page .pfHead h3 {
+  margin: 0;
+  font: 600 20px / 1.2 var(--f-display);
+  color: #fff;
+}
+.pfHead span {
+  display: block;
+  margin-top: 6px;
+  font: 400 12px / 1.2 var(--f-display);
+  color: rgba(255, 255, 255, 0.6);
+}
+.page .pfHead .pfCount {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.75);
+}
+.pfTiles {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  align-content: start;
+  gap: 16px;
+  padding-right: 14px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(193, 186, 186, 0.9) transparent;
+}
+.page .pfTile {
+  position: relative;
+  aspect-ratio: 167 / 207;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: rgba(217, 217, 217, 0.2);
+  cursor: grab;
+}
+.page .pfTile .ph,
+.page .pfVoteMedia .ph {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: 0;
+  box-shadow: none;
+}
+.pfTile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+  transition: box-shadow 0.15s;
+  pointer-events: none;
+}
+.pfTile:hover::after {
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.7);
+}
+.pfTileOn::after,
+.pfTileOn:hover::after {
+  box-shadow: inset 0 0 0 2px var(--ok);
+}
+.pfTag {
+  position: absolute;
+  z-index: 1;
+  top: 7px;
+  left: 5px;
+  right: 5px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 0 9px 0 3px;
+  border-radius: 44px;
+  background: rgba(217, 217, 217, 0.2);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  font: 400 12px / 1 var(--f-display);
+  color: #fff;
+}
+.pfTag > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pfAv {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--c);
+  color: var(--cf, #fff);
+  font: 600 8px / 1 var(--f-display);
+  font-style: normal;
+}
+.pfCheck {
+  position: absolute;
+  z-index: 1;
+  right: 8px;
+  bottom: 8px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--ok);
+  color: #fff;
+}
+
+.pfTray {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 32px;
+  border-radius: 10px;
+  background: rgba(217, 217, 217, 0.2);
+  transition: box-shadow 0.15s;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(193, 186, 186, 0.9) transparent;
+}
+.pfTrayOver {
+  box-shadow: inset 0 0 0 2px var(--ok);
+}
+.pfGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 16px;
+}
+.pfVote {
+  position: relative;
+  aspect-ratio: 167 / 271;
+  display: flex;
+  flex-direction: column;
+  border-radius: 10px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+  cursor: grab;
+}
+.pfVoteOver {
+  box-shadow: inset 0 0 0 2px #fff;
+}
+.pfVoteMedia {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.14);
+}
+.pfVoteIn .pfVoteMedia {
+  outline: 2px solid var(--ok);
+  outline-offset: -2px;
+}
+.pfIn {
+  position: absolute;
+  z-index: 1;
+  top: 8px;
+  left: 8px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--ok);
+  color: #fff;
+  font: 600 9px / 1 var(--f-display);
+}
+.page .pfRemove {
+  position: absolute;
+  z-index: 1;
+  top: 6px;
+  right: 6px;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(30, 10, 20, 0.45);
+  color: #fff;
+  opacity: 0.8;
+}
+.page .pfRemove:hover {
+  opacity: 1;
+}
+.pfVotes {
+  flex: none;
+  display: flex;
+  justify-content: space-around;
+  padding: 9px 0 7px;
+}
+.page .pfVoteBtn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: 400 12px / 1 var(--f-display);
+  font-variant-numeric: tabular-nums;
+}
+.pfUp {
+  --ring: var(--ok);
+}
+.pfDown {
+  --ring: var(--bad);
+}
+.pfDisc {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  outline: 1.5px solid color-mix(in srgb, var(--ring) 75%, transparent);
+  outline-offset: 2px;
+  transition: transform 0.15s ease, outline-width 0.15s ease;
+}
+.page .pfDisc .ic {
+  background-color: transparent;
+  background-image: var(--lava-imgs);
+  background-attachment: fixed;
+}
+.pfVoteBtn:hover .pfDisc {
+  transform: scale(1.08);
+}
+.pfLead .pfDisc {
+  outline: 2.5px solid var(--ring);
+  background: color-mix(in srgb, var(--ring) 22%, #fff);
+}
+.pfDrop {
+  aspect-ratio: 167 / 271;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  text-align: center;
+  border-radius: 10px;
+  border: 1px dashed rgba(255, 255, 255, 0.4);
+  color: rgba(255, 255, 255, 0.7);
+  font: 400 12px / 1.3 var(--f-display);
+}
+
+/* Details + Review inside the card */
+.pf .detailsBento,
+.pf .reviewLayout,
+.pf .reviewNotice {
+  margin-top: 0;
+}
+.pf .reviewLayout {
+  --rv-h: max(440px, calc(100vh - 64px - 56px - 86px - 72px - 66px));
+  margin: 0;
+}
+
+/* right side: back arrow, three step squares, next arrow */
+.pfNav {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.page .pfArrow {
+  flex: none;
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  box-shadow: none;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+.pfArrow img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.pfArrowUp img {
+  transform: rotate(-90deg);
+}
+.pfArrowDown img {
+  transform: rotate(90deg);
+}
+.page .pfArrow:hover:not(:disabled) {
+  transform: scale(1.06);
+}
+.page .pfArrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.page .pfArrow:focus-visible,
+.page .pfStep:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+.pfArrowLabel {
+  flex: none;
+  margin: 6px 0 10px;
+  font: 400 14px / 1.2 var(--f-display);
+  opacity: 0.5;
+}
+.pfArrowLabel + .pfArrow {
+  margin-top: 0;
+}
+.pfSteps + .pfArrowLabel {
+  margin: 10px 0 6px;
+}
+.pfSteps {
+  flex: 1;
+  min-height: 0;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.pfSteps > li {
+  display: flex;
+  justify-content: center;
+}
+.pfLine {
+  flex: 0 1 125px;
+  min-height: 14px;
+  width: 3px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.1);
+}
+.page .pfStep {
+  position: relative;
+  width: 156px;
+  height: clamp(100px, calc((100vh - 64px - 56px - 180px) / 3), 150px);
+  padding: 0 6px;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #fff;
+  background: rgba(217, 217, 217, 0.2);
+  -webkit-mask: url("/insync/step-mask.svg") center / 100% 100% no-repeat;
+  mask: url("/insync/step-mask.svg") center / 100% 100% no-repeat;
+  transition: background-color 0.2s ease;
+}
+.pfStep::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: url("/insync/step-rim.svg") center / 100% 100% no-repeat;
+}
+.page .pfStep:hover:not(:disabled) {
+  background-color: rgba(217, 217, 217, 0.3);
+}
+.page .pfStep:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.pfNum {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font: 600 32px / 1 var(--f-display);
+  color: #fff;
+}
+/* the current step's number sits in a white circle, cut out to show the colours behind */
+.page .pfStepOn .pfNum {
+  color: transparent;
+  background-image: var(--lava-imgs), linear-gradient(#fff, #fff);
+  background-attachment: fixed;
+  -webkit-background-clip: text, text, text, text, text, text, text, border-box;
+  background-clip: text, text, text, text, text, text, text, border-box;
+  animation: pfNumIn 0.5s cubic-bezier(0.2, 0.9, 0.25, 1.3) both;
+}
+@keyframes pfNumIn {
+  from {
+    transform: scale(0.55);
+    opacity: 0.4;
+  }
+}
+.pfStepLabel {
+  font: 400 14px / 1.2 var(--f-display);
+  text-align: center;
+}
+
+@media (max-width: 1000px) {
+  .page .pf {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 16px;
+  }
+  .pfNav {
+    flex-direction: row;
+    justify-content: center;
+    gap: 8px;
+  }
+  .pfSteps {
+    flex-direction: row;
+    flex: none;
+  }
+  .pfLine {
+    width: 24px;
+    height: 3px;
+    min-height: 0;
+    flex: none;
+  }
+  .page .pfStep {
+    width: 120px;
+    height: 96px;
+  }
+  .pfArrowLabel {
+    display: none;
+  }
+  .pfCols {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+}
+/* tiles keep their own height inside the scrolling grids */
+.pfTiles,
+.pfGrid {
+  grid-auto-rows: max-content;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+}
+/* leave room under the Next arrow for the chat / comment buttons */
+.pfNav {
+  padding-bottom: 56px;
+}
+.pfActions {
+  margin-right: 28px;
+}
+/* the vote you picked: filled green / red button from Figma (172:655, 172:654) */
+.pfVoteOn {
+  display: block;
+  width: 34px;
+  height: 34px;
+  margin: -3px;
+  animation: pfVotePop 0.35s cubic-bezier(0.2, 0.9, 0.25, 1.3) both;
+}
+.pfVoteBtn:hover .pfVoteOn {
+  transform: scale(1.08);
+}
+@keyframes pfVotePop {
+  from {
+    transform: scale(0.7);
+  }
 }
