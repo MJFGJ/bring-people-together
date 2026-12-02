@@ -522,14 +522,76 @@ export function EditStep({
 /* ---------- Instagram-style horizontal strip for the Details step ---------- */
 
 export function PhotoStrip({ slides, ratioMode, edits }: { slides: PhotoLike[]; ratioMode: RatioMode; edits: Record<string, PhotoEdit> }) {
+  // Swipes one photo at a time, like the post will on Instagram. The frame
+  // takes the first photo's size, the way Instagram sizes a carousel.
+  const ref = useRef<HTMLDivElement>(null);
+  const [at, setAt] = useState(0);
+  const frame = resolveRatio(ratioMode, edits[slides[0]?.id ?? ""]);
+  const go = (i: number) => {
+    const el = ref.current;
+    if (!el) return;
+    const n = Math.max(0, Math.min(slides.length - 1, i));
+    el.scrollTo({ left: n * el.clientWidth, behavior: "smooth" });
+  };
   return (
-    <div className={s.vstrip} aria-label="Photos in this post">
-      {slides.map((p, i) => (
-        <figure key={p.id} className={s.vstripItem}>
-          <EditedPhoto photo={p} edit={edits[p.id]} ratio={resolveRatio(ratioMode, edits[p.id])} />
-          {slides.length > 1 && <figcaption>{i + 1}</figcaption>}
-        </figure>
-      ))}
+    <div className={s.swipe}>
+      <div
+        ref={ref}
+        className={s.swipeTrack}
+        style={{ aspectRatio: String(ratioValue(frame)) }}
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          setAt(Math.round(el.scrollLeft / Math.max(1, el.clientWidth)));
+        }}
+        tabIndex={0}
+        aria-label="Photos in this post"
+        onKeyDown={(e) => {
+          if (e.key === "ArrowRight") go(at + 1);
+          if (e.key === "ArrowLeft") go(at - 1);
+        }}
+      >
+        {slides.map((p) => (
+          <div key={p.id} className={s.swipeSlide}>
+            <EditedPhoto photo={p} edit={edits[p.id]} ratio={resolveRatio(ratioMode, edits[p.id])} />
+          </div>
+        ))}
+      </div>
+      {slides.length > 1 && (
+        <>
+          <span className={s.swipeCount}>
+            {at + 1}/{slides.length}
+          </span>
+          <button
+            type="button"
+            className={`${s.navBtn} ${s.navL}`}
+            disabled={at === 0}
+            onClick={(e) => {
+              e.stopPropagation();
+              go(at - 1);
+            }}
+            aria-label="Previous photo"
+          >
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+          </button>
+          <button
+            type="button"
+            className={`${s.navBtn} ${s.navR}`}
+            disabled={at === slides.length - 1}
+            onClick={(e) => {
+              e.stopPropagation();
+              go(at + 1);
+            }}
+            aria-label="Next photo"
+          >
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+          </button>
+          <div className={s.swipeDots} aria-hidden="true">
+            {slides.map((p, i) => (
+              <i key={p.id} className={i === at ? s.dotOn : ""} />
+            ))}
+          </div>
+        </>
+      )}
     </div>
   );
 }
@@ -598,34 +660,82 @@ export function FeedPlanner({
     onReorder(next);
   };
   const ord = (n: number) => `${n}${n % 10 === 1 && n % 100 !== 11 ? "st" : n % 10 === 2 && n % 100 !== 12 ? "nd" : n % 10 === 3 && n % 100 !== 13 ? "rd" : "th"}`;
+  const [acctOpen, setAcctOpen] = useState(false);
+  const user = handle.replace(/^@/, "");
 
   return (
     <div className={s.feedOverlay} onClick={onClose}>
-      <div className={s.feedPanel} role="dialog" aria-modal="true" aria-label="Instagram feed preview" onClick={(e) => e.stopPropagation()}>
-        <div className={s.feedPhone}>
-          <div className={s.profileHead}>
-            <span className={s.profileAv} style={{ "--c": color } as CSSProperties}>
+      <button type="button" className={s.feedClose} onClick={onClose} aria-label="Close feed preview">
+        <Glyph d="M6 6l12 12M18 6L6 18" />
+      </button>
+      <p className={s.feedTip}>Drag the outlined drafts to plan what posts first</p>
+      <div className={s.phone} role="dialog" aria-modal="true" aria-label="Instagram feed preview" onClick={(e) => e.stopPropagation()}>
+        <div className={s.phoneScroll}>
+          <div className={s.igBar}>
+            <button type="button" className={s.igHandle} onClick={() => setAcctOpen((o) => !o)} aria-expanded={acctOpen}>
+              {user}
+              <Glyph d="M7 10l5 5 5-5" />
+            </button>
+            <span className={s.igBarIcons}>
+              <Glyph d="M12 5v14M5 12h14" />
+              <Glyph d="M4 7h16M4 12h16M4 17h16" />
+            </span>
+            {acctOpen && (
+              <div className={s.igAcctMenu}>
+                {accounts.map((a) => (
+                  <button
+                    key={a}
+                    type="button"
+                    className={a === handle ? s.igAcctOn : ""}
+                    onClick={() => {
+                      onPickAccount(a);
+                      setAcctOpen(false);
+                    }}
+                  >
+                    {a.replace(/^@/, "")}
+                  </button>
+                ))}
+                <button type="button" onClick={onManageAccounts}>
+                  Manage linked accounts
+                </button>
+              </div>
+            )}
+          </div>
+
+          <div className={s.igProfile}>
+            <span className={s.profileAv} style={{ "--c": color, "--cf": /^#(b3dec1|e5fcf5|fefffe)$/i.test(color) ? "#37023c" : "#fff" } as CSSProperties}>
               {displayName.slice(0, 1)}
             </span>
-            <div className={s.profileStats}>
-              <b>{handle.replace(/^@/, "")}</b>
-              <div>
-                <span>
-                  <strong>{posted.length}</strong> posts
-                </span>
-                <span>
-                  <strong>12.4k</strong> followers
-                </span>
-                <span>
-                  <strong>318</strong> following
-                </span>
-              </div>
-              <small>{displayName}</small>
+            <div className={s.igStats}>
+              <span>
+                <strong>{posted.length}</strong>posts
+              </span>
+              <span>
+                <strong>12.4k</strong>followers
+              </span>
+              <span>
+                <strong>318</strong>following
+              </span>
             </div>
           </div>
-          <div className={s.gridTabs}>
-            <span className={s.gridTabOn}>▦</span>
+          <b className={s.igName}>{displayName}</b>
+          <div className={s.igBtns}>
+            <span>Edit profile</span>
+            <span>Share profile</span>
           </div>
+
+          <div className={s.igTabs}>
+            <span className={s.igTabOn}>
+              <Glyph d="M4 4h16v16H4zM4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16" />
+            </span>
+            <span>
+              <Glyph d="M4 4h16v16H4zM4 9h16M9 4l3 5M15 4l3 5M10 12.5v5l4.5-2.5z" />
+            </span>
+            <span>
+              <Glyph d="M4 4h16v16H4zM12 8.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM8 17c.8-2 2.3-3 4-3s3.2 1 4 3" />
+            </span>
+          </div>
+
           <div className={s.feedGrid}>
             {gridUpcoming.map((t) => {
               const n = ids.indexOf(t.id) + 1;
@@ -653,104 +763,38 @@ export function FeedPlanner({
                     setOverId(null);
                     if (from) move(from, t.id);
                   }}
-                  onClick={() => onOpenDraft(t.id)}
-                  title={`${t.name}: posts ${ord(n)}. Drag to change the order.`}
+                  onDoubleClick={() => onOpenDraft(t.id)}
+                  title={`${t.name}: posts ${ord(n)}. Drag to reorder, double-click to open.`}
                 >
                   <EditedPhoto photo={t.photo} edit={t.edit} ratio="3:4" fill />
                   <span className={s.tileBadge}>{ord(n)}</span>
-                  {t.count > 1 && <span className={s.tileMulti}>❐</span>}
-                  <span className={s.tileName}>{t.name}</span>
+                  {t.count > 1 && (
+                    <span className={s.tileMulti}>
+                      <Glyph d="M8 3h13v13H8zM3 8v13h13" />
+                    </span>
+                  )}
                 </button>
               );
             })}
             {posted.map((t) => (
               <span key={t.id} className={s.tile} title={t.name}>
                 <EditedPhoto photo={t.photo} edit={t.edit} ratio="3:4" fill />
-                {t.count > 1 && <span className={s.tileMulti}>❐</span>}
+                {t.count > 1 && (
+                  <span className={s.tileMulti}>
+                    <Glyph d="M8 3h13v13H8zM3 8v13h13" />
+                  </span>
+                )}
               </span>
             ))}
           </div>
         </div>
-
-        <div className={s.feedSide}>
-          <div className={s.feedSideHead}>
-            <h2>
-              Feed <em>preview</em>
-            </h2>
-            <button type="button" className={s.closeBtn} onClick={onClose} aria-label="Close">
-              ✕
-            </button>
-          </div>
-          {accounts.length > 1 && (
-            <div className={s.seg} role="radiogroup" aria-label="Account">
-              {accounts.map((a) => (
-                <button key={a} type="button" role="radio" aria-checked={a === handle} className={a === handle ? s.segOn : ""} onClick={() => onPickAccount(a)}>
-                  {a}
-                </button>
-              ))}
-            </div>
-          )}
-          <p className={s.feedHint}>
-            Outlined tiles are drafts that haven&rsquo;t posted yet. Drag them around the grid, or reorder the list, to plan what goes out first. Anyone on the team can change the order.
-          </p>
-          <ol className={s.queue}>
-            {planned.map((t, i) => (
-              <li
-                key={t.id}
-                className={`${s.queueItem} ${overId === `q-${t.id}` ? s.queueOver : ""}`}
-                draggable
-                onDragStart={(e) => e.dataTransfer.setData("text/plain", t.id)}
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setOverId(`q-${t.id}`);
-                }}
-                onDragLeave={() => setOverId(null)}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  setOverId(null);
-                  const from = e.dataTransfer.getData("text/plain");
-                  if (from) move(from, t.id);
-                }}
-              >
-                <span className={s.queueNum}>{ord(i + 1)}</span>
-                <span className={s.queueThumb}>
-                  <EditedPhoto photo={t.photo} edit={t.edit} ratio="1:1" />
-                </span>
-                <span className={s.queueText}>
-                  <b>{t.name}</b>
-                  <small>
-                    {t.count} {t.count === 1 ? "photo" : "photos"} · {t.ready ? "ready to share" : "in progress"}
-                  </small>
-                </span>
-                <span className={s.queueMove}>
-                  <button type="button" disabled={i === 0} onClick={() => move(t.id, ids[i - 1])} aria-label={`Move ${t.name} earlier`}>
-                    ↑
-                  </button>
-                  <button
-                    type="button"
-                    disabled={i === planned.length - 1}
-                    onClick={() => {
-                      const next = [...ids];
-                      next.splice(i, 2, ids[i + 1], ids[i]);
-                      setOrder(next);
-                      onReorder(next);
-                    }}
-                    aria-label={`Move ${t.name} later`}
-                  >
-                    ↓
-                  </button>
-                </span>
-                <button type="button" className={s.linkBtn} onClick={() => onOpenDraft(t.id)}>
-                  Open
-                </button>
-              </li>
-            ))}
-            {planned.length === 0 && <li className={s.feedHint}>No drafts with photos yet. Start a post and it shows up here.</li>}
-          </ol>
-          <button type="button" className={s.linkBtn} onClick={onManageAccounts}>
-            Manage linked accounts
-          </button>
-        </div>
+        <nav className={s.igNav} aria-hidden="true">
+          <Glyph d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" />
+          <Glyph d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM20 20l-4.8-4.8" />
+          <Glyph d="M4 4h16v16H4zM12 8v8M8 12h8" />
+          <Glyph d="M4 4h16v16H4zM4 9h16M10 12.5v5l4.5-2.5z" />
+          <span className={s.igNavAv} style={{ "--c": color } as CSSProperties} />
+        </nav>
       </div>
     </div>
   );
