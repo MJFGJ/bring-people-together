@@ -594,46 +594,92 @@ export default function PostitPage() {
   const [stage, setStage] = useState<Stage>("signup");
   const [user, setUser] = useState<CurrentUser | null>(null);
   const [groups, setGroups] = useState<Group[]>(makeInitialGroups);
-  const receivedServerSync = useRef(false);
+  const receivedDirectorySync = useRef(false);
+  const receivedGroupSync = useRef(false);
   // Mirrors `groups` synchronously (unlike React state, which only updates on
   // the next render) so that several updateGroup calls made back-to-back
   // within one handler each build on the last instead of clobbering it.
   const groupsRef = useRef(groups);
+  const [activeGroupId, setActiveGroupId] = useState<string | null>(null);
 
-  const syncSocket = usePartySocket({
+  useEffect(() => {
+    receivedGroupSync.current = false;
+  }, [activeGroupId]);
+
+  // Everything except `media` (the only field that can carry large inline
+  // image data) is cheap, so it always lives in this one shared "directory"
+  // room — the group list, membership, invites, posts, chat, activity. Each
+  // group's `media` instead lives in its own Durable Object room (below),
+  // isolating one group's photo load from every other group's.
+  const directorySocket = usePartySocket({
     host: process.env.NEXT_PUBLIC_PARTYKIT_HOST ?? "localhost:8788",
     party: "postit-app",
-    room: "global",
+    room: "directory",
     onOpen() {
-      // If nobody else has ever synced a "groups" snapshot yet, seed the
-      // shared room with this client's local demo data so everyone who
-      // connects after us starts from the same place.
       setTimeout(() => {
-        if (!receivedServerSync.current) {
-          syncSocket.send(JSON.stringify({ type: "sync", groups }));
+        if (!receivedDirectorySync.current) {
+          directorySocket.send(JSON.stringify({ type: "sync", groups: groupsRef.current.map((g) => ({ ...g, media: [] })) }));
         }
       }, 600);
     },
     onMessage(event) {
       const msg: { type?: string; groups?: unknown } = JSON.parse(event.data);
       if (msg.type === "sync" && isValidGroupsSnapshot(msg.groups)) {
-        receivedServerSync.current = true;
-        groupsRef.current = msg.groups;
-        setGroups(msg.groups);
+        receivedDirectorySync.current = true;
+        const incoming = msg.groups;
+        const byId = new Map(groupsRef.current.map((g) => [g.id, g]));
+        const merged = incoming.map((stub) => ({ ...stub, media: byId.get(stub.id)?.media ?? [] }));
+        groupsRef.current = merged;
+        setGroups(merged);
       }
     },
   });
 
-  const syncGroups = (next: Group[]) => {
-    syncSocket.send(JSON.stringify({ type: "sync", groups: next }));
+  // Only connected while a group is open, and only ever carries that one
+  // group's `media` array — so no single request has to touch more photos
+  // than the group currently on screen.
+  const groupSocket = usePartySocket({
+    host: process.env.NEXT_PUBLIC_PARTYKIT_HOST ?? "localhost:8788",
+    party: "postit-app",
+    room: activeGroupId ? `group-${activeGroupId}` : "no-active-group",
+    enabled: activeGroupId !== null,
+    onOpen() {
+      const id = activeGroupId;
+      setTimeout(() => {
+        if (!id || receivedGroupSync.current) return;
+        const local = groupsRef.current.find((g) => g.id === id);
+        if (local) groupSocket.send(JSON.stringify({ type: "sync", groups: [local] }));
+      }, 600);
+    },
+    onMessage(event) {
+      const msg: { type?: string; groups?: unknown } = JSON.parse(event.data);
+      if (msg.type === "sync" && isValidGroupsSnapshot(msg.groups) && msg.groups[0] && activeGroupId) {
+        receivedGroupSync.current = true;
+        const incoming = msg.groups[0];
+        const merged = groupsRef.current.map((g) => (g.id === incoming.id ? { ...g, media: incoming.media } : g));
+        groupsRef.current = merged;
+        setGroups(merged);
+      }
+    },
+  });
+
+  const syncGroups = (next: Group[], prev: Group[]) => {
+    directorySocket.send(JSON.stringify({ type: "sync", groups: next.map((g) => ({ ...g, media: [] })) }));
+    if (activeGroupId) {
+      const active = next.find((g) => g.id === activeGroupId);
+      const prevActive = prev.find((g) => g.id === activeGroupId);
+      if (active && active.media !== prevActive?.media) {
+        groupSocket.send(JSON.stringify({ type: "sync", groups: [active] }));
+      }
+    }
   };
 
   const commitGroups = (next: Group[]) => {
+    const prev = groupsRef.current;
     groupsRef.current = next;
     setGroups(next);
-    syncGroups(next);
+    syncGroups(next, prev);
   };
-  const [activeGroupId, setActiveGroupId] = useState<string | null>(null);
   const [screen, setScreen] = useState<Screen>("posts");
   const [activePostId, setActivePostId] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
