@@ -13,7 +13,7 @@ export default function PostitLayout({ children }: { children: ReactNode }) {
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       <link
         rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&family=Fira+Code:wght@400..600&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Funnel+Sans:wght@400;500;600;700&family=Funnel+Display:wght@400;500;600;700&family=Fira+Code:wght@400..600&display=swap"
       />
       {children}
     </>

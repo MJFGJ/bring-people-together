@@ -21,10 +21,8 @@
   --ph-b: #3a3a40;
   --ph-ic: #75717a;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 12px 32px rgba(0, 0, 0, 0.45);
-  /* Acumin Variable Concept (the logo's face) loads when available, from an Adobe Fonts
-     kit or a local install; Archivo is the free stand-in until then. */
-  --f-ui: "acumin-variable", "Acumin Variable Concept", "Archivo", ui-sans-serif, system-ui, sans-serif;
-  --f-display: "acumin-variable", "Acumin Variable Concept", "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --f-ui: "Funnel Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-display: "Funnel Display", "Funnel Sans", ui-sans-serif, system-ui, sans-serif;
   --f-serif: "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
   --g: 28px;
   --f-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -85,20 +83,41 @@
   margin-left: 0.06em;
   transform: translateY(-0.05em) rotate(8deg);
 }
+.loginIntro {
+  background: var(--accent);
+  border-radius: 24px;
+  padding: 48px 40px;
+  display: flex;
+  flex-direction: column;
+  min-height: 560px;
+  color: #171717;
+}
 .loginIntro .wm {
   font-size: 72px;
 }
+.loginIntro .wmDot {
+  background: #171717;
+}
+.loginIntroBottom {
+  margin-top: auto;
+}
 .loginIntro p {
   font-size: 18px;
-  color: var(--ink-2);
+  color: rgba(23, 23, 23, 0.72);
   max-width: 30ch;
   margin-top: 18px;
 }
 .loginIntro .proto {
   margin-top: 28px;
   font-size: 12.5px;
-  color: var(--ink-3);
+  color: rgba(23, 23, 23, 0.55);
   max-width: 38ch;
+}
+.loginIntro .signOutLink {
+  color: rgba(23, 23, 23, 0.7);
+}
+.loginIntro .signOutLink:hover {
+  color: #171717;
 }
 .loginCard {
   background: var(--surface);
@@ -3224,6 +3243,9 @@
   font-size: 0.86em;
   color: var(--accent);
   letter-spacing: 0;
+}
+.loginIntro em {
+  color: #171717;
 }
 .loginWrap .wm,
 .loginIntro .wm {

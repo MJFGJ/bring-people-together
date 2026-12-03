@@ -1367,8 +1367,10 @@ function SignupScreen({ onSignUp }: { onSignUp: (name: string, email: string, us
         <div className={styles.wm}>
           <Logo variant="wordmark" height={64} />
         </div>
-        <p>One shared board for the whole shoot. Upload, credit, vote and build the post together.</p>
-        <p className={styles.proto}>Prototype for user testing — nothing you type is sent anywhere.</p>
+        <div className={styles.loginIntroBottom}>
+          <p>One shared board for the whole shoot. Upload, credit, vote and build the post together.</p>
+          <p className={styles.proto}>Prototype for user testing — nothing you type is sent anywhere.</p>
+        </div>
       </div>
       <form className={styles.loginCard} onSubmit={submit}>
         <h2>Jump in</h2>
@@ -1412,10 +1414,12 @@ function ConnectInstagramScreen({ onFinish }: { onFinish: (instagram?: string) =
         <div className={styles.wm}>
           <Logo variant="wordmark" height={64} />
         </div>
-        <p>
-          Link <em>your own</em> Instagram if you&rsquo;d like your profile to show it.
-        </p>
-        <p className={styles.proto}>InSync is often used at work, so this step is never required. Each group links the brand account it posts to.</p>
+        <div className={styles.loginIntroBottom}>
+          <p>
+            Link <em>your own</em> Instagram if you&rsquo;d like your profile to show it.
+          </p>
+          <p className={styles.proto}>InSync is often used at work, so this step is never required. Each group links the brand account it posts to.</p>
+        </div>
       </div>
       <ConnectInstagram
         intro="Connect your personal account so teammates can tag and credit you. You can skip this and do it later from your profile."
@@ -1454,14 +1458,16 @@ function GroupPicker({
         <div className={styles.wm}>
           <Logo variant="wordmark" height={64} />
         </div>
-        <p>You can belong to more than one group. Each group manages its own team and posts to its own linked Instagram accounts.</p>
-        <p className={styles.proto}>
-          Signed in as {user.name}
-          {user.email || user.username ? ` · ${user.email || user.username}` : ""} ·{" "}
-          <button className={styles.signOutLink} onClick={onSignOut}>
-            Sign out
-          </button>
-        </p>
+        <div className={styles.loginIntroBottom}>
+          <p>You can belong to more than one group. Each group manages its own team and posts to its own linked Instagram accounts.</p>
+          <p className={styles.proto}>
+            Signed in as {user.name}
+            {user.email || user.username ? ` · ${user.email || user.username}` : ""} ·{" "}
+            <button className={styles.signOutLink} onClick={onSignOut}>
+              Sign out
+            </button>
+          </p>
+        </div>
       </div>
       <div className={styles.loginCard}>
         {invitations.length > 0 && (
