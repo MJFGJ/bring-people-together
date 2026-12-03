@@ -2141,7 +2141,7 @@ function AppShell({
     <div className={styles.shell}>
       <header className={styles.top}>
         <button type="button" className={styles.logoBtn} onClick={onOpenPosts} title="Back to drafts" aria-label="InSync, back to drafts">
-          <Logo variant="pill" height={56} />
+          <Logo variant="mark" height={56} />
         </button>
         <button type="button" className={styles.groupBar} onClick={onSwitchGroup} title="Switch group">
           <span className={styles.groupBarIcon} style={{ "--c": group.color, "--cf": inkOn(group.color) } as CSSProperties}>

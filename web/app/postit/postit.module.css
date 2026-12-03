@@ -4269,3 +4269,13 @@
   background-position: 0 0;
   background-attachment: fixed;
 }
+
+/* dashboard logo: the icon alone, 2x2 grid cells */
+.logoBtn {
+  width: calc(var(--g) * 2);
+  margin-right: 0;
+  justify-content: center;
+}
+.logoBtn:hover {
+  transform: rotate(-12deg) scale(1.05);
+}

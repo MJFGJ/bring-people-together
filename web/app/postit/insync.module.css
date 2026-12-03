@@ -1362,3 +1362,20 @@
   background: var(--accent);
   opacity: 1;
 }
+
+/* new logo (Dec 2) */
+.logo {
+  display: inline-flex;
+  color: var(--accent);
+}
+.logoMark {
+  display: block;
+}
+.wordmark {
+  display: inline-block;
+  font-family: var(--f-display);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  color: inherit;
+}

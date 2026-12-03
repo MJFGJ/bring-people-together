@@ -917,7 +917,41 @@ export function ConnectInstagram({
 
 /* ---------- logo ---------- */
 
-export function Logo({ variant = "pill", height = 34 }: { variant?: "pill" | "wordmark" | "badge"; height?: number }) {
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src={`/insync/insync-${variant}.svg`} alt="InSync" height={height} className={s.logo} style={{ height }} />;
+// InSync logo from Perry's Figma (Dec 2): a four-lobed mark with a ring and
+// a dot on a stem cut out of it, plus the "Insync" wordmark set in the UI face.
+export function LogoMark({ size = 40, color = "currentColor" }: { size?: number; color?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true" className={s.logoMark}>
+      <defs>
+        <mask id="insync-cut">
+          <rect width="100" height="100" fill="#fff" />
+          <circle cx="45" cy="55" r="15.5" fill="none" stroke="#000" strokeWidth="3.6" />
+          <path d="M55.5 44.5L64 36" stroke="#000" strokeWidth="3.6" strokeLinecap="round" />
+          <circle cx="67.5" cy="32.5" r="6" fill="#000" />
+        </mask>
+      </defs>
+      <g fill={color} mask="url(#insync-cut)">
+        <circle cx="26" cy="26" r="24" />
+        <circle cx="74" cy="26" r="24" />
+        <circle cx="26" cy="74" r="24" />
+        <circle cx="74" cy="74" r="24" />
+        <circle cx="50" cy="50" r="36" />
+      </g>
+    </svg>
+  );
+}
+
+export function Logo({ variant = "mark", height = 34 }: { variant?: "mark" | "wordmark" | "pill" | "badge"; height?: number }) {
+  if (variant === "wordmark") {
+    return (
+      <span className={s.wordmark} style={{ fontSize: height }} aria-label="Insync">
+        Insync
+      </span>
+    );
+  }
+  return (
+    <span className={s.logo} role="img" aria-label="Insync">
+      <LogoMark size={height} />
+    </span>
+  );
 }
