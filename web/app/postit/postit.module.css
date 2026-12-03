@@ -4245,3 +4245,19 @@
 .igTop svg {
   stroke-width: 1.7;
 }
+
+/* top bar + sidebar pills: slightly translucent (logo stays solid) */
+.groupBar,
+.teamBar,
+.irail {
+  background: rgba(235, 232, 233, 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.groupBar:hover {
+  background: rgba(255, 255, 255, 0.9);
+}
+.ibOn,
+.ibOn:hover {
+  box-shadow: none;
+}
