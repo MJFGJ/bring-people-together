@@ -66,6 +66,12 @@
   margin: 0 auto;
   padding: 48px 16px;
 }
+.loginWrapGroups {
+  align-items: stretch;
+}
+.loginWrapGroups .loginIntro {
+  height: 100%;
+}
 .wm {
   font-family: var(--f-display);
   font-weight: 700;
@@ -100,6 +106,20 @@
 }
 .loginIntroBottom {
   margin-top: auto;
+}
+.homeGreetRow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.homeGreetRow .av {
+  box-shadow: 0 0 0 3px rgba(23, 23, 23, 0.12);
+}
+.homeGreetName {
+  font-family: var(--f-display);
+  font-weight: 400;
+  font-size: 28px;
+  color: #171717;
 }
 .loginIntro p {
   font-size: 18px;
@@ -254,6 +274,31 @@
 }
 
 /* ---------- group picker ---------- */
+.searchRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px;
+  margin-top: 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink-3);
+}
+.searchRow input {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+}
+.searchRow input::placeholder {
+  color: var(--ink-3);
+  font-weight: 600;
+}
 .groupList {
   display: grid;
   gap: 10px;
@@ -534,6 +579,12 @@
   height: 40px;
   font-size: 14px;
   line-height: 40px;
+}
+.avXl {
+  width: 72px;
+  height: 72px;
+  font-size: 24px;
+  line-height: 72px;
 }
 .dot {
   width: 9px;
@@ -3523,6 +3574,11 @@
   border: 1px solid var(--line);
 }
 .pc:hover {
+  border-width: 2px;
+  border-color: transparent;
+  background-image: linear-gradient(var(--surface), var(--surface)), linear-gradient(135deg, var(--accent), var(--warn));
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
   transform: translateY(-3px) rotate(-0.6deg);
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
 }

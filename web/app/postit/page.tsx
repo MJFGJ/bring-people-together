@@ -650,6 +650,7 @@ const ICON_PATHS = {
   dots: '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
   key: '<path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/>',
   copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+  search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
 } as const;
 
 function Icon({ name, size = 16 }: { name: keyof typeof ICON_PATHS; size?: number }) {
@@ -669,8 +670,9 @@ function Icon({ name, size = 16 }: { name: keyof typeof ICON_PATHS; size?: numbe
   );
 }
 
-function Avatar({ name, color, fg = "#fff", size }: { name: string; color: string; fg?: string; size?: "sm" | "lg" }) {
-  const cls = size === "lg" ? `${styles.av} ${styles.avLg}` : size === "sm" ? `${styles.av} ${styles.avSm}` : styles.av;
+function Avatar({ name, color, fg = "#fff", size }: { name: string; color: string; fg?: string; size?: "sm" | "lg" | "xl" }) {
+  const cls =
+    size === "xl" ? `${styles.av} ${styles.avXl}` : size === "lg" ? `${styles.av} ${styles.avLg}` : size === "sm" ? `${styles.av} ${styles.avSm}` : styles.av;
   void fg;
   const style = { "--c": color, "--cf": inkOn(color) } as CSSProperties;
   return (
@@ -1452,13 +1454,19 @@ function GroupPicker({
   onDeleteGroup: (id: string) => void;
 }) {
   const first = user.name.trim().split(/\s+/)[0] || user.name;
+  const [query, setQuery] = useState("");
+  const filtered = groups.filter((g) => g.name.toLowerCase().includes(query.trim().toLowerCase()));
   return (
-    <div className={styles.loginWrap}>
+    <div className={`${styles.loginWrap} ${styles.loginWrapGroups}`}>
       <div className={styles.loginIntro}>
         <div className={styles.wm}>
           <Logo variant="wordmark" height={64} />
         </div>
         <div className={styles.loginIntroBottom}>
+          <div className={styles.homeGreetRow}>
+            <Avatar name={user.name} color={user.color} size="xl" />
+            <b className={styles.homeGreetName}>Hi {first}!</b>
+          </div>
           <p>You can belong to more than one group. Each group manages its own team and posts to its own linked Instagram accounts.</p>
           <p className={styles.proto}>
             Signed in as {user.name}
@@ -1498,12 +1506,16 @@ function GroupPicker({
             ))}
           </div>
         )}
-        <h2>Which group do you want to work in, {first}?</h2>
+        <h2>Which group do you want to work in?</h2>
         <p className={styles.sub}>
           {groups.length} {groups.length === 1 ? "group" : "groups"}
         </p>
+        <label className={styles.searchRow}>
+          <Icon name="search" size={18} />
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search groups" />
+        </label>
         <div className={styles.groupList}>
-          {groups.map((g) => {
+          {filtered.map((g) => {
             const canDelete = isMasterAdmin(user) || g.members.find((m) => m.id === user.id)?.role === "admin";
             return (
               <div key={g.id} className={styles.cardWrap}>
@@ -1539,6 +1551,7 @@ function GroupPicker({
               </div>
             );
           })}
+          {filtered.length === 0 && <p className={styles.emptyTray}>No groups match &ldquo;{query}&rdquo;.</p>}
           <button className={`${styles.groupCard} ${styles.groupNew}`} onClick={onCreate}>
             <Icon name="plus" size={18} /> Create a group
           </button>
@@ -2293,33 +2306,31 @@ function AppShell({
       </header>
 
       <div className={styles.body}>
-        {screen !== "post" && (
-          <nav className={styles.irail} aria-label="Workspace">
-            <button className={styles.ib} onClick={onSwitchGroup} aria-label="Switch group" title="Switch group">
-              <Icon name="layers" size={21} />
-              <span className={styles.ibTip}>Switch</span>
+        <nav className={styles.irail} aria-label="Workspace">
+          <button className={styles.ib} onClick={onSwitchGroup} aria-label="Switch group" title="Switch group">
+            <Icon name="layers" size={21} />
+            <span className={styles.ibTip}>Switch</span>
+          </button>
+          <span className={styles.ibSpacer} aria-hidden="true" />
+          {(
+            [
+              ["posts", "folder", "Drafts", onOpenPosts],
+              ["media", "image", "Media", onOpenMedia],
+              ["posted", "check", "Posted", onOpenPosted],
+              ["activity", "clock", "Activity", onOpenActivity],
+            ] as const
+          ).map(([key, icon, label, go]) => (
+            <button key={key} className={`${styles.ib} ${screen === key ? styles.ibOn : ""}`} onClick={go} aria-label={label} aria-current={screen === key ? "page" : undefined}>
+              <Icon name={icon} size={21} />
+              <span className={styles.ibTip}>{label}</span>
             </button>
-            <span className={styles.ibSpacer} aria-hidden="true" />
-            {(
-              [
-                ["posts", "folder", "Drafts", onOpenPosts],
-                ["media", "image", "Media", onOpenMedia],
-                ["posted", "check", "Posted", onOpenPosted],
-                ["activity", "clock", "Activity", onOpenActivity],
-              ] as const
-            ).map(([key, icon, label, go]) => (
-              <button key={key} className={`${styles.ib} ${screen === key ? styles.ibOn : ""}`} onClick={go} aria-label={label} aria-current={screen === key ? "page" : undefined}>
-                <Icon name={icon} size={21} />
-                <span className={styles.ibTip}>{label}</span>
-              </button>
-            ))}
-            <span className={styles.ibSpacer} aria-hidden="true" />
-            <button className={styles.ib} onClick={onOpenInstagram} aria-label="Instagram accounts" title="Instagram accounts">
-              <Icon name="instagram" size={21} />
-              <span className={styles.ibTip}>Instagram</span>
-            </button>
-          </nav>
-        )}
+          ))}
+          <span className={styles.ibSpacer} aria-hidden="true" />
+          <button className={styles.ib} onClick={onOpenInstagram} aria-label="Instagram accounts" title="Instagram accounts">
+            <Icon name="instagram" size={21} />
+            <span className={styles.ibTip}>Instagram</span>
+          </button>
+        </nav>
 
         <main ref={mainRef} className={styles.main}>
           <CommentLayer
@@ -3018,10 +3029,6 @@ function PostDetail({
               <div className={styles.drawerGrid}>
                 {pool.map((photo) => {
                   const included = slideIds.includes(photo.id);
-                  const voteMap = post.draft.votes[photo.id] ?? {};
-                  const ups = Object.values(voteMap).filter((v) => v === "up").length;
-                  const downs = Object.values(voteMap).filter((v) => v === "down").length;
-                  const mine = voteMap[voterKey];
                   return (
                     <div
                       key={photo.id}
@@ -3037,16 +3044,6 @@ function PostDetail({
                           <Icon name="check" size={12} />
                         </span>
                       )}
-                      <VotePair
-                        ups={ups}
-                        downs={downs}
-                        mine={mine}
-                        onUp={() => {
-                          setVote(photo.id, voterKey, "up");
-                          if (!included && mine !== "up") onDropPhoto(photo.id);
-                        }}
-                        onDown={() => setVote(photo.id, voterKey, "down")}
-                      />
                     </div>
                   );
                 })}
