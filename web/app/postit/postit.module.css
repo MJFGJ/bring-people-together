@@ -4792,3 +4792,78 @@
 .pvSong:hover {
   color: var(--ink);
 }
+
+/* tags pinned on the photo where they were clicked, like Instagram's */
+.photoTag {
+  position: absolute;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 70%;
+  padding: 7px 10px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.82);
+  color: #fff;
+  font: 600 13px/1.2 var(--f-ui);
+  white-space: nowrap;
+  transform: translate(-50%, 10px);
+  cursor: default;
+  animation: photoTagIn 0.18s ease-out;
+}
+/* little arrow pointing at the spot */
+.photoTag::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -6px;
+  margin-left: -6px;
+  border: 6px solid transparent;
+  border-top: 0;
+  border-bottom-color: rgba(0, 0, 0, 0.82);
+}
+.photoTagUp {
+  transform: translate(-50%, calc(-100% - 10px));
+}
+.photoTagUp::before {
+  top: auto;
+  bottom: -6px;
+  border-bottom: 0;
+  border-top: 6px solid rgba(0, 0, 0, 0.82);
+}
+/* the waiting tag starts empty and fills in as the username is typed */
+.photoTagPending {
+  min-width: 34px;
+  min-height: 31px;
+  justify-content: center;
+}
+.photoTagPending .photoTagText:empty {
+  display: none;
+}
+.photoTagText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* the X only shows on hover (or while the spot is waiting for a name) */
+.photoTagX {
+  display: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin: -2px -4px -2px 4px;
+  border-radius: 50%;
+  background: none;
+  color: #fff;
+}
+.photoTagX:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+.photoTag:hover .photoTagX,
+.photoTag:focus-within .photoTagX {
+  display: grid;
+}
+@keyframes photoTagIn {
+  from {
+    opacity: 0;
+  }
+}

@@ -1323,6 +1323,7 @@
   display: none;
 }
 .swipeSlide {
+  position: relative;
   flex: 0 0 100%;
   min-width: 0;
   scroll-snap-align: center;

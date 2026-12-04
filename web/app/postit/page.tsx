@@ -82,6 +82,8 @@ interface Photo {
 
 type Vote = "up" | "down";
 
+type TagSpot = { photoId: string; x: number; y: number };
+
 interface Draft {
   slideIds: string[];
   caption: string;
@@ -95,6 +97,8 @@ interface Draft {
   audioPreview?: string;
   audioArt?: string;
   taggedPeople?: string[];
+  /** where each tagged person was tagged on the photos, as fractions of the photo */
+  tagSpots?: Record<string, TagSpot>;
   taggedProducts?: string[];
   aiLabel?: boolean;
   audience?: "everyone" | "close";
@@ -3566,6 +3570,9 @@ function DraftField({
   onUpdateDraft,
   onOpenInstagram,
   slides = [],
+  tagText,
+  onTagText,
+  focusTag = 0,
 }: {
   slides?: Photo[];
   field: DraftFieldName;
@@ -3573,8 +3580,19 @@ function DraftField({
   post: PostCard;
   onUpdateDraft: (fn: (draft: Draft) => Draft) => void;
   onOpenInstagram: () => void;
+  /** the "tag someone" box can be owned by the caller, so a tag on the photo can mirror it */
+  tagText?: string;
+  onTagText?: (v: string) => void;
+  /** bump to focus the "tag someone" box (after a click on the photo) */
+  focusTag?: number;
 }) {
-  const [personInput, setPersonInput] = useState("");
+  const [localPerson, setLocalPerson] = useState("");
+  const personInput = tagText ?? localPerson;
+  const setPersonInput = onTagText ?? setLocalPerson;
+  const personRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (focusTag) personRef.current?.focus();
+  }, [focusTag]);
   const [productInput, setProductInput] = useState("");
   const d = post.draft;
   const set = (patch: Partial<Draft>) => onUpdateDraft((draft) => ({ ...draft, ...patch }));
@@ -3647,7 +3665,7 @@ function DraftField({
             setPersonInput("");
           }}
         >
-          <input className={styles.input} value={personInput} onChange={(e) => setPersonInput(e.target.value)} placeholder="Tag someone else, e.g. @username" aria-label="Tag someone else" />
+          <input ref={personRef} className={styles.input} value={personInput} onChange={(e) => setPersonInput(e.target.value)} placeholder="Tag someone else, e.g. @username" aria-label="Tag someone else" />
           <button type="submit" className={styles.btnGhost2} disabled={!personInput.trim()}>
             Tag
           </button>
@@ -3851,9 +3869,56 @@ function DetailsStep({
   onUpdateDraft: (fn: (draft: Draft) => Draft) => void;
   onOpenInstagram: () => void;
 }) {
-  const fieldProps = { group, post, onUpdateDraft, onOpenInstagram, slides };
   const d = post.draft;
   const [open, setOpen] = useState<DraftFieldName | null>(null);
+  // a spot clicked on the photo, waiting for someone to be tagged there
+  const [pendingTag, setPendingTag] = useState<TagSpot | null>(null);
+  // what's being typed in the "tag someone" box; the waiting tag on the photo shows it live
+  const [tagText, setTagText] = useState("");
+  const [focusTag, setFocusTag] = useState(0);
+  // Tagging from the panel: the first person added while a spot is waiting is pinned to it;
+  // untagging someone removes their spot.
+  const updateDraft = (fn: (draft: Draft) => Draft) => {
+    const before = d.taggedPeople ?? [];
+    const added = (fn(d).taggedPeople ?? []).filter((h) => !before.includes(h));
+    const spot = pendingTag;
+    onUpdateDraft((draft) => {
+      const next = fn(draft);
+      const people = next.taggedPeople ?? [];
+      const spots = Object.fromEntries(Object.entries(next.tagSpots ?? {}).filter(([h]) => people.includes(h)));
+      if (spot && added[0]) spots[added[0]] = spot;
+      return { ...next, tagSpots: spots };
+    });
+    if (spot && added.length) setPendingTag(null);
+  };
+  const untag = (h: string) => updateDraft((draft) => ({ ...draft, taggedPeople: (draft.taggedPeople ?? []).filter((x) => x !== h) }));
+  const fieldProps = { group, post, onUpdateDraft: updateDraft, onOpenInstagram, slides };
+  const peopleProps = { ...fieldProps, tagText, onTagText: setTagText, focusTag };
+  const tagCard = (key: string, spot: TagSpot, label: string, onRemove: () => void, pending = false) => (
+    <span
+      key={key}
+      className={`${styles.photoTag} ${spot.y > 0.82 ? styles.photoTagUp : ""} ${pending ? styles.photoTagPending : ""}`}
+      style={{ left: `${spot.x * 100}%`, top: `${spot.y * 100}%` }}
+      onClick={(e) => e.stopPropagation()}
+    >
+      <span className={styles.photoTagText}>{label}</span>
+      <button type="button" className={styles.photoTagX} onClick={onRemove} aria-label={pending ? "Cancel tag" : `Remove tag ${label}`}>
+        <Icon name="x" size={12} />
+      </button>
+    </span>
+  );
+  const tagOverlay = (photoId: string) => (
+    <>
+      {Object.entries(d.tagSpots ?? {})
+        .filter(([h, spot]) => spot.photoId === photoId && (d.taggedPeople ?? []).includes(h))
+        .map(([h, spot]) => tagCard(h, spot, h, () => untag(h)))}
+      {pendingTag?.photoId === photoId &&
+        tagCard("pending", pendingTag, tagText.trim() ? normalizeHandle(tagText) : "", () => {
+          setPendingTag(null);
+          setTagText("");
+        }, true)}
+    </>
+  );
   const accounts = group.instagramAccounts;
   const account = accounts.find((a) => a.id === d.instagramAccountId) ?? accounts[0];
   const altCount = slides.filter((p) => d.edits?.[p.id]?.alt?.trim()).length;
@@ -3887,7 +3952,7 @@ function DetailsStep({
         </button>
         {isOpen && (
           <div className={styles.dRowBody}>
-            <DraftField field={r.field} {...fieldProps} />
+            <DraftField field={r.field} {...(r.field === "people" ? peopleProps : fieldProps)} />
           </div>
         )}
       </div>
@@ -3900,9 +3965,17 @@ function DetailsStep({
         <button type="button" className={styles.tagPill} onClick={() => setOpen("people")}>
           Click photo to tag people
         </button>
-        <div onClick={() => setOpen("people")}>
-          <PhotoStrip slides={slides} ratioMode={d.ratio ?? "4:5"} edits={d.edits ?? {}} />
-        </div>
+        <PhotoStrip
+          slides={slides}
+          ratioMode={d.ratio ?? "4:5"}
+          edits={d.edits ?? {}}
+          onPhotoClick={(photoId, x, y) => {
+            setPendingTag({ photoId, x, y });
+            setOpen("people");
+            setFocusTag((n) => n + 1);
+          }}
+          overlay={tagOverlay}
+        />
       </div>
       <section className={styles.igPanel} aria-label="Post details">
         <div className={styles.igWho}>

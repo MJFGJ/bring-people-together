@@ -5,7 +5,7 @@
 // simulated Instagram connect / publish moments. Kept out of page.tsx so the
 // main file stays about data and flow.
 
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import s from "./insync.module.css";
 
 /* ---------- shared shapes (structural, so page.tsx can pass its own types) ---------- */
@@ -521,7 +521,21 @@ export function EditStep({
 
 /* ---------- Instagram-style horizontal strip for the Details step ---------- */
 
-export function PhotoStrip({ slides, ratioMode, edits }: { slides: PhotoLike[]; ratioMode: RatioMode; edits: Record<string, PhotoEdit> }) {
+export function PhotoStrip({
+  slides,
+  ratioMode,
+  edits,
+  onPhotoClick,
+  overlay,
+}: {
+  slides: PhotoLike[];
+  ratioMode: RatioMode;
+  edits: Record<string, PhotoEdit>;
+  /** click on a photo, with the spot as fractions (0–1) of the slide */
+  onPhotoClick?: (photoId: string, x: number, y: number) => void;
+  /** extra layer drawn over a photo, positioned against the slide (e.g. tags) */
+  overlay?: (photoId: string) => ReactNode;
+}) {
   // Swipes one photo at a time, like the post will on Instagram. The frame
   // takes the first photo's size, the way Instagram sizes a carousel.
   const ref = useRef<HTMLDivElement>(null);
@@ -551,8 +565,20 @@ export function PhotoStrip({ slides, ratioMode, edits }: { slides: PhotoLike[]; 
         }}
       >
         {slides.map((p) => (
-          <div key={p.id} className={s.swipeSlide}>
+          <div
+            key={p.id}
+            className={s.swipeSlide}
+            onClick={
+              onPhotoClick
+                ? (e) => {
+                    const r = e.currentTarget.getBoundingClientRect();
+                    onPhotoClick(p.id, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+                  }
+                : undefined
+            }
+          >
             <EditedPhoto photo={p} edit={edits[p.id]} ratio={resolveRatio(ratioMode, edits[p.id])} />
+            {overlay?.(p.id)}
           </div>
         ))}
       </div>
