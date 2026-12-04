@@ -651,6 +651,8 @@ const ICON_PATHS = {
   key: '<path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/>',
   copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
   search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+  moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
 } as const;
 
 function Icon({ name, size = 16 }: { name: keyof typeof ICON_PATHS; size?: number }) {
@@ -828,6 +830,7 @@ export default function PostitPage() {
   const [invitingTeam, setInvitingTeam] = useState(false);
   const [linkingInstagram, setLinkingInstagram] = useState(false);
   const [liveCursors, setLiveCursors] = useState(true);
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [toasts, setToasts] = useState<Toast[]>([]);
   // Drafts on the dashboard are ordered by when *you* last opened them, not the whole team.
   const [recent, setRecent] = useState<Record<string, number>>({});
@@ -855,6 +858,22 @@ export default function PostitPage() {
     setLiveCursors((v) => {
       const next = !v;
       window.localStorage.setItem("postit-live-cursors", next ? "1" : "0");
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    const stored = window.localStorage.getItem("insync-theme");
+    if (stored === "light" || stored === "dark") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setTheme(stored);
+    }
+  }, []);
+
+  const toggleTheme = () => {
+    setTheme((t) => {
+      const next = t === "dark" ? "light" : "dark";
+      window.localStorage.setItem("insync-theme", next);
       return next;
     });
   };
@@ -1248,7 +1267,7 @@ export default function PostitPage() {
   const activeGroup = groups.find((g) => g.id === activeGroupId) ?? null;
 
   return (
-    <div className={styles.page}>
+    <div className={styles.page} data-theme={theme}>
       {stage === "signup" && <SignupScreen onSignUp={handleSignUp} />}
 
       {stage === "connectInstagram" && <ConnectInstagramScreen onFinish={handleFinishOnboarding} />}
@@ -1278,6 +1297,8 @@ export default function PostitPage() {
           menuOpen={menuOpen}
           liveCursors={liveCursors}
           onToggleLiveCursors={toggleLiveCursors}
+          theme={theme}
+          onToggleTheme={toggleTheme}
           onToggleMenu={() => setMenuOpen((v) => !v)}
           onSwitchGroup={handleSwitchGroup}
           onSignOut={handleSignOut}
@@ -2045,6 +2066,8 @@ function AppShell({
   menuOpen,
   liveCursors,
   onToggleLiveCursors,
+  theme,
+  onToggleTheme,
   onToggleMenu,
   onSwitchGroup,
   onSignOut,
@@ -2079,6 +2102,8 @@ function AppShell({
   menuOpen: boolean;
   liveCursors: boolean;
   onToggleLiveCursors: () => void;
+  theme: "dark" | "light";
+  onToggleTheme: () => void;
   onToggleMenu: () => void;
   onSwitchGroup: () => void;
   onSignOut: () => void;
@@ -2293,6 +2318,11 @@ function AppShell({
                   <Icon name="cursor" size={14} />
                   Live cursors
                   <small>{liveCursors ? "On" : "Off"}</small>
+                </button>
+                <button onClick={onToggleTheme}>
+                  <Icon name={theme === "dark" ? "moon" : "sun"} size={14} />
+                  Appearance
+                  <small>{theme === "dark" ? "Dark" : "Light"}</small>
                 </button>
                 <hr />
                 <button onClick={onSignOut}>Sign out</button>
