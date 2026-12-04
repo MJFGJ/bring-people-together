@@ -1890,35 +1890,6 @@
 }
 
 /* ---------- media page ---------- */
-.addToPostRow {
-  margin: 18px 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.addToPostList {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.addToPostChip {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
-  border: 1px dashed var(--line);
-  border-radius: 10px;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--ink-2);
-  transition: box-shadow 0.15s, border-color 0.15s;
-}
-.addToPostChipOver {
-  box-shadow: inset 0 0 0 2px var(--ok);
-  border-style: solid;
-  border-color: var(--ok);
-  color: var(--ink);
-}
 .mediaLayout {
   display: grid;
   grid-template-columns: 220px 1fr;
@@ -1928,27 +1899,31 @@
 .folderList {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 10px;
 }
 .folderRow {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 10px;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 500;
+  height: 48px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 600;
   color: var(--ink-2);
   text-align: left;
   width: 100%;
 }
 .folderRow:hover {
   background: var(--surface-2);
+  border-color: var(--ink-3);
+  color: var(--ink);
 }
 .folderRowOn {
-  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  border-color: var(--accent);
   color: var(--accent);
-  font-weight: 700;
 }
 .folderRowDrop {
   box-shadow: inset 0 0 0 2px var(--ok);
@@ -1967,17 +1942,64 @@
 .folderDelete:hover {
   color: var(--ink);
 }
+.folderRowOn .folderDelete {
+  color: var(--accent);
+}
 .newFolderRow {
   display: flex;
-  gap: 6px;
-  margin-top: 8px;
+  align-items: center;
+  gap: 8px;
+  margin-top: 0;
 }
 .newFolderRow .input {
-  height: 34px;
-  font-size: 12.5px;
+  flex: 1;
+  height: 48px;
+  border-radius: 999px;
+  padding-inline: 18px;
+  font-size: 14px;
+}
+.newFolderRow .iconClose {
+  width: 48px;
+  height: 48px;
+  flex: none;
 }
 .mediaMain {
   min-width: 0;
+}
+.mediaGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 20px;
+}
+.mediaThumb {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  aspect-ratio: 3 / 4;
+}
+.mediaThumb .ph {
+  aspect-ratio: auto;
+  height: 100%;
+  border-radius: 20px;
+}
+.mediaEmpty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 64px 20px;
+  color: var(--ink-3);
+  text-align: center;
+}
+.mediaEmpty svg {
+  opacity: 0.45;
+}
+.mediaEmpty p {
+  font-size: 15px;
+  font-weight: 500;
+  margin: 0;
+  max-width: 320px;
 }
 
 @media (max-width: 760px) {

@@ -2307,11 +2307,6 @@ function AppShell({
 
       <div className={styles.body}>
         <nav className={styles.irail} aria-label="Workspace">
-          <button className={styles.ib} onClick={onSwitchGroup} aria-label="Switch group" title="Switch group">
-            <Icon name="layers" size={21} />
-            <span className={styles.ibTip}>Switch</span>
-          </button>
-          <span className={styles.ibSpacer} aria-hidden="true" />
           {(
             [
               ["posts", "folder", "Drafts", onOpenPosts],
@@ -3977,11 +3972,10 @@ function MediaPage({
   const [activeFolder, setActiveFolder] = useState("all");
   const [newFolderName, setNewFolderName] = useState("");
   const [folderDragOver, setFolderDragOver] = useState<string | null>(null);
-  const [postDragOver, setPostDragOver] = useState<string | null>(null);
 
   const pool = groupMediaPool(group);
   const shown = activeFolder === "all" ? pool : activeFolder === "unsorted" ? pool.filter((p) => !p.folderId) : pool.filter((p) => p.folderId === activeFolder);
-  const notPosted = group.posts.filter((p) => !p.posted);
+  const postByFolderId = new Map(group.posts.filter((p) => !p.posted).map((p) => [p.folderId, p] as const));
 
   const submitFolder = (e: FormEvent) => {
     e.preventDefault();
@@ -3998,33 +3992,6 @@ function MediaPage({
       <p>
         {pool.length} {pool.length === 1 ? "photo" : "photos"}
       </p>
-
-      {notPosted.length > 0 && (
-        <div className={styles.addToPostRow}>
-          <span className={styles.chipLabel}>Drag a photo onto a post below to add it</span>
-          <div className={styles.addToPostList}>
-            {notPosted.map((post) => (
-              <div
-                key={post.id}
-                className={`${styles.addToPostChip} ${postDragOver === post.id ? styles.addToPostChipOver : ""}`}
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setPostDragOver(post.id);
-                }}
-                onDragLeave={() => setPostDragOver((id) => (id === post.id ? null : id))}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  setPostDragOver(null);
-                  const id = e.dataTransfer.getData("text/plain");
-                  if (id) onAddToPost(post.id, id);
-                }}
-              >
-                <Icon name="folder" size={13} /> {post.name}
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
 
       <div className={styles.mediaLayout}>
         <aside className={styles.folderList}>
@@ -4066,7 +4033,10 @@ function MediaPage({
                 e.preventDefault();
                 setFolderDragOver(null);
                 const id = e.dataTransfer.getData("text/plain");
-                if (id) onMoveToFolder(id, folder.id);
+                if (!id) return;
+                onMoveToFolder(id, folder.id);
+                const linkedPost = postByFolderId.get(folder.id);
+                if (linkedPost) onAddToPost(linkedPost.id, id);
               }}
             >
               <Icon name="folder" size={14} />
@@ -4113,13 +4083,16 @@ function MediaPage({
             />
           </div>
           {shown.length === 0 ? (
-            <p className={styles.emptyTray}>No photos here yet.</p>
+            <div className={styles.mediaEmpty}>
+              <Icon name="image" size={40} />
+              <p>Nothing uploaded here yet — add some to get going.</p>
+            </div>
           ) : (
-            <div className={styles.drawerGrid}>
+            <div className={styles.mediaGrid}>
               {shown.map((photo) => (
                 <div
                   key={photo.id}
-                  className={styles.trayThumb}
+                  className={styles.mediaThumb}
                   draggable
                   onDragStart={(e) => e.dataTransfer.setData("text/plain", photo.id)}
                   title={photo.name}
