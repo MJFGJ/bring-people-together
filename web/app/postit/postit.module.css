@@ -720,7 +720,8 @@
   font-weight: 700;
 }
 .ibSpacer {
-  flex: 1;
+  flex: 1 1 auto;
+  min-height: 10px;
   pointer-events: none;
 }
 .main {
@@ -3846,7 +3847,7 @@
 .teamBar,
 .igTop {
   height: calc(var(--g) * 2);
-  border-radius: 16px;
+  border-radius: 999px;
 }
 .groupBar {
   width: calc(var(--g) * 13);
@@ -3855,7 +3856,7 @@
 .groupBarIcon {
   width: 40px;
   height: 40px;
-  border-radius: 12px;
+  border-radius: 50%;
 }
 .igTop {
   width: calc(var(--g) * 2);
@@ -3865,15 +3866,15 @@
 .irail {
   width: calc(var(--g) * 2);
   margin: 0 0 var(--g) var(--g);
-  padding: 0;
-  gap: 0;
-  border-radius: 16px;
-  overflow: hidden;
+  padding: 4px;
+  gap: 4px;
+  border-radius: calc(var(--g) + 4px);
+  overflow: visible;
 }
 .ib {
-  width: calc(var(--g) * 2);
-  height: calc(var(--g) * 2);
-  border-radius: 16px;
+  width: calc(var(--g) * 2 - 8px);
+  height: calc(var(--g) * 2 - 8px);
+  border-radius: 50%;
 }
 .ibOn,
 .ibOn:hover {
@@ -4254,14 +4255,17 @@
   box-shadow: inset 0 0 0 1px rgba(55, 2, 60, 0.22);
 }
 
-/* Instagram button: outline logo only */
+/* Instagram button: same translucent pill as the group bar / team bar, circular to match the rail */
 .igTop {
-  background: none;
+  border-radius: 50%;
+  background: rgba(235, 232, 233, 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   box-shadow: none;
   color: var(--ink);
 }
 .igTop:hover {
-  color: #fff;
+  background: rgba(255, 255, 255, 0.9);
   transform: scale(1.06);
 }
 .igTop svg {

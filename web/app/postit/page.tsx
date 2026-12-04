@@ -2295,6 +2295,11 @@ function AppShell({
       <div className={styles.body}>
         {screen !== "post" && (
           <nav className={styles.irail} aria-label="Workspace">
+            <button className={styles.ib} onClick={onSwitchGroup} aria-label="Switch group" title="Switch group">
+              <Icon name="layers" size={21} />
+              <span className={styles.ibTip}>Switch</span>
+            </button>
+            <span className={styles.ibSpacer} aria-hidden="true" />
             {(
               [
                 ["posts", "folder", "Drafts", onOpenPosts],
@@ -2308,6 +2313,11 @@ function AppShell({
                 <span className={styles.ibTip}>{label}</span>
               </button>
             ))}
+            <span className={styles.ibSpacer} aria-hidden="true" />
+            <button className={styles.ib} onClick={onOpenInstagram} aria-label="Instagram accounts" title="Instagram accounts">
+              <Icon name="instagram" size={21} />
+              <span className={styles.ibTip}>Instagram</span>
+            </button>
           </nav>
         )}
 
