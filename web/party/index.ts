@@ -267,6 +267,13 @@ export class PostitRoom extends Server {
 // pushes its full local copy back up on every change (last write wins; this
 // is a quick-and-dirty prototype for user testing, not a CRDT).
 export class PostitAppRoom extends Server {
+  // Hibernate between messages: this room is "always connected" for every
+  // visitor to the site, so without hibernation its Durable Object never
+  // goes idle and burns through the free tier's daily duration budget in
+  // hours. It holds no per-connection memory (everything lives in
+  // ctx.storage), so there's nothing to lose by evicting it between messages.
+  static options = { hibernate: true };
+
   async onConnect(connection: Connection) {
     const stored = await this.ctx.storage.get<unknown>("groups");
     if (stored !== undefined) {
