@@ -4411,3 +4411,281 @@
 .logoBtn:hover {
   transform: rotate(-12deg) scale(1.05);
 }
+
+/* =====================================================================
+   Post page: each step sits in one big card (Figma 222:1896) that
+   slides sideways to the next step, with the tilt, scale and blur of the
+   ui-experiments posts carousel. Progress bar and Back/Next unchanged.
+   ===================================================================== */
+.stFlow {
+  height: 100%;
+  overflow-x: clip;
+}
+.stStage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 420px;
+  margin-top: var(--g);
+  perspective: 1800px;
+}
+.stSlot {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 50%;
+}
+.stCard {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 17px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.stBody {
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: calc(var(--g) * 1.5);
+}
+.stBody > :first-child {
+  margin-top: 0;
+}
+.stFlow .flowFooter {
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+
+/* step 1 inside the card: photos (3 across) and carousel (2 across), each scrolling on its own */
+.stCard .postLayout {
+  height: 100%;
+  margin: 0;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: calc(var(--g) * 3);
+  align-items: stretch;
+}
+.stCard .photosPanel,
+.stCard .carouselPanel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.stCard .carouselPanel {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.stCard .panelHead,
+.stCard .carouselHead {
+  min-height: 36px;
+  margin-bottom: 20px;
+}
+.stCard .panelHead h3,
+.stCard .carouselHead h3 {
+  font-size: 20px;
+  font-weight: 500;
+}
+.stCard .drawerGrid,
+.stCard .carouselGrid {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+  align-content: start;
+  grid-auto-rows: max-content;
+  padding-right: 4px;
+}
+.stCard .drawerGrid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+}
+.stCard .carouselGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.stCard .voteCard {
+  background: none;
+  border: 0;
+}
+@media (max-width: 900px) {
+  .stCard .postLayout {
+    height: auto;
+    grid-template-columns: 1fr;
+  }
+  .stCard .drawerGrid,
+  .stCard .carouselGrid {
+    overflow: visible;
+  }
+}
+
+/* sideways step change */
+.stOutLeft,
+.stOutRight {
+  pointer-events: none;
+}
+.stOutLeft {
+  animation: stOutLeft 0.85s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+.stOutRight {
+  animation: stOutRight 0.85s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+.stInLeft {
+  animation: stInLeft 0.85s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+.stInRight {
+  animation: stInRight 0.85s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+@keyframes stOutLeft {
+  from {
+    transform: none;
+    filter: blur(0) brightness(1);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(-64%) scale(0.705) rotateY(16deg);
+    filter: blur(4px) brightness(0.92);
+    opacity: 0;
+  }
+}
+@keyframes stOutRight {
+  from {
+    transform: none;
+    filter: blur(0) brightness(1);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(64%) scale(0.705) rotateY(-16deg);
+    filter: blur(4px) brightness(0.92);
+    opacity: 0;
+  }
+}
+@keyframes stInLeft {
+  from {
+    transform: translateX(64%) scale(0.705) rotateY(-16deg);
+    filter: blur(4px) brightness(0.92);
+    opacity: 0.35;
+  }
+  to {
+    transform: none;
+    filter: blur(0) brightness(1);
+    opacity: 1;
+  }
+}
+@keyframes stInRight {
+  from {
+    transform: translateX(-64%) scale(0.705) rotateY(16deg);
+    filter: blur(4px) brightness(0.92);
+    opacity: 0.35;
+  }
+  to {
+    transform: none;
+    filter: blur(0) brightness(1);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stOutLeft,
+  .stOutRight {
+    display: none;
+  }
+  .stInLeft,
+  .stInRight {
+    animation: none;
+  }
+}
+
+/* post title lives in the top bar, between the group picker and the team bar */
+.topTitle {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  height: calc(var(--g) * 2);
+}
+.page .topTitleText {
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 600 36px / 1 var(--f-display);
+  letter-spacing: -0.01em;
+}
+/* centred in the gap between the group picker and the team bar; on wide
+   screens, centred on the page itself (the two sides differ in width) */
+.top {
+  position: relative;
+}
+.topTitle {
+  justify-content: center;
+}
+.page .topTitleText {
+  max-width: 100%;
+  text-align: center;
+}
+@media (min-width: 1360px) {
+  .page .topTitleText {
+    position: absolute;
+    left: 50%;
+    top: var(--g);
+    height: calc(var(--g) * 2);
+    line-height: calc(var(--g) * 2);
+    transform: translateX(-50%);
+    max-width: calc(100% - 1000px);
+  }
+}
+
+/* progress bar shares the row with the back button */
+.stFlow .projHead {
+  display: flex;
+}
+.stFlow .projHead .stepBar {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+
+/* card runs to the bottom of the page; Back / Next float over it and stay put while it slides */
+.stFlow {
+  position: relative;
+}
+.stFlow .stStage {
+  margin-bottom: 12px;
+}
+.stFlow .flowFooter {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  z-index: 10;
+}
+/* room to scroll the last row out from under the floating buttons */
+.stCard .drawerGrid,
+.stCard .carouselGrid {
+  padding-bottom: 80px;
+}
+.stBody {
+  padding-bottom: calc(var(--g) * 1.5 + 72px);
+}
+.stCard .postLayout {
+  height: calc(100% + 72px);
+  margin-bottom: -72px;
+}
+
+/* details inside the card: photo stays put, caption + settings scroll on their own */
+@media (min-width: 961px) {
+  .stCard .igDetails {
+    height: calc(100% + 72px);
+    margin-bottom: -72px;
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+  }
+  .stCard .igDetails > .tagWrap {
+    align-self: start;
+  }
+  .stCard .igDetails > .igPanel {
+    min-height: 0;
+    overflow-y: auto;
+    padding-bottom: 80px;
+  }
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { usePartySocket } from "partysocket/react";
 import styles from "./postit.module.css";
 import type { PostitServerMessage } from "@/lib/postitRealtimeTypes";
@@ -2275,7 +2276,7 @@ function AppShell({
           </span>
           <Icon name="chev" size={15} />
         </button>
-        <div className={styles.grow} />
+        <div id="insync-top-title" className={styles.topTitle} />
         <div className={styles.teamBar}>
           <div className={styles.presence}>
             {members
@@ -2922,6 +2923,8 @@ function PostDetail({
   const [mode, setMode] = useState<"now" | "later">(post.scheduledFor ? "later" : "now");
   const [scheduleAt, setScheduleAt] = useState(() => toDatetimeLocal(post.scheduledFor ?? Date.now() + 60 * 60000));
   const topRef = useRef<HTMLDivElement>(null);
+  const [titleSlot, setTitleSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => setTitleSlot(document.getElementById("insync-top-title")), []);
   const voterKey = me.id;
   const members = group.members;
   const threshold = Math.max(1, Math.ceil(members.length / 2));
@@ -2969,11 +2972,22 @@ function PostDetail({
   const handle = selectedAccount?.handle ?? primaryHandle(group);
 
   const canGoTo = (i: PostStep) => i === 0 || (slides.length > 0 && i <= maxStep + 1);
+  const [leaving, setLeaving] = useState<{ step: PostStep; dir: number } | null>(null);
+  const [enterDir, setEnterDir] = useState(1);
+  const leaveTimer = useRef<number | null>(null);
+  useEffect(() => () => {
+    if (leaveTimer.current) window.clearTimeout(leaveTimer.current);
+  }, []);
   const goTo = (i: PostStep) => {
-    if (!canGoTo(i)) return;
+    if (!canGoTo(i) || i === step) return;
+    const dir = i > step ? 1 : -1;
+    setLeaving({ step, dir });
+    setEnterDir(dir);
     setStep(i);
     setMaxStep((m) => (i > m ? i : m));
     topRef.current?.closest("main")?.scrollTo({ top: 0 });
+    if (leaveTimer.current) window.clearTimeout(leaveTimer.current);
+    leaveTimer.current = window.setTimeout(() => setLeaving(null), 900);
   };
   const stepDone = (i: PostStep) => (i === 3 ? post.posted : i < maxStep && (i !== 0 || slides.length > 0));
 
@@ -2994,40 +3008,9 @@ function PostDetail({
     else setPublishing(true);
   };
 
-  return (
+  const renderStep = (s: PostStep) => (
     <>
-      <div ref={topRef} className={`${styles.home} ${styles.homeFull} ${styles.flowPage}`}>
-        <div className={styles.projHead}>
-          <button type="button" className={styles.backBtn} onClick={onBack} aria-label="Back to drafts" title="Back to drafts">
-            <Icon name="back" size={18} />
-          </button>
-          <div>
-            <h1>{post.name}</h1>
-          </div>
-          {post.posted ? (
-            <span className={`${styles.pill} ${styles.pillOk}`}>
-              <Icon name="check" size={11} /> {postedLabel(post.postedAt)}
-            </span>
-          ) : post.scheduledFor ? (
-            <span className={`${styles.pill} ${styles.pillWarn}`}>
-              <Icon name="clock" size={11} /> {scheduledLabel(post.scheduledFor)}
-            </span>
-          ) : null}
-          {post.posted && (
-            <button className={styles.btnGhost2} onClick={() => onSetPosted(false)}>
-              Move back to drafts
-            </button>
-          )}
-        </div>
-        {!canPost && !post.posted && (
-          <button type="button" className={styles.linkIgHint} onClick={onOpenInstagram}>
-            <Icon name="instagram" size={12} /> Link an Instagram account to post
-          </button>
-        )}
-
-        <StepBar step={step} isDone={stepDone} canGoTo={canGoTo} onGo={goTo} />
-
-        {step === 0 && (
+        {s === 0 && (
           <>
         <div className={styles.postLayout}>
           <aside className={styles.photosPanel}>
@@ -3036,17 +3019,6 @@ function PostDetail({
               <button className={styles.btnGhost2} onClick={() => fileRef.current?.click()}>
                 <Icon name="plus" size={14} /> Add
               </button>
-              <input
-                ref={fileRef}
-                type="file"
-                accept="image/*"
-                multiple
-                hidden
-                onChange={(e) => {
-                  if (e.target.files) onAddMedia(e.target.files, post.folderId);
-                  e.target.value = "";
-                }}
-              />
             </div>
             {pool.length === 0 ? (
               <p className={styles.emptyTray}>No photos yet. Add some to get started.</p>
@@ -3151,7 +3123,7 @@ function PostDetail({
           </>
         )}
 
-        {step === 1 && (
+        {s === 1 && (
           <div className={styles.gridOn}>
           <EditStep
             key={slides.map((p) => p.id).join(",")}
@@ -3163,11 +3135,11 @@ function PostDetail({
           </div>
         )}
 
-        {step === 2 && <DetailsStep group={group} post={post} slides={slides} onUpdateDraft={onUpdateDraft} onOpenInstagram={onOpenInstagram} />}
+        {s === 2 && <DetailsStep group={group} post={post} slides={slides} onUpdateDraft={onUpdateDraft} onOpenInstagram={onOpenInstagram} />}
 
-        {step === 3 && !isAdmin && <AdminReviewNotice group={group} post={post} slides={slides} handle={handle} />}
+        {s === 3 && !isAdmin && <AdminReviewNotice group={group} post={post} slides={slides} handle={handle} />}
 
-        {step === 3 && isAdmin && (
+        {s === 3 && isAdmin && (
           <ReviewStep
             group={group}
             post={post}
@@ -3185,6 +3157,64 @@ function PostDetail({
             onOpenInstagram={onOpenInstagram}
           />
         )}
+    </>
+  );
+  return (
+    <>
+      <div ref={topRef} className={`${styles.home} ${styles.homeFull} ${styles.flowPage} ${styles.stFlow}`}>
+        <div className={styles.projHead}>
+          <button type="button" className={styles.backBtn} onClick={onBack} aria-label="Back to drafts" title="Back to drafts">
+            <Icon name="back" size={18} />
+          </button>
+          <StepBar step={step} isDone={stepDone} canGoTo={canGoTo} onGo={goTo} />
+          {titleSlot && createPortal(<h1 className={styles.topTitleText}>{post.name}</h1>, titleSlot)}
+          {post.posted ? (
+            <span className={`${styles.pill} ${styles.pillOk}`}>
+              <Icon name="check" size={11} /> {postedLabel(post.postedAt)}
+            </span>
+          ) : post.scheduledFor ? (
+            <span className={`${styles.pill} ${styles.pillWarn}`}>
+              <Icon name="clock" size={11} /> {scheduledLabel(post.scheduledFor)}
+            </span>
+          ) : null}
+          {post.posted && (
+            <button className={styles.btnGhost2} onClick={() => onSetPosted(false)}>
+              Move back to drafts
+            </button>
+          )}
+        </div>
+        {!canPost && !post.posted && (
+          <button type="button" className={styles.linkIgHint} onClick={onOpenInstagram}>
+            <Icon name="instagram" size={12} /> Link an Instagram account to post
+          </button>
+        )}
+
+
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/*"
+          multiple
+          hidden
+          onChange={(e) => {
+            if (e.target.files) onAddMedia(e.target.files, post.folderId);
+            e.target.value = "";
+          }}
+        />
+        <div className={styles.stStage}>
+          {leaving && (
+            <section key={`out-${leaving.step}`} className={`${styles.stSlot} ${leaving.dir > 0 ? styles.stOutLeft : styles.stOutRight}`} aria-hidden="true" inert>
+              <div className={styles.stCard}>
+                <div className={styles.stBody}>{renderStep(leaving.step)}</div>
+              </div>
+            </section>
+          )}
+          <section key={`in-${step}`} className={`${styles.stSlot} ${leaving ? (enterDir > 0 ? styles.stInLeft : styles.stInRight) : ""}`}>
+            <div className={styles.stCard}>
+              <div className={styles.stBody}>{renderStep(step)}</div>
+            </div>
+          </section>
+        </div>
 
         <div className={styles.flowFooter}>
           {step > 0 ? (
