@@ -187,7 +187,18 @@ interface ChatMessage {
   color: string;
   fg: string;
   text: string;
+  /** a poll, like iMessage's: anyone can vote (one choice each) or add a choice */
+  poll?: { options: PollOption[] };
 }
+
+interface PollOption {
+  id: string;
+  text: string;
+  /** ids of the people who picked this choice */
+  votes: string[];
+}
+
+type PollOp = { kind: "create"; question: string; options: string[] } | { kind: "vote"; msgId: string; optionId: string } | { kind: "addChoice"; msgId: string; text: string };
 
 interface ActivityItem {
   id: string;
@@ -663,6 +674,7 @@ const ICON_PATHS = {
   moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
   play: '<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>',
   pause: '<path d="M8.5 5.5v13"/><path d="M15.5 5.5v13"/>',
+  poll: '<path d="M10 6h10"/><path d="M10 12h10"/><path d="M10 18h10"/><circle cx="5" cy="6" r="1.6"/><circle cx="5" cy="12" r="1.6"/><circle cx="5" cy="18" r="1.6"/>',
 } as const;
 
 function Icon({ name, size = 16 }: { name: keyof typeof ICON_PATHS; size?: number }) {
@@ -1252,6 +1264,47 @@ export default function PostitPage() {
     }
   };
 
+  const handlePoll = (groupId: string, op: PollOp) => {
+    if (!user) return;
+    const me = user;
+    const vote = (opts: PollOption[], voterId: string, optionId: string) => {
+      const had = opts.find((o) => o.id === optionId)?.votes.includes(voterId);
+      // one choice each: tapping your choice again clears it, tapping another moves it
+      return opts.map((o) => ({ ...o, votes: o.id === optionId && !had ? [...o.votes.filter((v) => v !== voterId), voterId] : o.votes.filter((v) => v !== voterId) }));
+    };
+    const editPoll = (msgId: string, fn: (opts: PollOption[]) => PollOption[]) =>
+      updateGroup(groupId, (g) => ({ ...g, chat: g.chat.map((m) => (m.id === msgId && m.poll ? { ...m, poll: { options: fn(m.poll.options) } } : m)) }));
+
+    if (op.kind === "create") {
+      const options = op.options.map((t) => t.trim()).filter(Boolean);
+      if (options.length < 2) return;
+      const id = `msg-${Date.now()}`;
+      const msg: ChatMessage = {
+        id,
+        at: Date.now(),
+        authorId: me.id,
+        authorName: me.name,
+        color: me.color,
+        fg: "#fff",
+        text: op.question.trim(),
+        poll: { options: options.map((t, i) => ({ id: `${id}-o${i}`, text: t, votes: [] })) },
+      };
+      updateGroup(groupId, (g) => ({ ...g, chat: [...g.chat, msg] }));
+      // a teammate weighs in, like they would in a real group chat
+      const others = (groups.find((g) => g.id === groupId)?.members ?? []).filter((m) => m.id !== me.id);
+      if (others.length) {
+        const voter = others[Math.floor(Math.random() * others.length)];
+        const pick = msg.poll!.options[Math.floor(Math.random() * options.length)];
+        setTimeout(() => editPoll(id, (opts) => vote(opts, voter.id, pick.id)), 1400 + Math.random() * 1200);
+      }
+      return;
+    }
+    if (op.kind === "vote") return editPoll(op.msgId, (opts) => vote(opts, me.id, op.optionId));
+    const text = op.text.trim();
+    if (!text) return;
+    editPoll(op.msgId, (opts) => (opts.some((o) => o.text.toLowerCase() === text.toLowerCase()) ? opts : [...opts, { id: `${op.msgId}-o${Date.now()}`, text, votes: [] }]));
+  };
+
   const handleSwitchGroup = () => {
     setStage("groups");
     setScreen("posts");
@@ -1348,6 +1401,7 @@ export default function PostitPage() {
           onDropPhotoOnPost={handleDropPhotoOnPost}
           onDeletePost={(postId) => handleDeletePost(activeGroup.id, postId)}
           onSendChat={(text) => handleSendChat(activeGroup.id, text)}
+          onPoll={(op) => handlePoll(activeGroup.id, op)}
           onUpdateComments={(fn) => handleUpdateComments(activeGroup.id, fn)}
         />
       )}
@@ -2099,6 +2153,7 @@ function AppShell({
   onDropPhotoOnPost,
   onDeletePost,
   onSendChat,
+  onPoll,
   onUpdateComments,
   recent,
   onReorderFeed,
@@ -2135,6 +2190,7 @@ function AppShell({
   onDropPhotoOnPost: (postId: string, photoId: string) => void;
   onDeletePost: (postId: string) => void;
   onSendChat: (text: string) => void;
+  onPoll: (op: PollOp) => void;
   onUpdateComments: (fn: (comments: ScreenComment[]) => ScreenComment[]) => void;
 }) {
   const members = group.members;
@@ -2432,7 +2488,7 @@ function AppShell({
         </main>
       </div>
 
-      <ChatBubble key={group.id} group={group} meId={user.id} onSend={onSendChat} />
+      <ChatBubble key={group.id} group={group} meId={user.id} onSend={onSendChat} onPoll={onPoll} />
 
       {feedOpen && (
         <FeedPlanner
@@ -2587,16 +2643,25 @@ function CommentLayer({
   );
 }
 
-function ChatBubble({ group, meId, onSend }: { group: Group; meId: string; onSend: (text: string) => void }) {
+function ChatBubble({ group, meId, onSend, onPoll }: { group: Group; meId: string; onSend: (text: string) => void; onPoll: (op: PollOp) => void }) {
   const [open, setOpen] = useState(false);
   const [seenCount, setSeenCount] = useState(group.chat.length);
   const [text, setText] = useState("");
+  // poll composer: null when closed, otherwise the choices being written
+  const [choices, setChoices] = useState<string[] | null>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const firstChoiceRef = useRef<HTMLInputElement>(null);
 
   if (open && seenCount !== group.chat.length) {
     setSeenCount(group.chat.length);
   }
 
   const unread = open ? 0 : Math.max(0, group.chat.length - seenCount);
+
+  // keep the newest message in view
+  useEffect(() => {
+    if (open) listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
+  }, [open, group.chat.length]);
 
   const toggle = () => {
     setOpen((v) => {
@@ -2606,12 +2671,36 @@ function ChatBubble({ group, meId, onSend }: { group: Group; meId: string; onSen
     });
   };
 
+  const filled = (choices ?? []).map((c) => c.trim()).filter(Boolean);
+  const canSend = choices ? filled.length >= 2 : !!text.trim();
+
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (!text.trim()) return;
-    onSend(text);
+    if (!canSend) return;
+    if (choices) {
+      onPoll({ kind: "create", question: text, options: filled });
+      setChoices(null);
+    } else onSend(text);
     setText("");
   };
+
+  const openPoll = () => {
+    if (choices) {
+      setChoices(null);
+      return;
+    }
+    setChoices(["", "", ""]);
+    window.setTimeout(() => firstChoiceRef.current?.focus(), 0);
+  };
+
+  // typing in the last choice adds another empty one (up to 8), like iMessage
+  const editChoice = (i: number, v: string) =>
+    setChoices((cs) => {
+      if (!cs) return cs;
+      const next = cs.map((c, j) => (j === i ? v : c));
+      if (i === next.length - 1 && v.trim() && next.length < 8) next.push("");
+      return next;
+    });
 
   return (
     <div className={styles.chatWidget}>
@@ -2623,7 +2712,7 @@ function ChatBubble({ group, meId, onSend }: { group: Group; meId: string; onSen
               <Icon name="x" size={16} />
             </button>
           </div>
-          <div className={styles.chatPopupList}>
+          <div ref={listRef} className={styles.chatPopupList}>
             {group.chat.length === 0 ? (
               <p className={styles.hint}>No messages yet. Say hello.</p>
             ) : (
@@ -2635,17 +2724,54 @@ function ChatBubble({ group, meId, onSend }: { group: Group; meId: string; onSen
                       <b>{m.authorId === meId ? "You" : m.authorName}</b>
                       <span className={styles.hint}>{timeAgo(m.at)}</span>
                     </div>
-                    <p>{m.text}</p>
+                    {m.text && <p>{m.text}</p>}
+                    {m.poll && <ChatPoll msg={m} group={group} meId={meId} onPoll={onPoll} />}
                   </div>
                 </div>
               ))
             )}
           </div>
-          <form className={styles.chatPopupInputRow} onSubmit={submit}>
-            <input className={styles.input} value={text} onChange={(e) => setText(e.target.value)} placeholder="Message the group…" />
-            <button type="submit" className={styles.btnSm} disabled={!text.trim()}>
-              <Icon name="send" size={14} />
-            </button>
+          <form className={`${styles.chatPopupInputRow} ${choices ? styles.chatPollMode : ""}`} onSubmit={submit}>
+            {choices && (
+              <div className={styles.pollDraft}>
+                <button type="button" className={styles.pollDraftX} onClick={() => setChoices(null)} aria-label="Cancel poll" title="Cancel poll">
+                  <Icon name="x" size={12} />
+                </button>
+                {choices.map((c, i) => (
+                  <input
+                    key={i}
+                    ref={i === 0 ? firstChoiceRef : undefined}
+                    className={styles.pollDraftChoice}
+                    value={c}
+                    onChange={(e) => editChoice(i, e.target.value)}
+                    placeholder={`Choice ${i + 1}`}
+                    aria-label={`Choice ${i + 1}`}
+                    maxLength={80}
+                  />
+                ))}
+              </div>
+            )}
+            <div className={styles.chatPopupSendRow}>
+              <button
+                type="button"
+                className={`${styles.chatPollBtn} ${choices ? styles.chatPollBtnOn : ""}`}
+                onClick={openPoll}
+                aria-pressed={!!choices}
+                title={choices ? "Cancel poll" : "Create a poll"}
+                aria-label={choices ? "Cancel poll" : "Create a poll"}
+              >
+                <Icon name="poll" size={16} />
+              </button>
+              <input
+                className={styles.input}
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                placeholder={choices ? "Add a question or send" : "Message the group…"}
+              />
+              <button type="submit" className={styles.btnSm} disabled={!canSend} title={choices ? "Send poll" : "Send"}>
+                <Icon name="send" size={14} />
+              </button>
+            </div>
           </form>
         </div>
       )}
@@ -2653,6 +2779,64 @@ function ChatBubble({ group, meId, onSend }: { group: Group; meId: string; onSen
         <Icon name={open ? "x" : "chat"} size={22} />
         {unread > 0 && <span className={styles.chatBadge}>{unread}</span>}
       </button>
+    </div>
+  );
+}
+
+function ChatPoll({ msg, group, meId, onPoll }: { msg: ChatMessage; group: Group; meId: string; onPoll: (op: PollOp) => void }) {
+  const [adding, setAdding] = useState(false);
+  const [newChoice, setNewChoice] = useState("");
+  const options = msg.poll?.options ?? [];
+  const total = options.reduce((n, o) => n + o.votes.length, 0);
+  const memberById = new Map(group.members.map((m) => [m.id, m]));
+  const addChoice = (e: FormEvent) => {
+    e.preventDefault();
+    if (newChoice.trim()) onPoll({ kind: "addChoice", msgId: msg.id, text: newChoice });
+    setNewChoice("");
+    setAdding(false);
+  };
+  return (
+    <div className={styles.poll}>
+      {options.map((o) => {
+        const mine = o.votes.includes(meId);
+        const share = total ? o.votes.length / total : 0;
+        return (
+          <button
+            key={o.id}
+            type="button"
+            className={`${styles.pollOpt} ${mine ? styles.pollOptMine : ""}`}
+            style={{ "--share": `${share * 100}%` } as CSSProperties}
+            onClick={() => onPoll({ kind: "vote", msgId: msg.id, optionId: o.id })}
+            aria-pressed={mine}
+          >
+            <span className={styles.pollOptText}>{o.text}</span>
+            {o.votes.length > 0 && (
+              <span className={styles.pollVoters} title={o.votes.map((v) => (v === meId ? "You" : memberById.get(v)?.name ?? "Someone")).join(", ")}>
+                {o.votes.slice(0, 3).map((v) => {
+                  const m = memberById.get(v);
+                  return <Avatar key={v} name={m?.name ?? "?"} color={m?.color ?? "#888"} fg={m?.fg} size="sm" />;
+                })}
+                {o.votes.length > 3 && <small>+{o.votes.length - 3}</small>}
+              </span>
+            )}
+            <span className={styles.pollCheck} aria-hidden="true">
+              {mine && <Icon name="check" size={12} />}
+            </span>
+          </button>
+        );
+      })}
+      {adding ? (
+        <form className={styles.pollAddForm} onSubmit={addChoice}>
+          <input className={styles.input} value={newChoice} onChange={(e) => setNewChoice(e.target.value)} placeholder="New choice" autoFocus maxLength={80} onBlur={() => !newChoice.trim() && setAdding(false)} />
+          <button type="submit" className={styles.btnSm} disabled={!newChoice.trim()}>
+            Add
+          </button>
+        </form>
+      ) : (
+        <button type="button" className={styles.pollAdd} onClick={() => setAdding(true)}>
+          Add Choice
+        </button>
+      )}
     </div>
   );
 }

@@ -4867,3 +4867,195 @@
     opacity: 0;
   }
 }
+
+/* group chat: a roomier popup (fixed size, so it doesn't jump as messages arrive) */
+.chatPopup {
+  width: min(460px, calc(100vw - 40px));
+  height: min(520px, calc(100vh - 140px));
+  max-height: none;
+}
+
+/* ---------- chat polls (after iMessage's, in InSync's pink) ---------- */
+.chatPopupInputRow {
+  flex-direction: column;
+  gap: 10px;
+}
+.chatPopupSendRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.chatPopupSendRow .input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+}
+.chatPopupSendRow .btnSm {
+  padding: 0 12px;
+}
+.chatPollBtn {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  transition: background 0.12s, color 0.12s;
+}
+.chatPollBtn:hover {
+  color: var(--ink);
+}
+.chatPollBtnOn {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface));
+  color: var(--accent);
+}
+
+/* composer: the choices stack in one rounded box, with an X to cancel */
+.pollDraft {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 4px 14px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  animation: tin 0.18s ease-out;
+}
+.pollDraftChoice {
+  height: 42px;
+  padding: 0 28px 0 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  color: var(--ink);
+  font: 500 15px var(--f-ui);
+  outline: none;
+}
+.pollDraftChoice:last-of-type {
+  border-bottom: 0;
+}
+.pollDraftChoice::placeholder {
+  color: var(--ink-3);
+}
+.pollDraftX {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--ink-3);
+  color: var(--surface);
+}
+.pollDraftX:hover {
+  background: var(--ink-2);
+}
+
+/* a poll in the chat: one pill per choice, fill shows its share of the votes */
+.poll {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+  max-width: 300px;
+}
+.pollOpt {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 0 12px 0 18px;
+  border-radius: 999px;
+  overflow: hidden;
+  isolation: isolate;
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  color: var(--accent);
+  font: 600 15px var(--f-ui);
+  text-align: left;
+  transition: transform 0.12s;
+}
+.pollOpt::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: -1;
+  width: var(--share, 0%);
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  transition: width 0.35s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.pollOpt:hover {
+  background: color-mix(in srgb, var(--accent) 20%, var(--surface));
+}
+.pollOpt:active {
+  transform: scale(0.98);
+}
+.pollOptMine,
+.pollOptMine:hover {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.pollOptMine::before {
+  background: rgba(255, 255, 255, 0.14);
+}
+.pollOptText {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pollVoters {
+  display: flex;
+  align-items: center;
+}
+.pollVoters > span {
+  margin-left: -6px;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+.pollOptMine .pollVoters > span {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.pollVoters small {
+  margin-left: 4px;
+  font-size: 11px;
+}
+.pollCheck {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+}
+.pollOptMine .pollCheck {
+  background: var(--accent-ink);
+  border-color: var(--accent-ink);
+  color: var(--accent);
+}
+.pollAdd {
+  align-self: flex-start;
+  padding: 2px 18px;
+  background: none;
+  color: var(--accent);
+  font: 600 13px var(--f-ui);
+}
+.pollAdd:hover {
+  text-decoration: underline;
+}
+.pollAddForm {
+  display: flex;
+  gap: 6px;
+}
+.pollAddForm .input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  border-radius: 999px;
+}
