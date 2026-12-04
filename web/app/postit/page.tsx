@@ -91,6 +91,9 @@ interface Draft {
   commentsOff?: boolean;
   instagramAccountId?: string | null;
   audio?: string;
+  /** 30-second song preview (Apple Music) and its cover art, set when a song is picked from search */
+  audioPreview?: string;
+  audioArt?: string;
   taggedPeople?: string[];
   taggedProducts?: string[];
   aiLabel?: boolean;
@@ -654,6 +657,8 @@ const ICON_PATHS = {
   search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
   moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+  play: '<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>',
+  pause: '<path d="M8.5 5.5v13"/><path d="M15.5 5.5v13"/>',
 } as const;
 
 function Icon({ name, size = 16 }: { name: keyof typeof ICON_PATHS; size?: number }) {
@@ -2923,8 +2928,9 @@ function PostDetail({
   const [mode, setMode] = useState<"now" | "later">(post.scheduledFor ? "later" : "now");
   const [scheduleAt, setScheduleAt] = useState(() => toDatetimeLocal(post.scheduledFor ?? Date.now() + 60 * 60000));
   const topRef = useRef<HTMLDivElement>(null);
-  const [titleSlot, setTitleSlot] = useState<HTMLElement | null>(null);
-  useEffect(() => setTitleSlot(document.getElementById("insync-top-title")), []);
+  // the post only renders after sign-in on the client, so the top bar's slot already exists
+  const [titleSlot] = useState<HTMLElement | null>(() => (typeof document === "undefined" ? null : document.getElementById("insync-top-title")));
+  useEffect(() => () => songPlayer.stop(), []);
   const voterKey = me.id;
   const members = group.members;
   const threshold = Math.max(1, Math.ceil(members.length / 2));
@@ -3385,7 +3391,169 @@ function StepBar({
   );
 }
 
-const SUGGESTED_AUDIO = ["Golden Hour · JVKE", "Good Days · SZA", "Sunday Best · Surfaces", "Island in the Sun · Weezer", "Electric Feel · MGMT"];
+/* ---------- music: real song search (Apple's public iTunes Search API, 30s previews) ---------- */
+type Song = { id: number; title: string; artist: string; art?: string; preview: string };
+
+async function searchSongs(term: string, signal?: AbortSignal): Promise<Song[]> {
+  const url = `https://itunes.apple.com/search?media=music&entity=song&limit=8&term=${encodeURIComponent(term)}`;
+  const res = await fetch(url, { signal });
+  if (!res.ok) throw new Error(`Search failed (${res.status})`);
+  const json = (await res.json()) as { results?: { trackId: number; trackName: string; artistName: string; artworkUrl100?: string; previewUrl?: string }[] };
+  return (json.results ?? [])
+    .filter((r) => r.previewUrl)
+    .map((r) => ({ id: r.trackId, title: r.trackName, artist: r.artistName, art: r.artworkUrl100, preview: r.previewUrl! }));
+}
+
+/** One audio element for the whole app, so only one song plays at a time. */
+const songPlayer = (() => {
+  let el: HTMLAudioElement | null = null;
+  let current: string | null = null;
+  const subs = new Set<() => void>();
+  const emit = () => subs.forEach((f) => f());
+  const audio = () => {
+    if (!el) {
+      el = new Audio();
+      el.addEventListener("ended", () => {
+        current = null;
+        emit();
+      });
+    }
+    return el;
+  };
+  const stop = () => {
+    el?.pause();
+    current = null;
+    emit();
+  };
+  const play = (url: string) => {
+    const a = audio();
+    if (a.src !== url) a.src = url;
+    a.currentTime = 0;
+    current = url;
+    emit();
+    a.play().catch(() => {
+      if (current === url) stop();
+    });
+  };
+  return {
+    current: () => current,
+    play,
+    stop,
+    toggle: (url: string) => (current === url ? stop() : play(url)),
+    subscribe: (f: () => void) => {
+      subs.add(f);
+      return () => {
+        subs.delete(f);
+      };
+    },
+  };
+})();
+
+function useNowPlaying() {
+  const [now, setNow] = useState<string | null>(null);
+  useEffect(() => songPlayer.subscribe(() => setNow(songPlayer.current())), []);
+  return now;
+}
+
+function MusicPicker({ d, set }: { d: Draft; set: (patch: Partial<Draft>) => void }) {
+  const [query, setQuery] = useState("");
+  const [songs, setSongs] = useState<Song[]>([]);
+  const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
+  const playing = useNowPlaying();
+
+  useEffect(() => {
+    if (d.audio) return;
+    const ctrl = new AbortController();
+    const t = window.setTimeout(() => {
+      setStatus("loading");
+      searchSongs(query.trim() || "feel good pop", ctrl.signal)
+        .then((list) => {
+          setSongs(list);
+          setStatus("idle");
+        })
+        .catch((e) => {
+          if ((e as Error).name !== "AbortError") setStatus("error");
+        });
+    }, query.trim() ? 300 : 0);
+    return () => {
+      ctrl.abort();
+      window.clearTimeout(t);
+    };
+  }, [query, d.audio]);
+
+  // songs picked before search was real only have a name: find their preview once
+  useEffect(() => {
+    if (!d.audio || d.audioPreview) return;
+    const ctrl = new AbortController();
+    searchSongs(d.audio.replace(" · ", " "), ctrl.signal)
+      .then(([hit]) => {
+        if (hit) set({ audioPreview: hit.preview, audioArt: hit.art });
+      })
+      .catch(() => {});
+    return () => ctrl.abort();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [d.audio, d.audioPreview]);
+
+  const pick = (song: Song) => {
+    set({ audio: `${song.title} · ${song.artist}`, audioPreview: song.preview, audioArt: song.art });
+    songPlayer.play(song.preview);
+  };
+  const remove = () => {
+    if (d.audioPreview && songPlayer.current() === d.audioPreview) songPlayer.stop();
+    set({ audio: undefined, audioPreview: undefined, audioArt: undefined });
+  };
+
+  if (d.audio)
+    return (
+      <div className={styles.field}>
+        <div className={styles.song}>
+          {d.audioArt ? <img className={styles.songArt} src={d.audioArt} alt="" /> : <span className={styles.songArt}><Icon name="music" size={16} /></span>}
+          <span className={styles.songText}>
+            <b>{d.audio.split(" · ")[0]}</b>
+            <small>{d.audio.split(" · ").slice(1).join(" · ")}</small>
+          </span>
+          {d.audioPreview && (
+            <button type="button" className={styles.songPlay} onClick={() => songPlayer.toggle(d.audioPreview!)} aria-label={playing === d.audioPreview ? "Pause" : "Play"} title={playing === d.audioPreview ? "Pause" : "Play preview"}>
+              <Icon name={playing === d.audioPreview ? "pause" : "play"} size={16} />
+            </button>
+          )}
+          <button type="button" className={styles.iconClose} onClick={remove} title="Remove song">
+            <Icon name="x" size={13} />
+          </button>
+        </div>
+      </div>
+    );
+
+  return (
+    <div className={styles.field}>
+      <label htmlFor="daudio" className={styles.srOnly}>
+        Search music
+      </label>
+      <input id="daudio" className={styles.input} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search songs or artists" autoComplete="off" />
+      <div className={styles.songList} aria-busy={status === "loading"}>
+        {songs.map((song) => (
+          <div key={song.id} className={styles.song}>
+            {song.art ? <img className={styles.songArt} src={song.art} alt="" /> : <span className={styles.songArt} />}
+            <button type="button" className={styles.songText} onClick={() => pick(song)} title="Add this song">
+              <b>{song.title}</b>
+              <small>{song.artist}</small>
+            </button>
+            <button type="button" className={styles.songPlay} onClick={() => songPlayer.toggle(song.preview)} aria-label={playing === song.preview ? "Pause preview" : "Play preview"} title={playing === song.preview ? "Pause" : "Play preview"}>
+              <Icon name={playing === song.preview ? "pause" : "play"} size={16} />
+            </button>
+            <button type="button" className={styles.songAdd} onClick={() => pick(song)}>
+              Add
+            </button>
+          </div>
+        ))}
+        {status === "loading" && songs.length === 0 && <span className={styles.hint}>Searching…</span>}
+        {status === "error" && <span className={styles.hint}>Couldn’t reach the music search. Check your connection and try again.</span>}
+        {status === "idle" && songs.length === 0 && <span className={styles.hint}>No songs match “{query}”.</span>}
+      </div>
+      <span className={styles.hint}>30-second previews from Apple Music.</span>
+    </div>
+  );
+}
 
 type DraftFieldName = "caption" | "audio" | "people" | "collab" | "products" | "location" | "account" | "audience" | "shareOn" | "more" | "alt";
 
@@ -3406,7 +3574,6 @@ function DraftField({
   onUpdateDraft: (fn: (draft: Draft) => Draft) => void;
   onOpenInstagram: () => void;
 }) {
-  const [audioQuery, setAudioQuery] = useState("");
   const [personInput, setPersonInput] = useState("");
   const [productInput, setProductInput] = useState("");
   const d = post.draft;
@@ -3417,9 +3584,6 @@ function DraftField({
   const accounts = group.instagramAccounts;
   const account = accounts.find((a) => a.id === d.instagramAccountId) ?? accounts[0];
   const locationIdeas = [group.name, "Lawrence, Kansas", "University of Kansas", "Massachusetts Street"].filter((l) => l !== d.location);
-  const audioMatches = audioQuery.trim()
-    ? SUGGESTED_AUDIO.filter((a) => a.toLowerCase().includes(audioQuery.trim().toLowerCase()))
-    : SUGGESTED_AUDIO;
 
   const addPerson = (raw: string) => {
     const h = normalizeHandle(raw);
@@ -3452,35 +3616,7 @@ function DraftField({
         <span className={styles.fieldCount}>{d.caption.length.toLocaleString()}/2,200</span>
       </div>
     );
-  if (field === "audio")
-    return (
-      <div className={styles.field}>
-        <label htmlFor="daudio">
-          <Icon name="music" size={13} /> Audio <span className={styles.fieldNote}>(optional)</span>
-        </label>
-        {d.audio ? (
-          <div className={styles.picked}>
-            <Icon name="music" size={14} />
-            <span>{d.audio}</span>
-            <button type="button" className={styles.iconClose} onClick={() => set({ audio: undefined })} title="Remove audio">
-              <Icon name="x" size={13} />
-            </button>
-          </div>
-        ) : (
-          <>
-            <input id="daudio" className={styles.input} value={audioQuery} onChange={(e) => setAudioQuery(e.target.value)} placeholder="Search music" />
-            <div className={styles.chipRow}>
-              {audioMatches.slice(0, 3).map((a) => (
-                <button key={a} type="button" className={styles.pchip} onClick={() => set({ audio: a })}>
-                  {a}
-                </button>
-              ))}
-              {audioMatches.length === 0 && <span className={styles.hint}>No songs match “{audioQuery}”.</span>}
-            </div>
-          </>
-        )}
-      </div>
-    );
+  if (field === "audio") return <MusicPicker d={d} set={set} />;
   if (field === "people")
     return (
       <div className={styles.field}>
@@ -3945,7 +4081,8 @@ function InstagramPreviewCard({ group, post, slides, handle: handleIn }: { group
   const activeIndex = Math.min(pvIndex, Math.max(0, slides.length - 1));
   const handle = (handleIn ?? primaryHandle(group)).replace(/^@/, "");
   const d = post.draft;
-  const sub = [d.location, d.audio && `♪ ${d.audio}`].filter(Boolean) as string[];
+  const sub = [d.location, !d.audioPreview && d.audio && `♪ ${d.audio}`].filter(Boolean) as string[];
+  const playing = useNowPlaying();
 
   return (
     <div className={styles.pvCard}>
@@ -3958,6 +4095,12 @@ function InstagramPreviewCard({ group, post, slides, handle: handleIn }: { group
           {sub.map((s) => (
             <small key={s}>{s}</small>
           ))}
+          {d.audio && d.audioPreview && (
+            <button type="button" className={styles.pvSong} onClick={() => songPlayer.toggle(d.audioPreview!)} title={playing === d.audioPreview ? "Pause" : "Play song"}>
+              <Icon name={playing === d.audioPreview ? "pause" : "play"} size={10} />
+              <span>{d.audio}</span>
+            </button>
+          )}
         </span>
       </div>
       <div className={styles.pvImage}>

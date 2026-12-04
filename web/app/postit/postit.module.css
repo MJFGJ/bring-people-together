@@ -4685,3 +4685,110 @@
     padding-bottom: 80px;
   }
 }
+
+/* Add music: real song search with 30-second previews */
+.songList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 300px;
+  overflow-y: auto;
+  margin: 8px 0 4px;
+}
+.song {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 6px 8px 6px 6px;
+  border-radius: 12px;
+}
+.songList .song:hover {
+  background: var(--surface-2);
+}
+.field > .song {
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+}
+.songArt {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: var(--surface-2);
+  color: var(--ink-3);
+}
+.songText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  text-align: left;
+  background: none;
+  color: var(--ink);
+}
+.songText b,
+.songText small {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.songText b {
+  font: 500 14px var(--f-ui);
+}
+.songText small {
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+.songPlay {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--pill);
+  color: var(--pill-ink);
+  transition: transform 0.12s;
+}
+.songPlay:active {
+  transform: scale(0.92);
+}
+.songAdd {
+  flex: none;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  background: none;
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 13px;
+}
+.songAdd:hover {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.pvSong {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  padding: 0;
+  background: none;
+  color: var(--ink-2);
+  font-size: 11.5px;
+}
+.pvSong span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pvSong:hover {
+  color: var(--ink);
+}
