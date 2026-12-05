@@ -3,9 +3,10 @@
 
 export type PostitPresence = { id: string; name: string; color: string };
 
-// Which post + step of the post flow (Photos/Edit/Details/Review) a client is
-// looking at, so cursors only surface to teammates on that same screen.
-export type PostitLocation = { postId: string; step: number } | null;
+// Which top-level screen (and, within a post, which post + step of the
+// Photos/Edit/Details/Review flow) a client is looking at, so cursors only
+// surface to teammates viewing that same screen.
+export type PostitLocation = { screen: string; postId?: string; step?: number } | null;
 
 export type PostitClientMessage =
   | { type: "join"; name: string; color: string }
