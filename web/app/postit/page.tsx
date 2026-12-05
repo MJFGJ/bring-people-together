@@ -1449,7 +1449,7 @@ function SignupScreen({ onSignUp }: { onSignUp: (name: string, email: string, us
   };
 
   return (
-    <div className={styles.loginWrap}>
+    <div className={`${styles.loginWrap} ${styles.loginWrapGroups}`}>
       <div className={styles.loginIntro}>
         <div className={styles.wm}>
           <Logo variant="wordmark" height={64} />
