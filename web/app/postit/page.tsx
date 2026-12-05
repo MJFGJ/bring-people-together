@@ -1333,6 +1333,8 @@ export default function PostitPage() {
           onSignOut={handleSignOut}
           onDeleteGroup={handleDeleteGroup}
           onUpdateProfile={handleUpdateProfile}
+          theme={theme}
+          onToggleTheme={toggleTheme}
         />
       )}
 
@@ -1516,6 +1518,8 @@ function GroupPicker({
   onSignOut,
   onDeleteGroup,
   onUpdateProfile,
+  theme,
+  onToggleTheme,
 }: {
   user: CurrentUser;
   groups: Group[];
@@ -1527,10 +1531,13 @@ function GroupPicker({
   onSignOut: () => void;
   onDeleteGroup: (id: string) => void;
   onUpdateProfile: (fn: (u: CurrentUser) => CurrentUser) => void;
+  theme: "dark" | "light";
+  onToggleTheme: () => void;
 }) {
   const first = user.name.trim().split(/\s+/)[0] || user.name;
   const [query, setQuery] = useState("");
   const [editingProfile, setEditingProfile] = useState(false);
+  const [connectingInstagram, setConnectingInstagram] = useState(false);
   const filtered = groups.filter((g) => g.name.toLowerCase().includes(query.trim().toLowerCase()));
   return (
     <div className={`${styles.loginWrap} ${styles.loginWrapGroups}`}>
@@ -1542,46 +1549,93 @@ function GroupPicker({
           <div className={styles.homeGreetRow}>
             <Avatar name={user.name} color={user.color} size="xl" />
             <b className={styles.homeGreetName}>Hi {first}!</b>
-            <button type="button" className={styles.iconClose} title="Edit profile" aria-label="Edit profile" aria-pressed={editingProfile} onClick={() => setEditingProfile((v) => !v)}>
+            <button
+              type="button"
+              className={styles.iconClose}
+              title="Edit profile"
+              aria-label="Edit profile"
+              aria-pressed={editingProfile}
+              onClick={() => {
+                setEditingProfile((v) => !v);
+                setConnectingInstagram(false);
+              }}
+            >
               <Icon name={editingProfile ? "x" : "edit"} size={14} />
             </button>
           </div>
           {editingProfile ? (
-            <div className={styles.profileEditor}>
-              <div className={styles.field}>
-                <label htmlFor="pName">Name</label>
-                <input id="pName" className={styles.input} value={user.name} onChange={(e) => onUpdateProfile((u) => ({ ...u, name: e.target.value }))} />
-              </div>
-              <div className={styles.field}>
-                <label htmlFor="pUsername">
-                  Username <span className={styles.fieldNote}>(optional)</span>
-                </label>
-                <input id="pUsername" className={styles.input} value={user.username} onChange={(e) => onUpdateProfile((u) => ({ ...u, username: e.target.value }))} />
-              </div>
-              <div className={styles.field}>
-                <label htmlFor="pEmail">
-                  Email <span className={styles.fieldNote}>(optional)</span>
-                </label>
-                <input id="pEmail" type="email" className={styles.input} value={user.email} onChange={(e) => onUpdateProfile((u) => ({ ...u, email: e.target.value }))} />
-              </div>
-              <div className={styles.field}>
-                <label>Color</label>
-                <div className={styles.colorSwatchRow}>
-                  {PROFILE_COLORS.map((c) => (
-                    <button
-                      key={c}
-                      type="button"
-                      className={`${styles.colorSwatch} ${user.color === c ? styles.colorSwatchOn : ""}`}
-                      style={{ "--c": c } as CSSProperties}
-                      title="Set profile color"
-                      aria-label={`Set profile color ${c}`}
-                      aria-pressed={user.color === c}
-                      onClick={() => onUpdateProfile((u) => ({ ...u, color: c }))}
-                    />
-                  ))}
+            connectingInstagram ? (
+              <ConnectInstagram
+                intro="Connect your personal account so teammates can tag and credit you. You can skip this and do it later from your profile."
+                onConnect={(h) => {
+                  onUpdateProfile((u) => ({ ...u, instagram: h }));
+                  setConnectingInstagram(false);
+                }}
+                onCancel={() => setConnectingInstagram(false)}
+              />
+            ) : (
+              <div className={styles.profileEditor}>
+                <div className={styles.field}>
+                  <label htmlFor="pName">Name</label>
+                  <input id="pName" className={styles.input} value={user.name} onChange={(e) => onUpdateProfile((u) => ({ ...u, name: e.target.value }))} />
+                </div>
+                <div className={styles.field}>
+                  <label htmlFor="pUsername">
+                    Username <span className={styles.fieldNote}>(optional)</span>
+                  </label>
+                  <input id="pUsername" className={styles.input} value={user.username} onChange={(e) => onUpdateProfile((u) => ({ ...u, username: e.target.value }))} />
+                </div>
+                <div className={styles.field}>
+                  <label htmlFor="pEmail">
+                    Email <span className={styles.fieldNote}>(optional)</span>
+                  </label>
+                  <input id="pEmail" type="email" className={styles.input} value={user.email} onChange={(e) => onUpdateProfile((u) => ({ ...u, email: e.target.value }))} />
+                </div>
+                <div className={styles.field}>
+                  <label>Instagram</label>
+                  {user.instagram ? (
+                    <div className={styles.igRow}>
+                      <span className={`${styles.chip} ${styles.igChip}`}>
+                        <Icon name="instagram" size={12} /> {user.instagram}
+                        <button type="button" onClick={() => onUpdateProfile((u) => ({ ...u, instagram: undefined }))} title="Disconnect">
+                          <Icon name="x" size={11} />
+                        </button>
+                      </span>
+                      <button type="button" className={styles.btnGhost2} onClick={() => setConnectingInstagram(true)}>
+                        Change
+                      </button>
+                    </div>
+                  ) : (
+                    <button type="button" className={styles.btnSm} onClick={() => setConnectingInstagram(true)}>
+                      <Icon name="instagram" size={14} /> Connect Instagram
+                    </button>
+                  )}
+                </div>
+                <div className={styles.field}>
+                  <label>Color</label>
+                  <div className={styles.colorSwatchRow}>
+                    {PROFILE_COLORS.map((c) => (
+                      <button
+                        key={c}
+                        type="button"
+                        className={`${styles.colorSwatch} ${user.color === c ? styles.colorSwatchOn : ""}`}
+                        style={{ "--c": c } as CSSProperties}
+                        title="Set profile color"
+                        aria-label={`Set profile color ${c}`}
+                        aria-pressed={user.color === c}
+                        onClick={() => onUpdateProfile((u) => ({ ...u, color: c }))}
+                      />
+                    ))}
+                  </div>
+                </div>
+                <div className={styles.field}>
+                  <label>Appearance</label>
+                  <button type="button" className={styles.btnGhost2} onClick={onToggleTheme}>
+                    <Icon name={theme === "dark" ? "moon" : "sun"} size={14} /> {theme === "dark" ? "Dark" : "Light"} mode
+                  </button>
                 </div>
               </div>
-            </div>
+            )
           ) : (
             <>
               <p>You can belong to more than one group. Each group manages its own team and posts to its own linked Instagram accounts.</p>
