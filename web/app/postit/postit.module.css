@@ -118,7 +118,7 @@
   transform: translateY(-0.05em) rotate(8deg);
 }
 .loginIntro {
-  background: var(--accent);
+  background: color-mix(in srgb, var(--accent) 55%, #ffffff);
   border-radius: 24px;
   padding: 48px 40px;
   display: flex;
@@ -195,6 +195,12 @@
 }
 .loginIntro .signOutLink:hover {
   color: #171717;
+}
+.loginIntro .field label {
+  color: rgba(23, 23, 23, 0.68);
+}
+.loginIntro .fieldNote {
+  color: rgba(23, 23, 23, 0.5);
 }
 .loginCard {
   background: var(--surface);
