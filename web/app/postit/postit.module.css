@@ -403,7 +403,7 @@
 .groupIcon {
   width: 44px;
   height: 44px;
-  border-radius: 12px;
+  border-radius: 50%;
   background: var(--c);
   color: #fff;
   display: grid;
@@ -3313,7 +3313,8 @@
   font-size: 13px;
 }
 .groupCard {
-  border-radius: 16px;
+  border-radius: 999px;
+  background: var(--surface-2);
 }
 
 /* ---------- top bar ---------- */
