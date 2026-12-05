@@ -3263,6 +3263,10 @@ function PostDetail({
               </span>
             </div>
             <div className={`${styles.carouselGrid} ${slidesDragOver ? styles.slideDropOver : ""}`}>
+              <div className={styles.dropHere}>
+                <Icon name="plus" size={20} />
+                {slides.length === 0 && <span>Drag a photo here to add it</span>}
+              </div>
               {slides.map((photo) => {
                 const voteMap = post.draft.votes[photo.id] ?? {};
                 const ups = Object.values(voteMap).filter((v) => v === "up").length;
@@ -3309,7 +3313,6 @@ function PostDetail({
                   </div>
                 );
               })}
-              {slides.length === 0 && <div className={styles.dropHere}>Thumbs up a photo to add it</div>}
             </div>
           </section>
         </div>

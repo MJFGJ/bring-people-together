@@ -1903,12 +1903,17 @@
   border: 1px dashed var(--line);
   border-radius: 10px;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   text-align: center;
   color: var(--ink-3);
   font-size: 12px;
   padding: 10px;
+}
+.dropHere svg {
+  opacity: 0.6;
 }
 
 @media (max-width: 900px) {
