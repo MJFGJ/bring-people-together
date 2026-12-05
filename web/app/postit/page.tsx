@@ -1462,7 +1462,10 @@ function SignupScreen({ onSignUp }: { onSignUp: (name: string, email: string, us
           <p className={styles.proto}>Prototype for user testing — nothing you type is sent anywhere.</p>
         </div>
       </div>
-      <form className={styles.loginCard} onSubmit={submit}>
+      <form className={`${styles.loginCard} ${styles.loginCardCenter}`} onSubmit={submit}>
+        <div className={styles.loginLogo}>
+          <Logo variant="mark" height={48} />
+        </div>
         <h2>Jump in</h2>
         <p className={styles.sub}>Just your name gets you in. Email and a username are optional — add them if you want.</p>
         <div className={styles.field}>
