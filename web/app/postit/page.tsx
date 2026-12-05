@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { usePartySocket } from "partysocket/react";
 import styles from "./postit.module.css";
@@ -189,6 +189,7 @@ interface ChatMessage {
   text: string;
   /** a poll, like iMessage's: anyone can vote (one choice each) or add a choice */
   poll?: { options: PollOption[] };
+  pinned?: boolean;
 }
 
 interface PollOption {
@@ -219,27 +220,6 @@ interface InstagramAccount {
 interface MediaFolder {
   id: string;
   name: string;
-}
-
-interface ScreenComment {
-  id: string;
-  screenKey: string;
-  anchor: "main" | "fixed";
-  x: number;
-  y: number;
-  text: string;
-  authorId: string;
-  authorName: string;
-  authorColor: string;
-  at: number;
-}
-
-interface CommentDraft {
-  screenKey: string;
-  anchor: "main" | "fixed";
-  x: number;
-  y: number;
-  text: string;
 }
 
 interface GroupInvite {
@@ -275,7 +255,6 @@ interface Group {
   folders: MediaFolder[];
   posts: PostCard[];
   chat: ChatMessage[];
-  comments?: ScreenComment[];
   // Groups created after invites were added are private: only members and
   // people with a pending invite can see them. Older/demo groups stay open.
   inviteOnly?: boolean;
@@ -1243,8 +1222,8 @@ export default function PostitPage() {
     handleUpdateDraft(postId, (draft) => (draft.slideIds.includes(photoId) ? draft : { ...draft, slideIds: [...draft.slideIds, photoId] }));
   };
 
-  const handleUpdateComments = (groupId: string, fn: (comments: ScreenComment[]) => ScreenComment[]) => {
-    updateGroup(groupId, (g) => ({ ...g, comments: fn(g.comments ?? []) }));
+  const handleTogglePinMessage = (groupId: string, msgId: string) => {
+    updateGroup(groupId, (g) => ({ ...g, chat: g.chat.map((m) => (m.id === msgId ? { ...m, pinned: !m.pinned } : m)) }));
   };
 
   const handleSendChat = (groupId: string, text: string) => {
@@ -1402,7 +1381,7 @@ export default function PostitPage() {
           onDeletePost={(postId) => handleDeletePost(activeGroup.id, postId)}
           onSendChat={(text) => handleSendChat(activeGroup.id, text)}
           onPoll={(op) => handlePoll(activeGroup.id, op)}
-          onUpdateComments={(fn) => handleUpdateComments(activeGroup.id, fn)}
+          onTogglePin={(msgId) => handleTogglePinMessage(activeGroup.id, msgId)}
         />
       )}
 
@@ -2154,7 +2133,7 @@ function AppShell({
   onDeletePost,
   onSendChat,
   onPoll,
-  onUpdateComments,
+  onTogglePin,
   recent,
   onReorderFeed,
 }: {
@@ -2191,7 +2170,7 @@ function AppShell({
   onDeletePost: (postId: string) => void;
   onSendChat: (text: string) => void;
   onPoll: (op: PollOp) => void;
-  onUpdateComments: (fn: (comments: ScreenComment[]) => ScreenComment[]) => void;
+  onTogglePin: (msgId: string) => void;
 }) {
   const members = group.members;
   const first = user.name.trim().split(/\s+/)[0] || user.name;
@@ -2233,55 +2212,6 @@ function AppShell({
     })),
   ];
   const lastCursorSent = useRef(0);
-
-  const mainRef = useRef<HTMLElement>(null);
-  const [commenting, setCommenting] = useState(false);
-  const [commentDraft, setCommentDraft] = useState<CommentDraft | null>(null);
-  const screenKey = screen === "post" && activePostId ? `post:${activePostId}` : screen;
-  const screenComments = (group.comments ?? []).filter((c) => c.screenKey === screenKey);
-  const draftHere = commentDraft?.screenKey === screenKey ? commentDraft : null;
-
-  useEffect(() => {
-    if (!commenting) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setCommenting(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [commenting]);
-
-  const placeComment = (e: ReactMouseEvent) => {
-    setCommenting(false);
-    const m = mainRef.current;
-    const r = m?.getBoundingClientRect();
-    if (m && r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
-      setCommentDraft({ screenKey, anchor: "main", x: Math.round(e.clientX - r.left + m.scrollLeft), y: Math.round(e.clientY - r.top + m.scrollTop), text: "" });
-    } else {
-      setCommentDraft({ screenKey, anchor: "fixed", x: Math.round(e.clientX), y: Math.round(e.clientY), text: "" });
-    }
-  };
-  const saveComment = () => {
-    if (!commentDraft || !commentDraft.text.trim()) return;
-    const c: ScreenComment = {
-      ...commentDraft,
-      text: commentDraft.text.trim(),
-      id: `cmt-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
-      authorId: user.id,
-      authorName: user.name,
-      authorColor: user.color,
-      at: Date.now(),
-    };
-    onUpdateComments((list) => [...list, c]);
-    setCommentDraft(null);
-  };
-  const commentLayerProps = {
-    meId: user.id,
-    onDelete: (id: string) => onUpdateComments((list) => list.filter((c) => c.id !== id)),
-    onDraftText: (text: string) => setCommentDraft((d) => (d ? { ...d, text } : d)),
-    onSave: saveComment,
-    onCancel: () => setCommentDraft(null),
-  };
-  const mainWidth = mainRef.current?.clientWidth ?? 1000;
 
   const cursorSocket = usePartySocket({
     host: process.env.NEXT_PUBLIC_PARTYKIT_HOST ?? "localhost:8788",
@@ -2423,14 +2353,7 @@ function AppShell({
           </button>
         </nav>
 
-        <main ref={mainRef} className={styles.main}>
-          <CommentLayer
-            comments={screenComments.filter((c) => c.anchor === "main")}
-            draft={draftHere?.anchor === "main" ? draftHere : null}
-            fixed={false}
-            flipX={mainWidth - 300}
-            {...commentLayerProps}
-          />
+        <main className={styles.main}>
           {screen === "posts" && (
             <PostsGrid
               recent={recent}
@@ -2488,7 +2411,7 @@ function AppShell({
         </main>
       </div>
 
-      <ChatBubble key={group.id} group={group} meId={user.id} onSend={onSendChat} onPoll={onPoll} />
+      <ChatBubble key={group.id} group={group} meId={user.id} onSend={onSendChat} onPoll={onPoll} onTogglePin={onTogglePin} />
 
       {feedOpen && (
         <FeedPlanner
@@ -2512,36 +2435,6 @@ function AppShell({
         />
       )}
 
-      <CommentLayer
-        comments={screenComments.filter((c) => c.anchor === "fixed")}
-        draft={draftHere?.anchor === "fixed" ? draftHere : null}
-        fixed
-        flipX={(typeof window !== "undefined" ? window.innerWidth : 1400) - 300}
-        {...commentLayerProps}
-      />
-
-      {commenting && (
-        <div className={styles.cPlacing} onClick={placeComment}>
-          <div className={styles.cPlacingHint}>
-            <Icon name="quote" size={14} /> Click anywhere to leave a comment · Esc to cancel
-          </div>
-        </div>
-      )}
-
-      <button
-        type="button"
-        className={`${styles.commentFab} ${commenting ? styles.commentFabOn : ""}`}
-        onClick={() => {
-          setCommentDraft(null);
-          setCommenting((v) => !v);
-        }}
-        title={commenting ? "Cancel comment" : "Add a comment"}
-        aria-pressed={commenting}
-      >
-        <Icon name={commenting ? "x" : "quote"} size={20} />
-        {screenComments.length > 0 && !commenting && <span className={styles.chatBadge}>{screenComments.length}</span>}
-      </button>
-
       {liveCursors && (
         <div className={styles.cursorLayer}>
           {Object.entries(cursors).map(([id, c]) => (
@@ -2560,90 +2453,21 @@ function AppShell({
   );
 }
 
-function CommentLayer({
-  comments,
-  draft,
-  fixed,
-  flipX,
-  meId,
-  onDelete,
-  onDraftText,
-  onSave,
-  onCancel,
-}: {
-  comments: ScreenComment[];
-  draft: CommentDraft | null;
-  fixed: boolean;
-  flipX: number;
-  meId: string;
-  onDelete: (id: string) => void;
-  onDraftText: (text: string) => void;
-  onSave: () => void;
-  onCancel: () => void;
-}) {
-  if (comments.length === 0 && !draft) return null;
-  return (
-    <div className={fixed ? styles.cLayerFixed : styles.cLayer}>
-      {comments.map((c) => (
-        <div key={c.id} className={`${styles.cPin} ${c.x > flipX ? styles.cPinFlip : ""}`} style={{ left: c.x, top: c.y }}>
-          <button type="button" className={styles.cDot} style={{ background: c.authorColor }} aria-label={`Comment from ${c.authorName}`}>
-            <Icon name="quote" size={13} />
-          </button>
-          <div className={styles.cCard}>
-            <div className={styles.cCardHead}>
-              <span className={styles.cAuthorDot} style={{ background: c.authorColor }} />
-              <b>{c.authorId === meId ? "You" : c.authorName}</b>
-              <span className={styles.hint}>{timeAgo(c.at)}</span>
-              <button type="button" className={styles.cIconBtn} onClick={() => onDelete(c.id)} title="Delete comment" aria-label="Delete comment">
-                <Icon name="x" size={14} />
-              </button>
-            </div>
-            <p className={styles.cText}>{c.text}</p>
-          </div>
-        </div>
-      ))}
-      {draft && (
-        <div className={`${styles.cPin} ${styles.cPinOpen} ${draft.x > flipX ? styles.cPinFlip : ""}`} style={{ left: draft.x, top: draft.y }}>
-          <span className={styles.cDot}>
-            <Icon name="quote" size={13} />
-          </span>
-          <form
-            className={styles.cCard}
-            onSubmit={(e) => {
-              e.preventDefault();
-              onSave();
-            }}
-          >
-            <textarea
-              className={styles.cInput}
-              value={draft.text}
-              autoFocus
-              onChange={(e) => onDraftText(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey) {
-                  e.preventDefault();
-                  onSave();
-                } else if (e.key === "Escape") onCancel();
-              }}
-              placeholder="Add a comment…"
-              aria-label="Comment text"
-            />
-            <div className={styles.cDraftActions}>
-              <button type="button" className={styles.cIconBtn} onClick={onCancel} title="Cancel" aria-label="Cancel comment">
-                <Icon name="x" size={15} />
-              </button>
-              <button type="submit" className={styles.cSave} disabled={!draft.text.trim()} title="Save comment" aria-label="Save comment">
-                <Icon name="check" size={15} />
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
-    </div>
-  );
-}
 
-function ChatBubble({ group, meId, onSend, onPoll }: { group: Group; meId: string; onSend: (text: string) => void; onPoll: (op: PollOp) => void }) {
+function ChatBubble({
+  group,
+  meId,
+  onSend,
+  onPoll,
+  onTogglePin,
+}: {
+  group: Group;
+  meId: string;
+  onSend: (text: string) => void;
+  onPoll: (op: PollOp) => void;
+  onTogglePin: (msgId: string) => void;
+}) {
+  const pinned = group.chat.filter((m) => m.pinned);
   const [open, setOpen] = useState(false);
   const [seenCount, setSeenCount] = useState(group.chat.length);
   const [text, setText] = useState("");
@@ -2712,6 +2536,20 @@ function ChatBubble({ group, meId, onSend, onPoll }: { group: Group; meId: strin
               <Icon name="x" size={16} />
             </button>
           </div>
+          {pinned.length > 0 && (
+            <div className={styles.chatPinnedBar}>
+              {pinned.map((m) => (
+                <div key={m.id} className={styles.chatPinnedItem}>
+                  <Icon name="pin" size={12} />
+                  <b>{m.authorId === meId ? "You" : m.authorName}</b>
+                  <span className={styles.chatPinnedText}>{m.text || "Poll"}</span>
+                  <button type="button" className={styles.chatPinnedUnpin} onClick={() => onTogglePin(m.id)} title="Unpin message" aria-label="Unpin message">
+                    <Icon name="x" size={12} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
           <div ref={listRef} className={styles.chatPopupList}>
             {group.chat.length === 0 ? (
               <p className={styles.hint}>No messages yet. Say hello.</p>
@@ -2723,6 +2561,15 @@ function ChatBubble({ group, meId, onSend, onPoll }: { group: Group; meId: strin
                     <div className={styles.chatPopupMeta}>
                       <b>{m.authorId === meId ? "You" : m.authorName}</b>
                       <span className={styles.hint}>{timeAgo(m.at)}</span>
+                      <button
+                        type="button"
+                        className={`${styles.chatPinBtn} ${m.pinned ? styles.chatPinBtnOn : ""}`}
+                        onClick={() => onTogglePin(m.id)}
+                        title={m.pinned ? "Unpin message" : "Pin message"}
+                        aria-label={m.pinned ? "Unpin message" : "Pin message"}
+                      >
+                        <Icon name="pin" size={12} />
+                      </button>
                     </div>
                     {m.text && <p>{m.text}</p>}
                     {m.poll && <ChatPoll msg={m} group={group} meId={meId} onPoll={onPoll} />}
