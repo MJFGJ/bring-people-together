@@ -581,6 +581,18 @@
 .memberRow .input {
   height: 36px;
 }
+.memberEditor > .btnGhost {
+  height: 52px;
+  border-radius: 999px;
+  border-width: 2px;
+  background: var(--surface-2);
+  font-size: 15px;
+  font-weight: 600;
+}
+.memberEditor > .btnGhost:hover {
+  background: var(--surface-2);
+  border-color: var(--ink-3);
+}
 .chipRow {
   display: flex;
   flex-wrap: wrap;
@@ -4034,6 +4046,7 @@
   height: 48px;
   margin: 0;
   padding: 0 20px;
+  border-radius: 999px;
   font-size: 15px;
   white-space: nowrap;
 }
