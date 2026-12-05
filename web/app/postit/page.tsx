@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type R
 import { createPortal } from "react-dom";
 import { usePartySocket } from "partysocket/react";
 import styles from "./postit.module.css";
-import type { PostitServerMessage } from "@/lib/postitRealtimeTypes";
+import type { PostitLocation, PostitServerMessage } from "@/lib/postitRealtimeTypes";
 import { ConnectInstagram, EditStep, EditedPhoto, FeedPlanner, Logo, PhotoStrip, PublishModal, resolveRatio, type FeedTile, type PhotoEdit, type RatioMode } from "./insync";
 
 type Role = "admin" | "member";
@@ -2233,7 +2233,9 @@ function AppShell({
   const isAdmin = isMasterAdmin(user) || group.members.find((m) => m.id === user.id)?.role === "admin";
   const canPost = group.instagramAccounts.length > 0;
 
-  const [cursors, setCursors] = useState<Record<string, { x: number; y: number; color: string; name: string }>>({});
+  const [cursors, setCursors] = useState<Record<string, { x: number; y: number; color: string; name: string; location: PostitLocation }>>({});
+  const [myLocation, setMyLocation] = useState<PostitLocation>(null);
+  const lastMousePos = useRef({ x: 0, y: 0 });
   const [feedOpen, setFeedOpen] = useState(false);
   const [feedAccountId, setFeedAccountId] = useState<string | null>(null);
   const feedAccount = group.instagramAccounts.find((a) => a.id === feedAccountId) ?? group.instagramAccounts[0];
@@ -2286,7 +2288,10 @@ function AppShell({
           return next;
         });
       } else if (msg.type === "cursor") {
-        setCursors((prev) => ({ ...prev, [msg.playerId]: { x: msg.x, y: msg.y, color: msg.color, name: msg.name } }));
+        setCursors((prev) => ({
+          ...prev,
+          [msg.playerId]: { x: msg.x, y: msg.y, color: msg.color, name: msg.name, location: msg.location },
+        }));
       }
     },
   });
@@ -2294,14 +2299,22 @@ function AppShell({
   useEffect(() => {
     if (!liveCursors) return;
     const handleMove = (e: MouseEvent) => {
+      lastMousePos.current = { x: e.clientX, y: e.clientY };
       const now = Date.now();
       if (now - lastCursorSent.current < 40) return;
       lastCursorSent.current = now;
-      cursorSocket.send(JSON.stringify({ type: "cursor", x: e.clientX, y: e.clientY }));
+      cursorSocket.send(JSON.stringify({ type: "cursor", x: e.clientX, y: e.clientY, location: myLocation }));
     };
     window.addEventListener("mousemove", handleMove);
     return () => window.removeEventListener("mousemove", handleMove);
-  }, [liveCursors, cursorSocket]);
+  }, [liveCursors, cursorSocket, myLocation]);
+
+  // Re-announce position as soon as the step/post changes, so teammates
+  // don't wait for the next mouse move to see you appear or disappear.
+  useEffect(() => {
+    if (!liveCursors) return;
+    cursorSocket.send(JSON.stringify({ type: "cursor", x: lastMousePos.current.x, y: lastMousePos.current.y, location: myLocation }));
+  }, [liveCursors, cursorSocket, myLocation]);
 
   const handleToggleLiveCursors = () => {
     if (liveCursors) setCursors({});
@@ -2461,6 +2474,7 @@ function AppShell({
               onDropPhoto={(photoId) => onDropPhotoOnPost(activePost.id, photoId)}
               onOpenInstagram={onOpenInstagram}
               onBack={onOpenPosts}
+              onLocationChange={setMyLocation}
             />
           )}
         </main>
@@ -2492,16 +2506,18 @@ function AppShell({
 
       {liveCursors && (
         <div className={styles.cursorLayer}>
-          {Object.entries(cursors).map(([id, c]) => (
-            <div key={id} className={styles.remoteCursor} style={{ left: c.x, top: c.y }}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill={c.color} stroke="#fff" strokeWidth={1.2}>
-                <path d="M4 4l7.07 17 2.51-7.39L21 11.07z" />
-              </svg>
-              <span className={styles.remoteCursorLabel} style={{ background: c.color }}>
-                {c.name}
-              </span>
-            </div>
-          ))}
+          {Object.entries(cursors)
+            .filter(([, c]) => myLocation && c.location && c.location.postId === myLocation.postId && c.location.step === myLocation.step)
+            .map(([id, c]) => (
+              <div key={id} className={styles.remoteCursor} style={{ left: c.x, top: c.y }}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill={c.color} stroke="#fff" strokeWidth={1.2}>
+                  <path d="M4 4l7.07 17 2.51-7.39L21 11.07z" />
+                </svg>
+                <span className={styles.remoteCursorLabel} style={{ background: c.color }}>
+                  {c.name}
+                </span>
+              </div>
+            ))}
         </div>
       )}
     </div>
@@ -2994,6 +3010,7 @@ function PostDetail({
   onDropPhoto,
   onOpenInstagram,
   onBack,
+  onLocationChange,
 }: {
   onBack: () => void;
   group: Group;
@@ -3007,12 +3024,17 @@ function PostDetail({
   onSchedule: (scheduledFor: number) => void;
   onDropPhoto: (photoId: string) => void;
   onOpenInstagram: () => void;
+  onLocationChange: (location: PostitLocation) => void;
 }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [slidesDragOver, setSlidesDragOver] = useState(false);
   const [dragOverSlideId, setDragOverSlideId] = useState<string | null>(null);
   const [step, setStep] = useState<PostStep>(post.posted ? 3 : 0);
   const [maxStep, setMaxStep] = useState<PostStep>(post.posted ? 3 : 0);
+  useEffect(() => {
+    onLocationChange({ postId: post.id, step });
+  }, [post.id, step, onLocationChange]);
+  useEffect(() => () => onLocationChange(null), [onLocationChange]);
   const [publishing, setPublishing] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [mode, setMode] = useState<"now" | "later">(post.scheduledFor ? "later" : "now");

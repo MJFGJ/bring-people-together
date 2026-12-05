@@ -250,7 +250,15 @@ export class PostitRoom extends Server {
       const player = this.players.get(connection.id);
       if (!player) return;
       this.broadcast(
-        JSON.stringify({ type: "cursor", playerId: connection.id, x: msg.x, y: msg.y, color: player.color, name: player.name }),
+        JSON.stringify({
+          type: "cursor",
+          playerId: connection.id,
+          x: msg.x,
+          y: msg.y,
+          color: player.color,
+          name: player.name,
+          location: msg.location,
+        }),
         [connection.id]
       );
     }
