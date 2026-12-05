@@ -149,6 +149,35 @@
   font-size: 28px;
   color: #171717;
 }
+.profileEditor {
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 400px;
+}
+.colorSwatchRow {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.colorSwatch {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--c);
+  border: 1px solid var(--line);
+  flex: none;
+  /* inset ring keeps the circle defined even when --c matches the backdrop (e.g. the brand pink) */
+  box-shadow: inset 0 0 0 1px rgba(55, 2, 60, 0.22), 0 0 0 2px transparent;
+  transition: box-shadow 0.15s, transform 0.15s;
+}
+.colorSwatch:hover {
+  transform: scale(1.08);
+}
+.colorSwatchOn {
+  box-shadow: inset 0 0 0 1px rgba(55, 2, 60, 0.22), 0 0 0 2px var(--surface), 0 0 0 4px var(--ink);
+}
 .loginIntro p {
   font-size: 18px;
   color: rgba(23, 23, 23, 0.72);

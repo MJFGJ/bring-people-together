@@ -654,6 +654,7 @@ const ICON_PATHS = {
   play: '<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>',
   pause: '<path d="M8.5 5.5v13"/><path d="M15.5 5.5v13"/>',
   poll: '<path d="M10 6h10"/><path d="M10 12h10"/><path d="M10 18h10"/><circle cx="5" cy="6" r="1.6"/><circle cx="5" cy="12" r="1.6"/><circle cx="5" cy="18" r="1.6"/>',
+  edit: '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>',
 } as const;
 
 function Icon({ name, size = 16 }: { name: keyof typeof ICON_PATHS; size?: number }) {
@@ -1009,6 +1010,10 @@ export default function PostitPage() {
     pushToast(`Deleted <em>${group.name}</em>.`);
   };
 
+  const handleUpdateProfile = (fn: (u: CurrentUser) => CurrentUser) => {
+    setUser((u) => (u ? fn(u) : u));
+  };
+
   const handleSaveMembers = (groupId: string, nextMembers: Member[], nextInvites: GroupInvite[]) => {
     const group = groups.find((g) => g.id === groupId);
     if (!group) return;
@@ -1327,6 +1332,7 @@ export default function PostitPage() {
           onJoinWithCode={() => setJoiningWithCode(true)}
           onSignOut={handleSignOut}
           onDeleteGroup={handleDeleteGroup}
+          onUpdateProfile={handleUpdateProfile}
         />
       )}
 
@@ -1496,6 +1502,9 @@ function ConnectInstagramScreen({ onFinish }: { onFinish: (instagram?: string) =
   );
 }
 
+// Dusty, muted tones that sit within the app's own pink/plum palette instead of a vivid rainbow.
+const PROFILE_COLORS = ["#c7537b", "#37023c", "#e8b4c8", "#d98fa3", "#a98a9c", "#d9b8a3", "#c9a66b", "#b3dec1", "#e5fcf5"];
+
 function GroupPicker({
   user,
   groups,
@@ -1506,6 +1515,7 @@ function GroupPicker({
   onJoinWithCode,
   onSignOut,
   onDeleteGroup,
+  onUpdateProfile,
 }: {
   user: CurrentUser;
   groups: Group[];
@@ -1516,9 +1526,11 @@ function GroupPicker({
   onJoinWithCode: () => void;
   onSignOut: () => void;
   onDeleteGroup: (id: string) => void;
+  onUpdateProfile: (fn: (u: CurrentUser) => CurrentUser) => void;
 }) {
   const first = user.name.trim().split(/\s+/)[0] || user.name;
   const [query, setQuery] = useState("");
+  const [editingProfile, setEditingProfile] = useState(false);
   const filtered = groups.filter((g) => g.name.toLowerCase().includes(query.trim().toLowerCase()));
   return (
     <div className={`${styles.loginWrap} ${styles.loginWrapGroups}`}>
@@ -1530,15 +1542,58 @@ function GroupPicker({
           <div className={styles.homeGreetRow}>
             <Avatar name={user.name} color={user.color} size="xl" />
             <b className={styles.homeGreetName}>Hi {first}!</b>
-          </div>
-          <p>You can belong to more than one group. Each group manages its own team and posts to its own linked Instagram accounts.</p>
-          <p className={styles.proto}>
-            Signed in as {user.name}
-            {user.email || user.username ? ` · ${user.email || user.username}` : ""} ·{" "}
-            <button className={styles.signOutLink} onClick={onSignOut}>
-              Sign out
+            <button type="button" className={styles.iconClose} title="Edit profile" aria-label="Edit profile" aria-pressed={editingProfile} onClick={() => setEditingProfile((v) => !v)}>
+              <Icon name={editingProfile ? "x" : "edit"} size={14} />
             </button>
-          </p>
+          </div>
+          {editingProfile ? (
+            <div className={styles.profileEditor}>
+              <div className={styles.field}>
+                <label htmlFor="pName">Name</label>
+                <input id="pName" className={styles.input} value={user.name} onChange={(e) => onUpdateProfile((u) => ({ ...u, name: e.target.value }))} />
+              </div>
+              <div className={styles.field}>
+                <label htmlFor="pUsername">
+                  Username <span className={styles.fieldNote}>(optional)</span>
+                </label>
+                <input id="pUsername" className={styles.input} value={user.username} onChange={(e) => onUpdateProfile((u) => ({ ...u, username: e.target.value }))} />
+              </div>
+              <div className={styles.field}>
+                <label htmlFor="pEmail">
+                  Email <span className={styles.fieldNote}>(optional)</span>
+                </label>
+                <input id="pEmail" type="email" className={styles.input} value={user.email} onChange={(e) => onUpdateProfile((u) => ({ ...u, email: e.target.value }))} />
+              </div>
+              <div className={styles.field}>
+                <label>Color</label>
+                <div className={styles.colorSwatchRow}>
+                  {PROFILE_COLORS.map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      className={`${styles.colorSwatch} ${user.color === c ? styles.colorSwatchOn : ""}`}
+                      style={{ "--c": c } as CSSProperties}
+                      title="Set profile color"
+                      aria-label={`Set profile color ${c}`}
+                      aria-pressed={user.color === c}
+                      onClick={() => onUpdateProfile((u) => ({ ...u, color: c }))}
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
+          ) : (
+            <>
+              <p>You can belong to more than one group. Each group manages its own team and posts to its own linked Instagram accounts.</p>
+              <p className={styles.proto}>
+                Signed in as {user.name}
+                {user.email || user.username ? ` · ${user.email || user.username}` : ""} ·{" "}
+                <button className={styles.signOutLink} onClick={onSignOut}>
+                  Sign out
+                </button>
+              </p>
+            </>
+          )}
         </div>
       </div>
       <div className={styles.loginCard}>
