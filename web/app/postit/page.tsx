@@ -48,10 +48,26 @@ function hashColor(seed: string): string {
   return USER_PALETTE[h % USER_PALETTE.length];
 }
 
-// Text color that reads on a palette color (dark ink on the three light ones).
+function relLuminance(hex: string): number {
+  const n = hex.replace("#", "");
+  const chans = [0, 2, 4].map((i) => parseInt(n.slice(i, i + 2), 16) / 255);
+  const lin = (v: number) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * lin(chans[0]) + 0.7152 * lin(chans[1]) + 0.0722 * lin(chans[2]);
+}
+
+function contrastRatio(l1: number, l2: number): number {
+  const hi = Math.max(l1, l2);
+  const lo = Math.min(l1, l2);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+// Text color that reads best on a palette color, picked by WCAG contrast ratio
+// rather than a hardcoded light/dark split, so any new palette color just works.
 function inkOn(color: string): string {
-  const c = color.toLowerCase();
-  return c === "#c7537b" || c === "#37023c" ? LIGHT_INK : DARK_INK;
+  const l = relLuminance(color);
+  const withLight = contrastRatio(l, relLuminance(LIGHT_INK));
+  const withDark = contrastRatio(l, relLuminance(DARK_INK));
+  return withLight >= withDark ? LIGHT_INK : DARK_INK;
 }
 
 function formatToday(): string {
@@ -1527,8 +1543,8 @@ function ConnectInstagramScreen({ onFinish }: { onFinish: (instagram?: string) =
   );
 }
 
-// Dusty, muted tones that sit within the app's own pink/plum palette instead of a vivid rainbow.
-const PROFILE_COLORS = ["#c7537b", "#37023c", "#e8b4c8", "#d98fa3", "#a98a9c", "#d9b8a3", "#c9a66b", "#b3dec1", "#e5fcf5"];
+// Distinct hues (not a single muted family) so teammates are easy to tell apart at a glance.
+const PROFILE_COLORS = ["#e85d75", "#f2a65a", "#4fb0a5", "#5b8def", "#8b6ce0", "#55b987", "#b5703d", "#4a4a68"];
 
 function GroupPicker({
   user,
