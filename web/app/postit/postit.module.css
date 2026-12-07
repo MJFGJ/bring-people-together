@@ -3340,14 +3340,14 @@
 }
 .btnPrimary,
 .btnSm {
-  background: var(--pill);
-  color: var(--pill-ink);
+  background: var(--accent);
+  color: var(--accent-ink);
   border-radius: 999px;
   font-weight: 700;
 }
 .btnPrimary:hover:not(:disabled),
 .btnSm:hover:not(:disabled) {
-  background: #fff;
+  background: color-mix(in srgb, var(--accent) 85%, black);
 }
 .btnDanger {
   height: 32px;
@@ -3641,9 +3641,6 @@
   padding: 40px 14px 14px;
   text-align: left;
   background: linear-gradient(transparent, rgba(0, 0, 0, 0.82));
-  opacity: 0;
-  transform: translateY(6px);
-  transition: opacity 0.18s, transform 0.18s;
 }
 .pcHover b {
   font-size: 18px;
@@ -3653,11 +3650,6 @@
 .pcHover small {
   font-size: 12.5px;
   color: rgba(255, 255, 255, 0.75);
-}
-.pc:hover .pcHover,
-.pc:focus-visible .pcHover {
-  opacity: 1;
-  transform: none;
 }
 .pcNew {
   display: flex;

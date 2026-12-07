@@ -2302,6 +2302,16 @@ function AppShell({
   const isAdmin = isMasterAdmin(user) || group.members.find((m) => m.id === user.id)?.role === "admin";
   const canPost = group.instagramAccounts.length > 0;
 
+  const meMenuRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (meMenuRef.current && !meMenuRef.current.contains(e.target as Node)) onToggleMenu();
+    };
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, [menuOpen, onToggleMenu]);
+
   const [cursors, setCursors] = useState<Record<string, { x: number; y: number; color: string; name: string; location: PostitLocation }>>({});
   const [myStep, setMyStep] = useState<{ postId: string; step: number } | null>(null);
   const myLocation: PostitLocation = useMemo(
@@ -2430,7 +2440,7 @@ function AppShell({
             </button>
           </div>
           <span className={styles.teamDivider} aria-hidden="true" />
-          <div className={styles.meWrap}>
+          <div className={styles.meWrap} ref={meMenuRef}>
             <button className={styles.mebtn} aria-expanded={menuOpen} onClick={onToggleMenu}>
               <Avatar name={user.name} color={user.color} />
               <span>
