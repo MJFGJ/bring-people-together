@@ -1367,7 +1367,7 @@
 /* new logo (Dec 2) */
 .logo {
   display: inline-flex;
-  color: var(--accent);
+  color: var(--ink);
 }
 .logoMark {
   display: block;

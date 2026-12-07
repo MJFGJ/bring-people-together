@@ -4378,9 +4378,12 @@
   background-attachment: fixed;
 }
 
-/* dashboard logo: the icon alone, 2x2 grid cells */
+/* dashboard logo: the icon alone, 2x2 grid cells. flex: none keeps it at
+   this width (matching the rail below) even when the header row is tight
+   for space and would otherwise shrink it to the icon's own size. */
 .logoBtn {
   width: calc(var(--g) * 2);
+  flex: none;
   margin-right: 0;
   justify-content: center;
 }

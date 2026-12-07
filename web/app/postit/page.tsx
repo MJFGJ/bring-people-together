@@ -2445,7 +2445,7 @@ function AppShell({
     <div className={styles.shell}>
       <header className={styles.top}>
         <button type="button" className={styles.logoBtn} onClick={onOpenPosts} title="Back to drafts" aria-label="InSync, back to drafts">
-          <Logo variant="mark" height={56} />
+          <Logo variant="mark" height={44} />
         </button>
         <div className={styles.groupBarWrap} ref={groupMenuRef}>
           <button type="button" className={styles.groupBar} onClick={() => setGroupMenuOpen((v) => !v)} title="Switch group" aria-expanded={groupMenuOpen}>
