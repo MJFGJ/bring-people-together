@@ -1,3 +1,58 @@
+## 2026-12-07 — InSync user testing (5 testers)
+
+- **What we tested:** the live site at https://web-eta-one-62.vercel.app/postit. Each tester did five tasks:
+  1. First impression: what do you think this website does?
+  2. Start a new post, add your friends to it, and upload a couple of photos.
+  3. Add a caption and put the photos in the order you want.
+  4. Create a poll about something specific to the post.
+  5. Share the post as the admin.
+
+  Follow-up questions:
+  1. What was the hardest or most confusing part?
+  2. Was there anything you expected to see and didn't?
+  3. How do you collaborate with friends or colleagues on an Instagram post right now?
+  4. Would this feel easier or more efficient than what you do now?
+- **With whom:** Sadie, Cindy, Nate, Grant, Garrett.
+- **What happened, person by person:**
+  - **Sadie:**
+    - **Tasks:** understood the site well once she got through onboarding. She found the add button and added photos without hesitating. She struggled to find the poll at first, but once she found it she made one easily. Posting gave her no trouble.
+    - **Answers:** the hardest part was finding the poll. She suggested a photo-vs-photo option in polls so you don't have to type everything out. Right now she uses iMessage group chats to plan a post. She thinks this would be easier and make it less of a struggle to figure out which photos are okay to use.
+  - **Cindy:**
+    - **Tasks:** guessed it was some kind of collaboration site but wasn't sure what it was for at first. She found the photos quickly but was a little confused by the carousel. Details were easy, including typing the caption and adding music. She struggled to find the poll, but it was easy once she did. Posting gave her no trouble.
+    - **Answers:** the hardest part was knowing whether the shared link gave people full access. She suggested making the caption clearer on the Edit page. Right now she texts friends in a group chat. She thinks it would be way faster for captions, photo order, and talking about Instagram stuff specifically.
+  - **Nate:**
+    - **Tasks:** saw right away it was for Instagram, but didn't know exactly what it did until he got further in. He added photos easily, then tried to crop them. Details were no problem. The poll was hard to find but easy once found. Sharing was easy, and he copied the link right away.
+    - **Answers:** the hardest part was seeing what size the photos would be. He'd add previews of the photo sizes. Right now he'd look at photos on one phone with everyone in the same room. He said it would be a lot more efficient not having to be together at the same time.
+  - **Grant:**
+    - **Tasks:** understood what it was right away and found the add photos button right away. He was a little confused by the carousel. Details were no problem. He struggled to find the poll button, and didn't know you could add text to the poll without sending it first. He shared the post with no problems.
+    - **Answers:** the hardest part was finding the poll. He suggested a way to crop images. Right now he uses text messages. He thinks this would be a lot faster, especially in professional settings.
+  - **Garrett:**
+    - **Tasks:** saw it had something to do with Instagram but was a little confused at first. It took him a second to find the add button, but uploading was easy after that. Details were no problem, and he liked that it felt similar to Instagram. He actually found the poll fairly fast and said he liked the feature. Sharing was no problem.
+    - **Answers:** the hardest part was figuring out photo sizing and order. He'd add an easy-to-use resizing feature. His current method is texting, or talking if he's with someone. He thinks it would be a lot more efficient than any current option.
+- **What surprised us:** all five finished every task, and posting and sharing gave nobody trouble. The big problem was finding the poll: four of five (Sadie, Cindy, Nate, Grant) struggled to find it, but everyone found it easy once they did. Photo sizing and cropping came up three times without us asking. Everyone plans posts today over texts or group chats, or in person, and all five said this would be easier or faster.
+
+### Patterns across testers
+
+| Theme | Who raised it |
+|---|---|
+| Hard to find the poll | Sadie, Cindy, Nate, Grant |
+| Want to crop, resize or preview photo sizes | Nate, Grant, Garrett |
+| Confused by the carousel | Cindy, Grant |
+| Not sure at first what the site is for | Cindy, Nate, Garrett |
+| Photo-vs-photo poll option | Sadie |
+| Unclear whether the shared link gives full access | Cindy |
+| Caption should be clearer on the Edit page | Cindy |
+| Didn't know you could add poll text before sending | Grant |
+| Currently plans posts over text / group chat / in person | All five |
+
+### Next steps to consider
+
+- Make the poll button easier to find in the chat.
+- Add cropping and resizing, with a preview of how each photo will be sized on Instagram.
+- Look into a photo-vs-photo poll type.
+- Make it clear what access the shared link gives.
+- Make the caption clearer on the Edit page.
+
 ## 2026-11-09 — Postit v1 user testing (5 testers)
 
 - **What we tested:** Postit v1, a clickable desktop prototype of a shared media board. Each tester signed in as one of five color-coded teammates (Director, Photographer, Videographer, Model, Brand rep), uploaded photos, voted thumbs up/down on photos in a post draft, edited the shared caption, and used the live Instagram preview. Four simulated teammates moved, voted and typed live in the background.
