@@ -3425,6 +3425,20 @@
   font-size: 12px;
   color: #6b6669;
 }
+.groupBarChev {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 999px;
+  margin-left: 2px;
+  background: color-mix(in srgb, var(--pill-ink) 10%, transparent);
+  color: var(--pill-ink);
+}
+.groupBar:hover .groupBarChev {
+  background: color-mix(in srgb, var(--pill-ink) 18%, transparent);
+}
 .teamBar {
   display: flex;
   align-items: center;

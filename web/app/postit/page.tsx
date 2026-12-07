@@ -671,6 +671,7 @@ const ICON_PATHS = {
   pause: '<path d="M8.5 5.5v13"/><path d="M15.5 5.5v13"/>',
   poll: '<path d="M10 6h10"/><path d="M10 12h10"/><path d="M10 18h10"/><circle cx="5" cy="6" r="1.6"/><circle cx="5" cy="12" r="1.6"/><circle cx="5" cy="18" r="1.6"/>',
   edit: '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>',
+  grid: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/>',
 } as const;
 
 function Icon({ name, size = 16 }: { name: keyof typeof ICON_PATHS; size?: number }) {
@@ -2439,7 +2440,9 @@ function AppShell({
             </b>
             <small>{primaryHandle(group)}</small>
           </span>
-          <Icon name="chev" size={15} />
+          <span className={styles.groupBarChev} aria-hidden="true">
+            <Icon name="chev" size={16} />
+          </span>
         </button>
         <div id="insync-top-title" className={styles.topTitle} />
         <div className={styles.teamBar}>
@@ -2497,7 +2500,7 @@ function AppShell({
           </div>
         </div>
         <button type="button" className={styles.igTop} onClick={() => setFeedOpen(true)} title="See how your Instagram feed will look" aria-label="Instagram feed preview">
-          <Icon name="instagram" size={34} />
+          <Icon name="grid" size={28} />
         </button>
       </header>
 
