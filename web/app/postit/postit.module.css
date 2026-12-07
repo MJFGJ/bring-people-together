@@ -118,19 +118,19 @@
   transform: translateY(-0.05em) rotate(8deg);
 }
 .loginIntro {
-  background: color-mix(in srgb, var(--accent) 55%, #ffffff);
+  background: var(--accent);
   border-radius: 24px;
   padding: 48px 40px;
   display: flex;
   flex-direction: column;
   min-height: 560px;
-  color: #171717;
+  color: #ffffff;
 }
 .loginIntro .wm {
   font-size: 72px;
 }
 .loginIntro .wmDot {
-  background: #171717;
+  background: #ffffff;
 }
 .loginIntroBottom {
   margin-top: auto;
@@ -141,13 +141,13 @@
   gap: 16px;
 }
 .homeGreetRow .av {
-  box-shadow: 0 0 0 3px rgba(23, 23, 23, 0.12);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35);
 }
 .homeGreetName {
   font-family: var(--f-display);
   font-weight: 400;
   font-size: 28px;
-  color: #171717;
+  color: #ffffff;
 }
 .profileEditor {
   margin-top: 24px;
@@ -180,27 +180,27 @@
 }
 .loginIntro p {
   font-size: 18px;
-  color: rgba(23, 23, 23, 0.72);
+  color: rgba(255, 255, 255, 0.85);
   max-width: 30ch;
   margin-top: 18px;
 }
 .loginIntro .proto {
   margin-top: 28px;
   font-size: 12.5px;
-  color: rgba(23, 23, 23, 0.55);
+  color: rgba(255, 255, 255, 0.68);
   max-width: 38ch;
 }
 .loginIntro .signOutLink {
-  color: rgba(23, 23, 23, 0.7);
+  color: rgba(255, 255, 255, 0.78);
 }
 .loginIntro .signOutLink:hover {
-  color: #171717;
+  color: #ffffff;
 }
 .loginIntro .field label {
-  color: rgba(23, 23, 23, 0.68);
+  color: rgba(255, 255, 255, 0.8);
 }
 .loginIntro .fieldNote {
-  color: rgba(23, 23, 23, 0.5);
+  color: rgba(255, 255, 255, 0.65);
 }
 .loginCard {
   background: var(--surface);
@@ -3282,7 +3282,7 @@
   letter-spacing: 0;
 }
 .loginIntro em {
-  color: #171717;
+  color: #ffffff;
 }
 .loginWrap .wm,
 .loginIntro .wm {
