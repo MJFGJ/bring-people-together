@@ -3384,7 +3384,7 @@
   align-items: center;
   gap: 12px;
   height: 46px;
-  padding: 0 16px 0 6px;
+  padding: 0 8px 0 6px;
   border-radius: 14px;
   background: var(--pill);
   color: var(--pill-ink);
@@ -3425,19 +3425,33 @@
   font-size: 12px;
   color: #6b6669;
 }
+.groupBarWrap {
+  position: relative;
+}
 .groupBarChev {
   display: grid;
   place-items: center;
   width: 26px;
   height: 26px;
   flex: none;
+  margin-left: auto;
   border-radius: 999px;
-  margin-left: 2px;
   background: color-mix(in srgb, var(--pill-ink) 10%, transparent);
   color: var(--pill-ink);
 }
 .groupBar:hover .groupBarChev {
   background: color-mix(in srgb, var(--pill-ink) 18%, transparent);
+}
+.groupBarMenu {
+  min-width: 240px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+.groupBarMenu .groupBarIcon {
+  width: 24px;
+  height: 24px;
+  font-size: 11px;
+  border-radius: 7px;
 }
 .teamBar {
   display: flex;

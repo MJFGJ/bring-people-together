@@ -1374,6 +1374,8 @@ export default function PostitPage() {
           onToggleTheme={toggleTheme}
           onToggleMenu={() => setMenuOpen((v) => !v)}
           onSwitchGroup={handleSwitchGroup}
+          groups={groups.filter((g) => canSeeGroup(g, user))}
+          onSelectGroup={handleSelectGroup}
           onSignOut={handleSignOut}
           onInvite={() => setInvitingTeam(true)}
           onOpenInstagram={() => setLinkingInstagram(true)}
@@ -2254,6 +2256,8 @@ function AppShell({
   onToggleTheme,
   onToggleMenu,
   onSwitchGroup,
+  groups,
+  onSelectGroup,
   onSignOut,
   onInvite,
   onOpenInstagram,
@@ -2291,6 +2295,8 @@ function AppShell({
   onToggleTheme: () => void;
   onToggleMenu: () => void;
   onSwitchGroup: () => void;
+  groups: Group[];
+  onSelectGroup: (id: string) => void;
   onSignOut: () => void;
   onInvite: () => void;
   onOpenInstagram: () => void;
@@ -2328,6 +2334,17 @@ function AppShell({
     document.addEventListener("mousedown", handleOutside);
     return () => document.removeEventListener("mousedown", handleOutside);
   }, [menuOpen, onToggleMenu]);
+
+  const [groupMenuOpen, setGroupMenuOpen] = useState(false);
+  const groupMenuRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!groupMenuOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (groupMenuRef.current && !groupMenuRef.current.contains(e.target as Node)) setGroupMenuOpen(false);
+    };
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, [groupMenuOpen]);
 
   const [cursors, setCursors] = useState<Record<string, { x: number; y: number; color: string; name: string; location: PostitLocation }>>({});
   const [myStep, setMyStep] = useState<{ postId: string; step: number } | null>(null);
@@ -2430,20 +2447,52 @@ function AppShell({
         <button type="button" className={styles.logoBtn} onClick={onOpenPosts} title="Back to drafts" aria-label="InSync, back to drafts">
           <Logo variant="mark" height={56} />
         </button>
-        <button type="button" className={styles.groupBar} onClick={onSwitchGroup} title="Switch group">
-          <span className={styles.groupBarIcon} style={{ "--c": group.color, "--cf": inkOn(group.color) } as CSSProperties}>
-            {initials(group.name)}
-          </span>
-          <span className={styles.groupBarText}>
-            <b>
-              {group.name} {/team$/i.test(group.name) ? "" : <em>creative team</em>}
-            </b>
-            <small>{primaryHandle(group)}</small>
-          </span>
-          <span className={styles.groupBarChev} aria-hidden="true">
-            <Icon name="chev" size={16} />
-          </span>
-        </button>
+        <div className={styles.groupBarWrap} ref={groupMenuRef}>
+          <button type="button" className={styles.groupBar} onClick={() => setGroupMenuOpen((v) => !v)} title="Switch group" aria-expanded={groupMenuOpen}>
+            <span className={styles.groupBarIcon} style={{ "--c": group.color, "--cf": inkOn(group.color) } as CSSProperties}>
+              {initials(group.name)}
+            </span>
+            <span className={styles.groupBarText}>
+              <b>
+                {group.name} {/team$/i.test(group.name) ? "" : <em>creative team</em>}
+              </b>
+              <small>{primaryHandle(group)}</small>
+            </span>
+            <span className={styles.groupBarChev} aria-hidden="true">
+              <Icon name="chev" size={16} />
+            </span>
+          </button>
+          {groupMenuOpen && (
+            <div className={`${styles.menu} ${styles.groupBarMenu}`}>
+              <div className={styles.mh}>Your groups</div>
+              {groups.map((g) => (
+                <button
+                  key={g.id}
+                  onClick={() => {
+                    setGroupMenuOpen(false);
+                    if (g.id !== group.id) onSelectGroup(g.id);
+                  }}
+                  aria-current={g.id === group.id || undefined}
+                >
+                  <span className={styles.groupBarIcon} style={{ "--c": g.color, "--cf": inkOn(g.color) } as CSSProperties}>
+                    {initials(g.name)}
+                  </span>
+                  {g.name}
+                  {g.id === group.id && <small>Current</small>}
+                </button>
+              ))}
+              <hr />
+              <button
+                onClick={() => {
+                  setGroupMenuOpen(false);
+                  onSwitchGroup();
+                }}
+              >
+                <Icon name="layers" size={14} /> Back to home
+              </button>
+            </div>
+          )}
+        </div>
         <div id="insync-top-title" className={styles.topTitle} />
         <div className={styles.teamBar}>
           <div className={styles.presence}>
