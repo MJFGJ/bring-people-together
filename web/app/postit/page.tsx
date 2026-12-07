@@ -720,16 +720,6 @@ type Screen = "posts" | "post" | "posted" | "media" | "activity";
 
 let toastId = 0;
 
-const CANNED_REPLIES = [
-  "On it!",
-  "Looks good to me 👍",
-  "Can someone grab a few more shots of this?",
-  "+1",
-  "Let's go with this one for the caption.",
-  "I'll upload what I have in a bit.",
-  "Great, thanks for the update!",
-];
-
 export default function PostitPage() {
   const [stage, setStage] = useState<Stage>("signup");
   const [user, setUser] = useState<CurrentUser | null>(null);
@@ -1162,10 +1152,35 @@ export default function PostitPage() {
     });
   };
 
-  const handleCreateFolder = (name: string) => {
+  const handleCreateFolder = (name: string, alsoCreatePost = false) => {
     if (!activeGroupId || !name.trim()) return;
-    const folder: MediaFolder = { id: `${slugify(name)}-${Date.now().toString(36)}`, name: name.trim() };
-    updateGroup(activeGroupId, (g) => ({ ...g, folders: [...g.folders, folder] }));
+    const trimmed = name.trim();
+    const folderId = `folder-${slugify(trimmed)}-${Date.now().toString(36)}`;
+    const folder: MediaFolder = { id: folderId, name: trimmed };
+    if (!alsoCreatePost) {
+      updateGroup(activeGroupId, (g) => ({ ...g, folders: [...g.folders, folder] }));
+      return;
+    }
+    const postId = `${slugify(trimmed)}-${Date.now().toString(36)}`;
+    const post: PostCard = {
+      id: postId,
+      name: trimmed,
+      date: `Added ${formatToday()}`,
+      folderId,
+      drafts: 0,
+      ready: 0,
+      pending: 0,
+      draft: { slideIds: [], caption: "", votes: {} },
+      posted: false,
+      postedAt: null,
+      scheduledFor: null,
+    };
+    updateGroup(activeGroupId, (g) => ({ ...g, folders: [...g.folders, folder], posts: [...g.posts, post] }));
+    pushActivity(activeGroupId, { actorName: user?.name ?? "You", color: user?.color ?? "#888", fg: "#fff", verb: "created the post", target: trimmed, icon: "folder" });
+    openedPost(postId);
+    setActivePostId(postId);
+    setScreen("post");
+    pushToast(`Created <em>${trimmed}</em>. Add some photos to get started.`);
   };
 
   const handleDeleteFolder = (folderId: string) => {
@@ -1236,17 +1251,6 @@ export default function PostitPage() {
     if (!user || !text.trim()) return;
     const msg: ChatMessage = { id: `msg-${Date.now()}`, at: Date.now(), authorId: user.id, authorName: user.name, color: user.color, fg: "#fff", text: text.trim() };
     updateGroup(groupId, (g) => ({ ...g, chat: [...g.chat, msg] }));
-    const members = groups.find((g) => g.id === groupId)?.members ?? [];
-    if (members.length > 0) {
-      const replier = members[Math.floor(Math.random() * members.length)];
-      const reply = CANNED_REPLIES[Math.floor(Math.random() * CANNED_REPLIES.length)];
-      setTimeout(() => {
-        updateGroup(groupId, (g) => ({
-          ...g,
-          chat: [...g.chat, { id: `msg-${Date.now()}-r`, at: Date.now(), authorId: replier.id, authorName: replier.name, color: replier.color, fg: replier.fg, text: reply }],
-        }));
-      }, 900 + Math.random() * 900);
-    }
   };
 
   const handlePoll = (groupId: string, op: PollOp) => {
@@ -2280,7 +2284,7 @@ function AppShell({
   onOpenPost: (id: string) => void;
   onNewPost: () => void;
   onAddMedia: (files: FileList, folderId?: string | null) => void;
-  onCreateFolder: (name: string) => void;
+  onCreateFolder: (name: string, alsoCreatePost?: boolean) => void;
   onDeleteFolder: (folderId: string) => void;
   onMoveToFolder: (photoId: string, folderId: string | null) => void;
   onUpdateDraft: (postId: string, fn: (draft: Draft) => Draft) => void;
@@ -4422,7 +4426,7 @@ function MediaPage({
 }: {
   group: Group;
   onAddMedia: (files: FileList, folderId?: string | null) => void;
-  onCreateFolder: (name: string) => void;
+  onCreateFolder: (name: string, alsoCreatePost?: boolean) => void;
   onDeleteFolder: (folderId: string) => void;
   onMoveToFolder: (photoId: string, folderId: string | null) => void;
   onAddToPost: (postId: string, photoId: string) => void;
@@ -4430,6 +4434,7 @@ function MediaPage({
   const fileRef = useRef<HTMLInputElement>(null);
   const [activeFolder, setActiveFolder] = useState("all");
   const [newFolderName, setNewFolderName] = useState("");
+  const [newFolderAsPost, setNewFolderAsPost] = useState(false);
   const [folderDragOver, setFolderDragOver] = useState<string | null>(null);
 
   const pool = groupMediaPool(group);
@@ -4439,8 +4444,9 @@ function MediaPage({
   const submitFolder = (e: FormEvent) => {
     e.preventDefault();
     if (!newFolderName.trim()) return;
-    onCreateFolder(newFolderName.trim());
+    onCreateFolder(newFolderName.trim(), newFolderAsPost);
     setNewFolderName("");
+    setNewFolderAsPost(false);
   };
 
   const uploadFolderId = activeFolder === "all" || activeFolder === "unsorted" ? null : activeFolder;
@@ -4516,10 +4522,16 @@ function MediaPage({
             </button>
           ))}
           <form className={styles.newFolderRow} onSubmit={submitFolder}>
-            <input className={styles.input} value={newFolderName} onChange={(e) => setNewFolderName(e.target.value)} placeholder="New folder" />
-            <button type="submit" className={styles.iconClose} title="Create folder" disabled={!newFolderName.trim()}>
-              <Icon name="plus" size={14} />
-            </button>
+            <div className={styles.newFolderInputRow}>
+              <input className={styles.input} value={newFolderName} onChange={(e) => setNewFolderName(e.target.value)} placeholder="New folder" />
+              <button type="submit" className={styles.iconClose} title="Create folder" disabled={!newFolderName.trim()}>
+                <Icon name="plus" size={14} />
+              </button>
+            </div>
+            <label className={`${styles.switchRow} ${styles.newFolderAsPost}`}>
+              <span>Also create a draft post</span>
+              <input type="checkbox" className={styles.switch} checked={newFolderAsPost} onChange={(e) => setNewFolderAsPost(e.target.checked)} />
+            </label>
           </form>
         </aside>
 
