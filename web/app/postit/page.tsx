@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { usePartySocket } from "partysocket/react";
 import styles from "./postit.module.css";
 import type { PostitLocation, PostitServerMessage } from "@/lib/postitRealtimeTypes";
+import { PROFILE_COLORS, inkOn } from "@/lib/colorUtils";
 import { ConnectInstagram, EditStep, EditedPhoto, FeedPlanner, Logo, PhotoStrip, PublishModal, resolveRatio, type FeedTile, type PhotoEdit, type RatioMode } from "./insync";
 
 type Role = "admin" | "member";
@@ -20,11 +21,11 @@ interface Person {
 }
 
 const PEOPLE: Person[] = [
-  { id: "maya", name: "Maya Chen", first: "Maya", email: "maya@crew.co", username: "@maya.chen", color: "#c7537b", fg: "#fefffe" },
-  { id: "jordan", name: "Jordan Reyes", first: "Jordan", email: "jordan@crew.co", username: "@jordan.reyes", color: "#37023c", fg: "#fefffe" },
-  { id: "sam", name: "Sam Okafor", first: "Sam", email: "sam@crew.co", username: "@sam.okafor", color: "#b3dec1", fg: "#37023c" },
-  { id: "lena", name: "Lena Park", first: "Lena", email: "lena@crew.co", username: "@lena.park", color: "#e5fcf5", fg: "#37023c" },
-  { id: "theo", name: "Theo Brooks", first: "Theo", email: "theo@crew.co", username: "@theo.brooks", color: "#b3dec1", fg: "#37023c" },
+  { id: "maya", name: "Maya Chen", first: "Maya", email: "maya@crew.co", username: "@maya.chen", color: PROFILE_COLORS[0], fg: inkOn(PROFILE_COLORS[0]) },
+  { id: "jordan", name: "Jordan Reyes", first: "Jordan", email: "jordan@crew.co", username: "@jordan.reyes", color: PROFILE_COLORS[4], fg: inkOn(PROFILE_COLORS[4]) },
+  { id: "sam", name: "Sam Okafor", first: "Sam", email: "sam@crew.co", username: "@sam.okafor", color: PROFILE_COLORS[2], fg: inkOn(PROFILE_COLORS[2]) },
+  { id: "lena", name: "Lena Park", first: "Lena", email: "lena@crew.co", username: "@lena.park", color: PROFILE_COLORS[1], fg: inkOn(PROFILE_COLORS[1]) },
+  { id: "theo", name: "Theo Brooks", first: "Theo", email: "theo@crew.co", username: "@theo.brooks", color: PROFILE_COLORS[7], fg: inkOn(PROFILE_COLORS[7]) },
 ];
 
 const byId = (id: string) => PEOPLE.find((p) => p.id === id)!;
@@ -37,37 +38,10 @@ const initials = (name: string) =>
     .slice(0, 2)
     .toUpperCase();
 
-// Perry's palette for members and groups (White stays for the UI): Rose Wine, Dark Amethyst, Celadon, Frozen Water.
-const USER_PALETTE = ["#c7537b", "#37023c", "#b3dec1", "#e5fcf5"];
-const DARK_INK = "#37023c";
-const LIGHT_INK = "#fefffe";
-
 function hashColor(seed: string): string {
   let h = 0;
   for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
-  return USER_PALETTE[h % USER_PALETTE.length];
-}
-
-function relLuminance(hex: string): number {
-  const n = hex.replace("#", "");
-  const chans = [0, 2, 4].map((i) => parseInt(n.slice(i, i + 2), 16) / 255);
-  const lin = (v: number) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-  return 0.2126 * lin(chans[0]) + 0.7152 * lin(chans[1]) + 0.0722 * lin(chans[2]);
-}
-
-function contrastRatio(l1: number, l2: number): number {
-  const hi = Math.max(l1, l2);
-  const lo = Math.min(l1, l2);
-  return (hi + 0.05) / (lo + 0.05);
-}
-
-// Text color that reads best on a palette color, picked by WCAG contrast ratio
-// rather than a hardcoded light/dark split, so any new palette color just works.
-function inkOn(color: string): string {
-  const l = relLuminance(color);
-  const withLight = contrastRatio(l, relLuminance(LIGHT_INK));
-  const withDark = contrastRatio(l, relLuminance(DARK_INK));
-  return withLight >= withDark ? LIGHT_INK : DARK_INK;
+  return PROFILE_COLORS[h % PROFILE_COLORS.length];
 }
 
 function formatToday(): string {
@@ -385,7 +359,7 @@ function makeSeedPhotos(count: number, members: string[], startAgoMin: number, f
   }));
 }
 
-const GROUP_COLORS = USER_PALETTE;
+const GROUP_COLORS = PROFILE_COLORS;
 
 // A synced snapshot could come from a stale client, a bad write, or just not
 // exist yet — rather than trust it blindly (and crash every viewer on one bad
@@ -433,7 +407,7 @@ function makeInitialGroups(): Group[] {
     {
       id: "ribbonclub",
       name: "Ribbon Club",
-      color: "#c7537b",
+      color: PROFILE_COLORS[3],
       code: nextSeedCode(),
       members: [memberFromPerson("jordan", "admin"), memberFromPerson("lena", "member"), memberFromPerson("maya", "member"), memberFromPerson("sam", "member"), memberFromPerson("theo", "member")],
       instagramAccounts: [{ id: "ig-ribbonclub", handle: "@ribbonclub" }],
@@ -540,19 +514,19 @@ function makeInitialGroups(): Group[] {
         },
       ],
       chat: [
-        { id: "c1", at: Date.now() - 55 * 60000, authorId: "jordan", authorName: "Jordan Reyes", color: "#37023c", fg: "#fefffe", text: "Just uploaded the lookbook shots, can everyone take a look?" },
-        { id: "c2", at: Date.now() - 50 * 60000, authorId: "maya", authorName: "Maya Chen", color: "#c7537b", fg: "#fefffe", text: "On it! The rooftop ones are 🔥" },
-        { id: "c3", at: Date.now() - 40 * 60000, authorId: "lena", authorName: "Lena Park", color: "#e5fcf5", fg: "#37023c", text: "Can we use the one with the red jacket as the cover?" },
+        { id: "c1", at: Date.now() - 55 * 60000, authorId: "jordan", authorName: "Jordan Reyes", color: byId("jordan").color, fg: byId("jordan").fg, text: "Just uploaded the lookbook shots, can everyone take a look?" },
+        { id: "c2", at: Date.now() - 50 * 60000, authorId: "maya", authorName: "Maya Chen", color: byId("maya").color, fg: byId("maya").fg, text: "On it! The rooftop ones are 🔥" },
+        { id: "c3", at: Date.now() - 40 * 60000, authorId: "lena", authorName: "Lena Park", color: byId("lena").color, fg: byId("lena").fg, text: "Can we use the one with the red jacket as the cover?" },
       ],
       activity: [
-        { id: "a1", at: Date.now() - 55 * 60000, actorName: "Jordan Reyes", color: "#37023c", fg: "#fefffe", verb: "added 13 photos to", target: "Lookbook Shoot", icon: "image" },
-        { id: "a2", at: Date.now() - 95 * 60000, actorName: "Maya Chen", color: "#c7537b", fg: "#fefffe", verb: "created the post", target: "Lookbook Shoot", icon: "folder" },
+        { id: "a1", at: Date.now() - 55 * 60000, actorName: "Jordan Reyes", color: byId("jordan").color, fg: byId("jordan").fg, verb: "added 13 photos to", target: "Lookbook Shoot", icon: "image" },
+        { id: "a2", at: Date.now() - 95 * 60000, actorName: "Maya Chen", color: byId("maya").color, fg: byId("maya").fg, verb: "created the post", target: "Lookbook Shoot", icon: "folder" },
       ],
     },
     {
       id: "riverfront",
       name: "Riverfront Café",
-      color: "#37023c",
+      color: PROFILE_COLORS[5],
       code: nextSeedCode(),
       members: [memberFromPerson("maya", "admin"), memberFromPerson("sam", "member")],
       instagramAccounts: [{ id: "ig-riverfront", handle: "@riverfrontcafe" }],
@@ -574,19 +548,19 @@ function makeInitialGroups(): Group[] {
         },
       ],
       chat: [
-        { id: "c1", at: Date.now() - 3 * 24 * 60 * 60000, authorId: "sam", authorName: "Sam Okafor", color: "#b3dec1", fg: "#37023c", text: "Got some great shots from the opening, uploading now." },
-        { id: "c2", at: Date.now() - 2 * 24 * 60 * 60000 - 30 * 60000, authorId: "maya", authorName: "Maya Chen", color: "#c7537b", fg: "#fefffe", text: "Perfect, let's post the espresso shot this weekend." },
+        { id: "c1", at: Date.now() - 3 * 24 * 60 * 60000, authorId: "sam", authorName: "Sam Okafor", color: byId("sam").color, fg: byId("sam").fg, text: "Got some great shots from the opening, uploading now." },
+        { id: "c2", at: Date.now() - 2 * 24 * 60 * 60000 - 30 * 60000, authorId: "maya", authorName: "Maya Chen", color: byId("maya").color, fg: byId("maya").fg, text: "Perfect, let's post the espresso shot this weekend." },
       ],
       activity: [
-        { id: "a1", at: Date.now() - 2 * 24 * 60 * 60000, actorName: "Maya Chen", color: "#c7537b", fg: "#fefffe", verb: "marked Café Opening as posted", icon: "check" },
-        { id: "a2", at: Date.now() - 3 * 24 * 60 * 60000, actorName: "Sam Okafor", color: "#b3dec1", fg: "#37023c", verb: "added 9 photos to", target: "Café Opening", icon: "image" },
-        { id: "a3", at: Date.now() - 3 * 24 * 60 * 60000 - 40 * 60000, actorName: "Maya Chen", color: "#c7537b", fg: "#fefffe", verb: "created the post", target: "Café Opening", icon: "folder" },
+        { id: "a1", at: Date.now() - 2 * 24 * 60 * 60000, actorName: "Maya Chen", color: byId("maya").color, fg: byId("maya").fg, verb: "marked Café Opening as posted", icon: "check" },
+        { id: "a2", at: Date.now() - 3 * 24 * 60 * 60000, actorName: "Sam Okafor", color: byId("sam").color, fg: byId("sam").fg, verb: "added 9 photos to", target: "Café Opening", icon: "image" },
+        { id: "a3", at: Date.now() - 3 * 24 * 60 * 60000 - 40 * 60000, actorName: "Maya Chen", color: byId("maya").color, fg: byId("maya").fg, verb: "created the post", target: "Café Opening", icon: "folder" },
       ],
     },
     {
       id: "studio",
       name: "Postit Studio",
-      color: "#b3dec1",
+      color: PROFILE_COLORS[6],
       code: nextSeedCode(),
       members: [memberFromPerson("sam", "admin"), memberFromPerson("lena", "member"), memberFromPerson("jordan", "member"), memberFromPerson("theo", "member")],
       instagramAccounts: [],
@@ -608,7 +582,7 @@ function makeInitialGroups(): Group[] {
         },
       ],
       chat: [],
-      activity: [{ id: "a1", at: Date.now() - 20 * 60000, actorName: "Sam Okafor", color: "#b3dec1", fg: "#37023c", verb: "created the post", target: "Studio BTS", icon: "folder" }],
+      activity: [{ id: "a1", at: Date.now() - 20 * 60000, actorName: "Sam Okafor", color: byId("sam").color, fg: byId("sam").fg, verb: "created the post", target: "Studio BTS", icon: "folder" }],
     },
   ];
 }
@@ -1570,9 +1544,6 @@ function ConnectInstagramScreen({ onFinish }: { onFinish: (instagram?: string) =
     </div>
   );
 }
-
-// Distinct hues (not a single muted family) so teammates are easy to tell apart at a glance.
-const PROFILE_COLORS = ["#e85d75", "#f2a65a", "#4fb0a5", "#5b8def", "#8b6ce0", "#55b987", "#b5703d", "#4a4a68"];
 
 function GroupPicker({
   user,

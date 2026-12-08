@@ -6,6 +6,7 @@
 // main file stays about data and flow.
 
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { inkOn } from "@/lib/colorUtils";
 import s from "./insync.module.css";
 
 /* ---------- shared shapes (structural, so page.tsx can pass its own types) ---------- */
@@ -729,7 +730,7 @@ export function FeedPlanner({
           </div>
 
           <div className={s.igProfile}>
-            <span className={s.profileAv} style={{ "--c": color, "--cf": /^#(b3dec1|e5fcf5|fefffe)$/i.test(color) ? "#37023c" : "#fff" } as CSSProperties}>
+            <span className={s.profileAv} style={{ "--c": color, "--cf": inkOn(color) } as CSSProperties}>
               {displayName.slice(0, 1)}
             </span>
             <div className={s.igStats}>
