@@ -1068,6 +1068,10 @@
   border-radius: 8px;
   box-shadow: inset 0 0 0 2px transparent;
   transition: box-shadow 0.15s;
+  /* purely a decorative hover/selected border: without this, it paints on
+     top of the delete button (as the thumb's last generated child) and
+     swallows its clicks. */
+  pointer-events: none;
 }
 .trayThumb:hover::after {
   box-shadow: inset 0 0 0 2px var(--ink-3);
@@ -2137,6 +2141,33 @@
   aspect-ratio: auto;
   height: 100%;
   border-radius: 20px;
+}
+/* delete-photo button: bottom-right on both the media grid (.mediaThumb) and
+   the post editor's photo tray (.trayThumb), which already use top-left for
+   the upload tag and top-right for the in-carousel checkmark. Hidden until
+   the thumbnail is hovered or focused so the grid doesn't look cluttered. */
+.mediaDelete {
+  position: absolute;
+  bottom: 6px;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transition: opacity 0.15s, background 0.15s;
+}
+.mediaThumb:hover .mediaDelete,
+.mediaThumb:focus-within .mediaDelete,
+.trayThumb:hover .mediaDelete,
+.trayThumb:focus-within .mediaDelete {
+  opacity: 1;
+}
+.mediaDelete:hover {
+  background: var(--bad);
 }
 .mediaEmpty {
   display: flex;

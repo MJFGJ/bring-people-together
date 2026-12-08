@@ -1214,6 +1214,30 @@ export default function PostitPage() {
     updateGroup(activeGroupId, (g) => ({ ...g, media: g.media.map((m) => (m.id === photoId ? { ...m, folderId } : m)) }));
   };
 
+  // Deletes the photo itself (not just one post's use of it), so it also has
+  // to drop out of every draft that referenced it: the carousel, its votes,
+  // its per-photo edit, and any tag spot pinned to it.
+  const handleDeleteMedia = (photoId: string) => {
+    if (!activeGroupId) return;
+    updateGroup(activeGroupId, (g) => ({
+      ...g,
+      media: g.media.filter((m) => m.id !== photoId),
+      posts: g.posts.map((p) => {
+        const draft = p.draft;
+        if (!draft.slideIds.includes(photoId)) return p;
+        const votes = { ...draft.votes };
+        delete votes[photoId];
+        const edits = draft.edits ? { ...draft.edits } : undefined;
+        if (edits) delete edits[photoId];
+        const tagSpots = draft.tagSpots
+          ? Object.fromEntries(Object.entries(draft.tagSpots).filter(([, spot]) => spot.photoId !== photoId))
+          : undefined;
+        return { ...p, draft: { ...draft, slideIds: draft.slideIds.filter((id) => id !== photoId), votes, edits, tagSpots } };
+      }),
+    }));
+    pushToast("Photo deleted.");
+  };
+
   const handleUpdateDraft = (postId: string, fn: (draft: Draft) => Draft) => {
     if (!activeGroupId) return;
     updateGroup(activeGroupId, (g) => ({
@@ -1407,6 +1431,7 @@ export default function PostitPage() {
           onCreateFolder={handleCreateFolder}
           onDeleteFolder={handleDeleteFolder}
           onMoveToFolder={handleMoveToFolder}
+          onDeleteMedia={handleDeleteMedia}
           onUpdateDraft={handleUpdateDraft}
           onSetPosted={handleSetPosted}
           onSchedule={handleSchedule}
@@ -2271,6 +2296,7 @@ function AppShell({
   onCreateFolder,
   onDeleteFolder,
   onMoveToFolder,
+  onDeleteMedia,
   onUpdateDraft,
   onSetPosted,
   onSchedule,
@@ -2310,6 +2336,7 @@ function AppShell({
   onCreateFolder: (name: string, alsoCreatePost?: boolean) => void;
   onDeleteFolder: (folderId: string) => void;
   onMoveToFolder: (photoId: string, folderId: string | null) => void;
+  onDeleteMedia: (photoId: string) => void;
   onUpdateDraft: (postId: string, fn: (draft: Draft) => Draft) => void;
   onSetPosted: (postId: string, posted: boolean) => void;
   onSchedule: (postId: string, scheduledFor: number) => void;
@@ -2611,6 +2638,7 @@ function AppShell({
               onDeleteFolder={onDeleteFolder}
               onMoveToFolder={onMoveToFolder}
               onAddToPost={onDropPhotoOnPost}
+              onDeleteMedia={onDeleteMedia}
             />
           )}
           {screen === "post" && activePost && (
@@ -2626,6 +2654,7 @@ function AppShell({
               onSetPosted={(posted) => onSetPosted(activePost.id, posted)}
               onSchedule={(scheduledFor) => onSchedule(activePost.id, scheduledFor)}
               onDropPhoto={(photoId) => onDropPhotoOnPost(activePost.id, photoId)}
+              onDeleteMedia={onDeleteMedia}
               onOpenInstagram={onOpenInstagram}
               onBack={onOpenPosts}
               onStepChange={setMyStep}
@@ -3162,6 +3191,7 @@ function PostDetail({
   onSetPosted,
   onSchedule,
   onDropPhoto,
+  onDeleteMedia,
   onOpenInstagram,
   onBack,
   onStepChange,
@@ -3177,6 +3207,7 @@ function PostDetail({
   onSetPosted: (posted: boolean) => void;
   onSchedule: (scheduledFor: number) => void;
   onDropPhoto: (photoId: string) => void;
+  onDeleteMedia: (photoId: string) => void;
   onOpenInstagram: () => void;
   onStepChange: (step: { postId: string; step: number } | null) => void;
 }) {
@@ -3313,6 +3344,18 @@ function PostDetail({
                           <Icon name="check" size={12} />
                         </span>
                       )}
+                      <button
+                        type="button"
+                        className={styles.mediaDelete}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (window.confirm("Delete this photo? This can't be undone.")) onDeleteMedia(photo.id);
+                        }}
+                        title="Delete photo"
+                        aria-label={`Delete photo ${photo.name}`}
+                      >
+                        <Icon name="x" size={12} />
+                      </button>
                     </div>
                   );
                 })}
@@ -4501,6 +4544,7 @@ function MediaPage({
   onDeleteFolder,
   onMoveToFolder,
   onAddToPost,
+  onDeleteMedia,
 }: {
   group: Group;
   onAddMedia: (files: FileList, folderId?: string | null) => void;
@@ -4508,6 +4552,7 @@ function MediaPage({
   onDeleteFolder: (folderId: string) => void;
   onMoveToFolder: (photoId: string, folderId: string | null) => void;
   onAddToPost: (postId: string, photoId: string) => void;
+  onDeleteMedia: (photoId: string) => void;
 }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [activeFolder, setActiveFolder] = useState("all");
@@ -4648,6 +4693,18 @@ function MediaPage({
                 >
                   <PhotoThumb photo={photo} />
                   <span className={styles.trayTag}>{photo.uploadedBy}</span>
+                  <button
+                    type="button"
+                    className={styles.mediaDelete}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (window.confirm("Delete this photo? This can't be undone.")) onDeleteMedia(photo.id);
+                    }}
+                    title="Delete photo"
+                    aria-label={`Delete photo ${photo.name}`}
+                  >
+                    <Icon name="x" size={12} />
+                  </button>
                 </div>
               ))}
             </div>
