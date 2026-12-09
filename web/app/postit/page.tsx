@@ -257,6 +257,10 @@ interface Group {
   feedOrder?: string[];
   // Older posts already on the account, so the feed preview has a real-looking grid.
   feedHistory?: { id: string; name: string; url: string | null; tone: number; count: number; edit?: PhotoEdit }[];
+  // Stamped by commitGroups whenever this group's data actually changes, so the
+  // party server can merge concurrent edits instead of one clobbering another.
+  // Optional because groups synced from before this existed won't have one.
+  updatedAt?: number;
 }
 
 const ROOM_CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -754,6 +758,11 @@ export default function PostitPage() {
         const merged = incoming.map((stub) => ({ ...stub, media: byId.get(stub.id)?.media ?? [] }));
         groupsRef.current = merged;
         setGroups(merged);
+      } else if (msg.type === "delete-group" && typeof (msg as { groupId?: unknown }).groupId === "string") {
+        const groupId = (msg as { groupId: string }).groupId;
+        const next = groupsRef.current.filter((g) => g.id !== groupId);
+        groupsRef.current = next;
+        setGroups(next);
       }
     },
   });
@@ -799,9 +808,16 @@ export default function PostitPage() {
 
   const commitGroups = (next: Group[]) => {
     const prev = groupsRef.current;
-    groupsRef.current = next;
-    setGroups(next);
-    syncGroups(next, prev);
+    // Stamp only the groups that actually changed (or are new) — every
+    // commitGroups call site keeps the same object reference for groups it
+    // didn't touch, so this doubles as a cheap "did this group change" check.
+    // The party server uses this to merge concurrent edits instead of one
+    // client's full resync blotting out another's.
+    const prevById = new Map(prev.map((g) => [g.id, g]));
+    const stamped = next.map((g) => (prevById.get(g.id) === g ? g : { ...g, updatedAt: Date.now() }));
+    groupsRef.current = stamped;
+    setGroups(stamped);
+    syncGroups(stamped, prev);
   };
   const [screen, setScreen] = useState<Screen>("posts");
   const [activePostId, setActivePostId] = useState<string | null>(null);
@@ -983,6 +999,10 @@ export default function PostitPage() {
     const group = groupsRef.current.find((g) => g.id === groupId);
     if (!group) return;
     commitGroups(groupsRef.current.filter((g) => g.id !== groupId));
+    // A plain resync can't tell "deleted" apart from "this client doesn't know
+    // about it yet" (both just omit the group), so the server would otherwise
+    // let someone else's next sync bring it back. This says so explicitly.
+    directorySocket.send(JSON.stringify({ type: "delete-group", groupId, deletedAt: Date.now() }));
     if (activeGroupId === groupId) {
       setActiveGroupId(null);
       setStage("groups");
